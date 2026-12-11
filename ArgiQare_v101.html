@@ -3447,7 +3447,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:11px;color:#7a3a2a;line-height:1.7;">
-          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('proposition d\'indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>.<br><br>
+          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>.<br><br>
           <strong style="color:#7a3a1a;">Ces étapes n'ont pas d'impact sur la recevabilité de votre dossier</strong> — elles vous aident à garder une vue d'ensemble jusqu'à la clôture de votre sinistre.
         </div>
       </div>
@@ -4048,7 +4048,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
                 <div style="flex:1;">
                   <div class="acc-event-text"><strong>Arrêté du 30 décembre 2022 fixant les modalités relatives à la prise en charge des frais de relogement d'urgence et aux franchises applicables aux contrats d'assurance</strong></div>
                   <div class="acc-section-label">Mesures introduites</div>
-                  <div class="acc-mesure"><div class="acc-mesure-dot" style="background:#2a8a8a;"></div><div><strong><span class="gl" onclick="glOpen('relogement d\'urgence (frais de —)',this)">Frais de relogement d'urgence</span> :</strong> modalités de calcul et conditions de remboursement <span class="acc-vigueur">applicable dès le 1er nov. 2023</span></div></div>
+                  <div class="acc-mesure"><div class="acc-mesure-dot" style="background:#2a8a8a;"></div><div><strong><span class="gl" onclick="glOpen('relogement d\'urgence',this)">Frais de relogement d'urgence</span> :</strong> modalités de calcul et conditions de remboursement <span class="acc-vigueur">applicable dès le 1er nov. 2023</span></div></div>
                 </div>
               </div>
 
@@ -8538,6 +8538,12 @@ function shareQRCode(){
 <style>
 /* ══ BANDEAU CONSENTEMENT RGPD ══ */
 .rgpd-consent-overlay { position:absolute; inset:0; background:rgba(10,20,10,.7); z-index:700; display:flex; align-items:flex-end; backdrop-filter:blur(3px); }
+/* CORRECTIF CRITIQUE : sans cette règle, la classe .hidden n'avait AUCUN
+   effet sur cet overlay (aucune règle .hidden générique n'existe). L'overlay
+   restait affiché en z-index 700, caché seulement par le splash/l'écran de
+   connexion au-dessus ; dès qu'ils disparaissaient, le consentement
+   resurgissait et bloquait l'application. */
+.rgpd-consent-overlay.hidden { display:none !important; }
 
 /* ── RGPD ── */
 .rgpd-consent-box { background:white; border-radius:22px 22px 0 0; width:100%; max-height:92%; overflow-y:auto; padding:20px 18px 28px; animation:slideUp .35s cubic-bezier(.4,0,.2,1); }
@@ -10059,8 +10065,11 @@ function walkText(node, term, key){
     const regex = new RegExp('\\b(' + escReg(term) + ')\\b','i');
     if(regex.test(txt)){
       const span = document.createElement('span');
+      // La clé peut contenir une apostrophe (d'urgence, l'assurance…) qui,
+      // non échappée, cassait le JS du onclick → le mot ne s'ouvrait pas.
+      const safeKey = key.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
       span.innerHTML = txt.replace(new RegExp('\\b(' + escReg(term) + ')\\b','gi'),
-        m => `<span class="gl" onclick="glOpen('${key}',this)" style="cursor:pointer;">${m}</span>`
+        m => `<span class="gl" onclick="glOpen('${safeKey}',this)" style="cursor:pointer;">${m}</span>`
       );
       node.parentNode.replaceChild(span, node);
     }
