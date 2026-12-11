@@ -5423,13 +5423,14 @@ window.addEventListener('load', () => {
       document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
     }, 700);
   } else {
-    // Initialisation auth Supabase + gestion magic link
-    authInit().then(isSignedIn => {
+    // Consentement déjà donné → routage normal
+    const routeAfterConsent = (isSignedIn) => {
       const skipped = localStorage.getItem('argicare-auth-skipped');
       if (!isSignedIn && !skipped) {
         // Pas connecté et pas sauté → montrer l'écran auth
         setTimeout(() => {
-          document.getElementById('screen-auth').style.display = 'flex';
+          const a = document.getElementById('screen-auth');
+          if (a) a.style.display = 'flex';
         }, 400);
       } else {
         // Connecté ou sauté → lancer normalement
@@ -5443,7 +5444,16 @@ window.addEventListener('load', () => {
           launchSplash();
         }
       }
-    });
+    };
+    // Filet de sécurité : si authInit échoue ou tarde (Supabase / CDN
+    // injoignable), on route quand même pour ne jamais rester bloqué.
+    let _routed = false;
+    const routeOnce = (v) => { if(_routed) return; _routed = true; routeAfterConsent(v); };
+    const _guard = setTimeout(() => routeOnce(false), 3500);
+    Promise.resolve()
+      .then(() => (typeof authInit === 'function' ? authInit() : false))
+      .then(isSignedIn => { clearTimeout(_guard); routeOnce(isSignedIn); })
+      .catch(() => { clearTimeout(_guard); routeOnce(false); });
   } // fin else consentData
 }); // fin window.addEventListener('load')
 
@@ -10859,12 +10869,11 @@ if('serviceWorker' in navigator && _isProd){
       })
       .catch(err => console.warn('[ArgiQare] Service Worker échec :', err));
 
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if(refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
+    // NB : pas de rechargement automatique sur 'controllerchange'.
+    // Couplé au clients.claim() du service worker, il provoquait une
+    // boucle de rechargement au tout premier chargement (consentement →
+    // splash → consentement). La mise à jour est proposée via la
+    // bannière (showUpdateBanner), à la main de l'utilisateur.
   });
 }
 
