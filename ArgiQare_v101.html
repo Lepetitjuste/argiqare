@@ -457,6 +457,7 @@ button, .nav-item, .diag-step-header, .section-header,
 .dash-timeline-step.current .dash-timeline-dot { background:#fdf6e8; filter:none; opacity:1; box-shadow:0 0 0 2px #f5a623; animation:timelinePulse 1.8s infinite; }
 @keyframes timelinePulse { 0%,100% { box-shadow:0 0 0 2px #f5a623; } 50% { box-shadow:0 0 0 5px rgba(245,166,35,.3); } }
 .dash-timeline-label { font-size:11px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
+.dash-timeline-label .gl { border-bottom:none !important; cursor:default !important; pointer-events:none; }
 .dash-timeline-step.done .dash-timeline-label, .dash-timeline-step.current .dash-timeline-label { color:#3a4a3a; }
 .dash-timeline-line { height:2px; background:#e8e0d4; flex:0.5; margin-top:15px; position:relative; overflow:hidden; }
 .dash-timeline-line.done { background:#4a7c3f; }
@@ -2484,13 +2485,8 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
         </div>
 
-        <button class="section-modifier-btn" id="modifier-acc-4" onclick="modifierSection(4)">✏️ Modifier cette section</button>
-        </div>
-      </div>
-
-      <div class="section-block" id="acc-5">
-        <div class="section-header" onclick="toggleAccordion('acc-5')"><div class="section-num">5</div>Maison neuve ou travaux récents<span class="accordion-arrow">›</span></div>
-        <div class="section-body">
+        <div style="margin-top:14px;border-top:1px solid #ece5d8;padding-top:12px;"></div>
+        <div class="sub-section-title" style="color:#2d5a27;font-size:14px;margin-bottom:8px;">🏗️ Maison neuve ou travaux récents</div>
         <div class="sub-section">
           <div class="sub-section-title">Si l'immeuble a moins de 10 ans :</div>
           <div class="checkbox-group"><span class="checkbox-group-label">Permis de construire requis/obtenu ?</span><div class="radio-inline"><div class="checkbox-item"><input type="radio" name="permis" id="permOui"><label for="permOui">Oui</label></div><div class="checkbox-item"><input type="radio" name="permis" id="permNon"><label for="permNon">Non</label></div></div></div>
@@ -2506,12 +2502,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           <div class="form-group"><label class="form-label">Entreprise de travaux</label><input class="form-input" id="m_societe" type="text"></div>
           <div class="checkbox-item" style="margin-top:6px;"><input type="checkbox" id="autresTravaux"><label for="autresTravaux">Autres travaux modifiant la structure du bâtiment</label></div>
         </div>
-        <button class="section-modifier-btn" id="modifier-acc-5" onclick="modifierSection(5)">✏️ Modifier cette section</button>
+        <button class="section-modifier-btn" id="modifier-acc-4" onclick="modifierSection(4)">✏️ Modifier cette section</button>
         </div>
       </div>
       <div id="later-counter" class="later-counter" onclick="scrollToLaterFields()">📌 0 champ à compléter plus tard</div>
-      <button class="btn-save" onclick="saveForm()">💾 Sauvegarder ma maison</button>
-      <button class="btn-pdf-mini" onclick="generatePDF()">📄 Pré-générer ma synthèse</button>
       <button class="btn-next-tab" onclick="switchTab('diag', document.querySelectorAll('.nav-item')[2])">
         🔍 Étape suivante — Mon Parcours &nbsp;›
       </button>
@@ -2577,6 +2571,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step1',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step1',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step1',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
           </div>
@@ -2586,6 +2581,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step1',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step1',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step1',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step1-2-detail">
@@ -2599,6 +2595,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step1',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step1',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step1',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step1-3-detail">
@@ -2646,6 +2643,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2new',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2new',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2new',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2new-1-detail">
@@ -2660,6 +2658,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2new',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2new',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2new',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2new-2-detail">
@@ -2712,6 +2711,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3new',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3new',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3new',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3new-1-detail">
@@ -2727,6 +2727,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3new',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3new',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3new',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3new-2-detail">
@@ -2768,6 +2769,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3ass',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3ass',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3ass',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3ass-1-detail">
@@ -2783,6 +2785,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3ass',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3ass',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3ass',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3ass-2-detail">
@@ -2797,6 +2800,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3ass',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3ass',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3ass',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3ass-3-detail">
@@ -2849,6 +2853,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5new',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5new',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5new',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5new-1-detail">
@@ -2865,6 +2870,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5new',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5new',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5new',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5new-2-detail">
@@ -2918,6 +2924,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2-1-detail">
@@ -2933,6 +2940,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2-2-detail">
@@ -2948,6 +2956,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2-3-detail">
@@ -2963,6 +2972,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2',4,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2',4,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2',4,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2-4-detail">
@@ -2978,6 +2988,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step2',5,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step2',5,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step2',5,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step2-5-detail">
@@ -3009,6 +3020,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3-1-detail">
@@ -3024,6 +3036,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3-2-detail">
@@ -3039,6 +3052,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3-3-detail">
@@ -3054,6 +3068,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step3',4,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step3',4,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step3',4,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step3-4-detail">
@@ -3085,6 +3100,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5-1-detail">
@@ -3100,6 +3116,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5-2-detail">
@@ -3115,6 +3132,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5-3-detail">
@@ -3129,6 +3147,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5',4,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5',4,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5',4,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5-4-detail">
@@ -3143,6 +3162,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5',5,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5',5,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5',5,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step5-5-detail">
@@ -3173,6 +3193,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step7',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step7',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step7',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step7-1-detail">
@@ -3189,6 +3210,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step7',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step7',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step7',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step7-2-detail">
@@ -3241,6 +3263,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step6',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step6',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step6',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step6-1-detail">
@@ -3255,6 +3278,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step6',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step6',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step6',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step6-2-detail">
@@ -3269,6 +3293,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step6',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step6',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step6',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step6-3-detail">
@@ -3316,6 +3341,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step11',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step11-1-detail">
@@ -3330,6 +3356,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step11',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step11-3-detail">
@@ -3357,6 +3384,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11exp',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11exp',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step11exp',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step11exp-1-detail">
@@ -3372,6 +3400,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11exp',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11exp',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step11exp',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step11exp-2-detail">
@@ -3406,6 +3435,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step11',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step11-2-detail">
@@ -3420,6 +3450,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step8',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step8',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step8',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step8-1-detail">
@@ -3435,6 +3466,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step8',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step8',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step8',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step8-2-detail">
@@ -3450,6 +3482,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step8',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step8',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step8',3,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step8-3-detail">
@@ -3515,6 +3548,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step13',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step13',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step13',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step13-1-detail">
@@ -3530,6 +3564,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step13',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step13',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step13',2,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
               </div>
             </div>
             <div class="tri-detail" id="tri-step13-2-detail">
@@ -3602,7 +3637,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div style="font-size:13px;font-weight:500;opacity:.85;">Votre dossier est prêt. Rendez-vous dans l'onglet <strong>Mon Dossier</strong> pour générer votre PDF de synthèse à remettre à votre expert.</div>
       </div>
 
-      <button class="btn-pdf-mini" onclick="generatePDF()">📄 Pré-générer ma synthèse</button>
       <button class="btn-next-tab" onclick="switchTab('dossier', document.querySelectorAll('.nav-item')[3])">
         📁 Étape suivante — Mon Dossier &nbsp;›
       </button>
@@ -3708,28 +3742,33 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div id="pdf-banner-status" style="font-size:15px;font-weight:900;color:white;margin-bottom:8px;">Complétez votre parcours</div>
         <div id="pdf-banner-sub" style="font-size:12.5px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:12px;text-align:left;">Renseignez votre parcours : le PDF se constitue tout seul, prêt à remettre à votre expert.</div>
 
-        <!-- POINT 2 — VIGNETTE DE PREVIEW DU PDF -->
-        <div id="pdf-preview-thumb" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
-          <div style="width:34px;height:44px;background:white;border-radius:3px;flex-shrink:0;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.2);overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;right:0;height:10px;background:#2d5a27;"></div>
-            <div style="position:absolute;top:14px;left:4px;right:4px;height:2px;background:#d8d8d0;"></div>
-            <div style="position:absolute;top:19px;left:4px;right:4px;height:2px;background:#d8d8d0;"></div>
-            <div style="position:absolute;top:24px;left:4px;right:8px;height:2px;background:#d8d8d0;"></div>
-            <div style="position:absolute;top:31px;left:4px;right:4px;height:2px;background:#d8d8d0;"></div>
-            <div style="position:absolute;top:36px;left:4px;right:10px;height:2px;background:#d8d8d0;"></div>
+        <!-- GRAND APERÇU DU PDF (couverture réelle, plein cadre) — touchez pour l'aperçu détaillé -->
+        <div onclick="previewDossierContent()" style="cursor:pointer;background:white;border-radius:12px;padding:9px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.2);">
+          <div style="position:relative;border-radius:9px;overflow:hidden;box-shadow:0 2px 9px rgba(0,0,0,.14);">
+            <div style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.93);color:#2d5a27;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:2;">👁️ Aperçu</div>
+            <div style="display:flex;min-height:158px;">
+              <div style="width:27%;background:linear-gradient(170deg,#2d5a27,#3a6d33);position:relative;flex-shrink:0;">
+                <div style="position:absolute;left:11%;right:11%;top:12px;height:3px;background:#D9B654;border-radius:2px;"></div>
+                <div style="position:absolute;left:16%;bottom:12px;color:rgba(255,255,255,.85);font-size:7px;letter-spacing:.4px;writing-mode:vertical-rl;transform:rotate(180deg);">SYNTHÈSE ARGIQARE</div>
+              </div>
+              <div style="flex:1;min-width:0;padding:13px 13px 13px 15px;background:white;">
+                <div style="font-size:17px;font-weight:800;color:#1a2a0e;margin-bottom:9px;">argi<span style="color:#C9A23A;">Q</span>are</div>
+                <div style="font-size:8px;font-weight:800;letter-spacing:1px;color:#C9A23A;margin-bottom:3px;">DOSSIER DE SYNTHÈSE</div>
+                <div style="font-size:13.5px;font-weight:800;line-height:1.15;color:#1a2a0e;margin-bottom:4px;">Retrait-gonflement des argiles</div>
+                <div style="font-size:8.5px;color:#7a8a6a;line-height:1.35;margin-bottom:11px;">Sinistre Cat Nat &middot; Dossier d'indemnisation</div>
+                <div style="border-top:1px solid #eee;padding-top:4px;margin-bottom:5px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Assuré</div><div id="pdfprev-nom" style="font-size:10.5px;font-weight:700;color:#1a2a0e;">À compléter</div></div>
+                <div style="border-top:1px solid #eee;padding-top:4px;margin-bottom:5px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Profil</div><div id="pdfprev-profil" style="font-size:10.5px;font-weight:700;color:#1a2a0e;">Non défini</div></div>
+                <div style="border-top:1px solid #eee;padding-top:4px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Avancement &middot; édité le</div><div style="font-size:10.5px;font-weight:700;color:#1a2a0e;"><span id="pdfprev-progress">0%</span> &middot; <span id="pdfprev-date">—</span></div></div>
+              </div>
+            </div>
           </div>
-          <div style="font-size:11.5px;color:rgba(255,255,255,.85);line-height:1.5;"><span id="pdf-preview-pages">~9 pages</span> — couverture, profil, parcours, pièces jointes</div>
+          <div style="text-align:center;font-size:11px;color:#7a8a6a;margin-top:7px;">👆 Touchez pour lire l'aperçu détaillé &middot; <span id="pdf-preview-pages">~9 pages</span></div>
         </div>
 
-        <!-- POINT 6 — BOUTONS GÉNÉRER / APERÇU SÉPARÉS -->
-        <div style="display:flex;gap:8px;">
-          <button onclick="generatePDF()" style="flex:1;padding:11px;background:white;color:#2d5a27;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;">
-            <span>📄</span> <span id="pdf-banner-btn">Générer</span>
-          </button>
-          <button onclick="previewDossierContent()" style="flex:0 0 auto;padding:11px 14px;background:rgba(255,255,255,.15);color:white;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">
-            👁️ Aperçu
-          </button>
-        </div>
+        <!-- BOUTON GÉNÉRER (sous le grand aperçu) -->
+        <button onclick="generatePDF()" style="width:100%;padding:13px;background:white;color:#2d5a27;border:none;border-radius:11px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;">
+          <span>📄</span> <span id="pdf-banner-btn">Générer mon dossier PDF</span>
+        </button>
 
         <!-- POINT 8 — PARTAGE NATIF -->
         <button id="dossier-share-btn" onclick="shareLastPdf()" style="display:none;width:100%;margin-top:8px;padding:9px;background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.25);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;align-items:center;justify-content:center;gap:6px;">
@@ -3776,7 +3815,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     <div class="screen" id="screen-accueil">
 
       <div class="page-title" style="justify-content:space-between;">
-        <span id="dash-greeting-title">🏠 Bonjour 👋</span>
+        <span id="dash-greeting-title" style="font-size:20px;font-weight:800;color:#1a2a0e;">📊 Tableau de bord</span>
         <span id="dash-search-toggle" onclick="toggleDashSearch()" style="cursor:pointer;font-size:16px;flex-shrink:0;">🔍</span>
       </div>
 
@@ -3827,14 +3866,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
       </div>
 
-      <!-- COCKPIT — la seule prochaine action à faire, mise en avant -->
-      <button class="dash-cockpit" id="dash-cockpit" onclick="dashCockpitAction()" aria-label="Votre prochaine action">
-        <div class="dash-cockpit-label">👉 VOTRE PROCHAINE ACTION</div>
-        <div class="dash-cockpit-title" id="dash-cockpit-title">Observation d'une fissure</div>
-        <div class="dash-cockpit-sub" id="dash-cockpit-sub">Étape 1 de votre parcours</div>
-        <span class="dash-cockpit-cta" id="dash-cockpit-cta">Commencer →</span>
-      </button>
-
       <!-- REPRISE DE SESSION — progression depuis la dernière visite -->
       <div class="dash-resume-banner" id="dash-resume-banner" style="display:none;"></div>
 
@@ -3842,7 +3873,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <div class="dash-last-action" id="dash-last-action" style="display:none;"></div>
 
       <div class="dash-card" id="dash-profil-card">
-        <div class="dash-card-title">Mon profil de situation</div>
+        <div class="dash-card-title" id="dash-main-card-title">Mon profil de situation</div>
         <div id="dash-profil-empty" style="display:none;">
           <div style="font-size:13px;color:#7a8a6a;margin-bottom:10px;line-height:1.5;text-align:left;">Votre parcours s'adapte à votre situation. Choisissez le profil qui correspond à votre démarche actuelle.</div>
 
@@ -3893,72 +3924,70 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           </button>
         </div>
         <div id="dash-profil-filled" style="display:none;">
+          <!-- 1 · Mon profil (chip autonome : numéro + titre + étape de départ + changer) -->
           <div style="display:flex;align-items:flex-start;gap:10px;">
             <div id="dash-profil-icon" style="font-size:22px;flex-shrink:0;line-height:1.3;"></div>
             <div style="flex:1;">
+              <div id="dash-profil-num" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
               <div id="dash-profil-title" style="font-size:13.5px;font-weight:800;color:#1a2a0e;line-height:1.35;margin-bottom:3px;"></div>
               <div id="dash-profil-sub" style="font-size:12.5px;color:#7a8a6a;line-height:1.5;"></div>
             </div>
           </div>
           <span class="dash-profil-pill" id="dash-profil-pill" style="margin-top:8px;display:inline-block;"></span>
           <button onclick="dashChangerProfil()" style="display:block;width:100%;margin-top:10px;padding:8px 12px;background:#f0ece4;border:none;border-radius:9px;font-size:12.5px;font-weight:700;color:#5a6a52;cursor:pointer;font-family:inherit;">🔄 Changer de profil</button>
-        </div>
-      </div>
 
-      <div class="dash-card">
-        <div class="dash-card-title">Avancement de votre parcours</div>
-        <div class="dash-progress-row">
-          <svg class="dash-progress-ring" viewBox="0 0 54 54">
-            <circle cx="27" cy="27" r="22" fill="none" stroke="#eee" stroke-width="5"/>
-            <circle id="dash-progress-circle" cx="27" cy="27" r="22" fill="none" stroke="#1a3a6e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138" transform="rotate(-90 27 27)"/>
-          </svg>
-          <div class="dash-progress-info">
-            <div class="dash-progress-pct" id="dash-progress-pct">0%</div>
-            <div class="dash-progress-label" id="dash-progress-label">Aucune étape complétée</div>
+          <!-- 2 · À FAIRE MAINTENANT : d'abord la phase administrative (Ma Maison), puis le lancement du parcours -->
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #efeae1;">
+            <div style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">À faire maintenant</div>
+            <!-- a · D'abord : compléter le dossier administratif (Ma Maison) -->
+            <div id="dash-todo-card" style="display:none;margin-bottom:12px;">
+              <div style="font-size:11.5px;font-weight:700;color:#7a8a6a;margin-bottom:6px;">📋 D'abord, complétez votre dossier :</div>
+              <div id="dash-todo-list"></div>
+            </div>
+            <!-- b · Transition vers le parcours (seulement s'il reste des tâches administratives) -->
+            <div id="dash-parcours-cue" style="display:none;font-size:11.5px;font-weight:700;color:#2d5a27;margin-bottom:6px;">👇 Puis, débutez votre parcours :</div>
+            <!-- c · Action parcours -->
+            <button class="dash-cockpit" id="dash-cockpit" onclick="dashCockpitAction()" aria-label="Votre prochaine action">
+              <div class="dash-cockpit-label">👉 VOTRE PROCHAINE ÉTAPE</div>
+              <div class="dash-cockpit-title" id="dash-cockpit-title">Observation d'une fissure</div>
+              <div class="dash-cockpit-sub" id="dash-cockpit-sub">Étape 1 de votre parcours</div>
+              <span class="dash-cockpit-cta" id="dash-cockpit-cta">Commencer →</span>
+            </button>
           </div>
-        </div>
-        <div class="dash-next-step">
-          <div class="dash-next-ic">🔍</div>
-          <div class="dash-next-text">Prochaine étape <span id="dash-next-step-counter" style="color:#7a8a6a;font-weight:700;">(2/14)</span> : <strong id="dash-next-step-label">Observation d'une fissure</strong></div>
-          <div class="dash-next-btn" onclick="dashGoToNextStep()">Reprendre →</div>
-        </div>
-      </div>
 
-      <!-- À FAIRE MAINTENANT — actions concrètes prioritaires -->
-      <div class="dash-card" id="dash-todo-card" style="display:none;">
-        <div class="dash-card-title">À faire maintenant</div>
-        <div id="dash-todo-list"></div>
-      </div>
-
-      <div class="dash-quick-actions">
-        <div class="dash-qa-btn" id="dash-qa-diag" onclick="dashQuickAction('diag')">
-          <div class="dash-qa-fill" id="dash-qa-fill-diag"></div>
-          <div class="dash-qa-content">
-            <div class="dash-qa-ic">🔍</div>
-            <div class="dash-qa-label">Mon parcours</div>
-            <div class="dash-qa-pct" id="dash-qa-pct-diag">0%</div>
-          </div>
-        </div>
-        <div class="dash-qa-btn" id="dash-qa-maison" onclick="dashQuickAction('maison')">
-          <div class="dash-qa-fill" id="dash-qa-fill-maison"></div>
-          <div class="dash-qa-content">
-            <div class="dash-qa-ic">🏠</div>
-            <div class="dash-qa-label">Ma Maison</div>
-            <div class="dash-qa-pct" id="dash-qa-pct-maison">0%</div>
-          </div>
-        </div>
-        <div class="dash-qa-btn" id="dash-qa-dossier" onclick="dashQuickAction('dossier')">
-          <div class="dash-qa-fill" id="dash-qa-fill-dossier"></div>
-          <div class="dash-qa-content">
-            <div class="dash-qa-ic">📁</div>
-            <div class="dash-qa-label">Mon dossier</div>
-            <div class="dash-qa-pct" id="dash-qa-pct-dossier">0%</div>
+          <!-- 3 · Avancement (récapitulatif) -->
+          <div style="display:flex;align-items:center;gap:11px;margin-top:14px;padding-top:12px;border-top:1px solid #efeae1;">
+            <svg class="dash-progress-ring" viewBox="0 0 54 54">
+              <circle cx="27" cy="27" r="22" fill="none" stroke="#eee" stroke-width="5"/>
+              <circle id="dash-progress-circle" cx="27" cy="27" r="22" fill="none" stroke="#1a3a6e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138" transform="rotate(-90 27 27)"/>
+            </svg>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:10.5px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Avancement de votre parcours</div>
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="dash-progress-pct" id="dash-progress-pct">0%</span>
+                <span class="dash-progress-label" id="dash-progress-label" style="font-size:12px;color:#7a8a6a;line-height:1.3;">Aucune étape complétée</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- MON EXPERT — coordonnées saisissables + Appeler / E-mail -->
-      <div id="dash-expert-card" class="dash-card" style="border:1.5px solid #e0d8cc;margin-top:8px;">
+      <!-- ACCÈS RAPIDES — 2 colonnes : Mon expert | Partager mon dossier -->
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button onclick="toggleExpertCard()" style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:white;border:1.5px solid #e0d8cc;border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:left;">
+          <div style="font-size:19px;line-height:1.1;">📞</div>
+          <div style="font-size:13px;font-weight:800;color:#1a2a0e;">Mon expert</div>
+          <div style="font-size:11px;color:#7a8a6a;line-height:1.3;" id="dash-expert-chip-sub">Ajouter ses coordonnées</div>
+        </button>
+        <button onclick="openShareLink()" style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:white;border:1.5px solid #e0d8cc;border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:left;">
+          <div style="font-size:19px;line-height:1.1;">📤</div>
+          <div style="font-size:13px;font-weight:800;color:#1a2a0e;">Partager mon dossier</div>
+          <div style="font-size:11px;color:#7a8a6a;line-height:1.3;">Lien en lecture seule</div>
+        </button>
+      </div>
+
+      <!-- MON EXPERT — dépliable depuis la chip ci-dessus -->
+      <div id="dash-expert-card" class="dash-card" style="display:none;border:1.5px solid #e0d8cc;margin-top:8px;">
         <div class="dash-card-title">📞 Mon expert</div>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px;">
           <input id="m_expert_nom" type="text" placeholder="Nom et prénom de l'expert" oninput="saveExpertFields()" aria-label="Nom et prénom de l'expert" style="width:100%;padding:9px 11px;border:1.5px solid #e0d8cc;border-radius:9px;font-size:13.5px;font-family:inherit;box-sizing:border-box;background:#fafaf8;color:#1a2a0e;outline:none;">
@@ -3983,15 +4012,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           <div style="font-size:15px;color:#a8a092;flex-shrink:0;">›</div>
         </button>
       </div>
-
-      <!-- PARTAGE LECTURE SEULE — génère un lien à transmettre à un proche -->
-      <button class="share-link-trigger" onclick="openShareLink()">
-        <div class="share-link-ic">🔗</div>
-        <div class="share-link-txt">
-          <div class="share-link-title">Partager mon dossier (lecture seule)</div>
-          <div class="share-link-sub">Générer un lien pour un proche ou un aidant</div>
-        </div>
-      </button>
 
       <!-- BOUTON ÉTAPE SUIVANTE — Ma Maison -->
       <button class="btn-next-tab" onclick="switchTab('maison', document.querySelectorAll('.nav-item')[1])">
@@ -5587,7 +5607,7 @@ const PROFIL_CONFIG = {
        title:'Je viens de déclarer mon sinistre à mon assureur et/ou j\'attends la publication de l\'arrêté Cat Nat',
        sub:'Mon sinistre est déclaré mais ma commune n\'est pas encore reconnue. Je prépare mon dossier en attendant.',
        pill:'📍 À partir de l\'étape 4' },
-  3: { grises:[], infoSteps:[], actives:[1,2,3,5,6,7,8,9,10,11,13,14], startStep:10,
+  3: { grises:[], infoSteps:[1,2,3,5,6,7,8,9,10], actives:[11,13,14], startStep:10,
        icon:'🏗️', label:'Profil 3 — Expert missionné', barClass:'p3',
        title:'Un expert est missionné pour mon dossier',
        sub:'L\'expertise est en cours ou terminée. Je suis en phase d\'indemnisation et de réparation de mon bien.',
@@ -5656,92 +5676,6 @@ function quizScrollToCards(){
   showToast('Choisissez le profil qui correspond à votre situation actuelle');
 }
 
-function openQuizOrientation(){
-  quizAnswers = [];
-  quizStep = 0;
-  document.getElementById('quiz-overlay').classList.remove('hidden');
-  renderQuizStep();
-}
-function closeQuizOrientation(){
-  document.getElementById('quiz-overlay').classList.add('hidden');
-}
-function renderQuizStep(){
-  const box = document.getElementById('quiz-box');
-  if(!box) return;
-  if(quizStep >= QUIZ_QUESTIONS.length){
-    renderQuizResult();
-    return;
-  }
-  const q = QUIZ_QUESTIONS[quizStep];
-  let dotsHtml = '';
-  for(let i=0;i<QUIZ_QUESTIONS.length;i++){
-    dotsHtml += '<div class="quiz-dot' + (i < quizStep ? ' done' : '') + '"></div>';
-  }
-  box.innerHTML = `
-    <div class="quiz-header">
-      <div class="quiz-title">Question ${quizStep+1} / ${QUIZ_QUESTIONS.length}</div>
-      <button class="quiz-close" onclick="closeQuizOrientation()">✕</button>
-    </div>
-    <div class="quiz-progress-dots">${dotsHtml}</div>
-    <div class="quiz-question">${q.q}</div>
-    <div class="quiz-options">
-      ${q.opts.map(o => `<button class="quiz-opt" onclick="quizAnswer('${o.val}')"><span class="quiz-opt-emoji">${o.emoji}</span><span>${o.label}</span></button>`).join('')}
-    </div>
-    ${quizStep > 0 ? '<button class="quiz-back-btn" onclick="quizBack()">‹ Question précédente</button>' : ''}
-  `;
-}
-function quizAnswer(val){
-  quizAnswers[quizStep] = val;
-  quizStep++;
-  renderQuizStep();
-}
-function quizBack(){
-  if(quizStep > 0){ quizStep--; renderQuizStep(); }
-}
-function renderQuizResult(){
-  const [declare, expertise, commune, secheresse, travaux] = quizAnswers;
-  let profil;
-  if(expertise === 'b'){
-    profil = 3;
-  } else if(declare === 'b' || commune === 'b'){
-    profil = 2;
-  } else {
-    profil = 1;
-  }
-
-  let contextMsg = '';
-  if(secheresse === 'a'){
-    contextMsg = '💡 Même sans lien évident avec la sécheresse, les désordres constatés méritent d\'être documentés : l\'expert déterminera la cause déterminante.';
-  }
-  if(profil === 3 && travaux === 'b'){
-    contextMsg = '💡 Vos travaux sont en cours ou terminés — veillez à conserver tous les devis, factures et PV de réception, ils seront essentiels pour finaliser votre dossier.';
-  } else if(profil === 3 && travaux === 'a'){
-    contextMsg = '💡 Les travaux n\'ont pas encore commencé — c\'est le bon moment pour pré-constituer votre dossier et rassembler les documents attendus par votre assureur.';
-  }
-
-  const cfg = PROFIL_CONFIG[profil];
-  const box = document.getElementById('quiz-box');
-  if(!box) return;
-  box.innerHTML = `
-    <div class="quiz-header">
-      <div class="quiz-title">Résultat</div>
-      <button class="quiz-close" onclick="closeQuizOrientation()">✕</button>
-    </div>
-    <div class="quiz-result">
-      <div class="quiz-result-icon">${cfg.icon}</div>
-      <div class="quiz-result-title">${cfg.title}</div>
-      <div class="quiz-result-sub">${cfg.sub}</div>
-      ${contextMsg ? `<div style="background:#f0f7ec;border-left:3px solid #C9A23A;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:12.5px;color:#6a5000;line-height:1.6;text-align:left;">${contextMsg}</div>` : ''}
-      <button class="quiz-result-btn" onclick="quizApplyProfil(${profil})">Choisir ce profil →</button>
-      <button class="quiz-back-btn" onclick="quizBack()">‹ Revoir mes réponses</button>
-    </div>
-  `;
-}
-function quizApplyProfil(n){
-  closeQuizOrientation();
-  dashSelectProfil(n);
-  showToast('✅ Profil ' + n + ' sélectionné selon vos réponses');
-}
 
 function toggleDashSearch(){
   const wrap = document.getElementById('dash-search-wrap');
@@ -5950,6 +5884,15 @@ function loadExpertFields(){
   if(t) t.value = d.tel  || '';
   if(m) m.value = d.mail || '';
   updateExpertButtons(d.nom || '', d.tel || '', d.mail || '');
+  const chipSub = document.getElementById('dash-expert-chip-sub');
+  if(chipSub) chipSub.textContent = d.nom ? d.nom : 'Ajouter ses coordonnées';
+}
+function toggleExpertCard(){
+  const c = document.getElementById('dash-expert-card');
+  if(!c) return;
+  const open = (c.style.display === 'none' || !c.style.display);
+  c.style.display = open ? 'block' : 'none';
+  if(open) setTimeout(() => c.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
 }
 function updateExpertButtons(nom, tel, mail){
   const actions = document.getElementById('dash-expert-actions');
@@ -7187,10 +7130,11 @@ function generatePDF(){
     if(kind==='yes'||kind==='sub'){checkBox(x,y-3,true,bs);}
     else if(kind==='no'||kind==='subno'){crossBox(x,y-3,bs);}
     else if(kind==='file'){doc.setFillColor(...OR);doc.roundedRect(x,y-3,bs,bs,0.6,0.6,'F');doc.setDrawColor(...WT);doc.setLineWidth(0.4);doc.line(x+bs*0.3,y-3+bs*0.32,x+bs*0.7,y-3+bs*0.32);doc.line(x+bs*0.3,y-3+bs*0.55,x+bs*0.7,y-3+bs*0.55);}
+    else if(kind==='blocked'){doc.setDrawColor(...OR);doc.setLineWidth(0.6);doc.roundedRect(x,y-3,bs,bs,0.6,0.6,'S');doc.setFillColor(...OR);doc.roundedRect(x+bs*0.42,y-3+bs*0.2,bs*0.16,bs*0.6,0.2,0.2,'F');}
     else {doc.setFillColor(...OR2);doc.circle(x+bs/2,y-3+bs/2,0.7,'F');}
     const done=(kind==='yes'||kind==='sub'||kind==='file');
     doc.setFontSize(small?8:9);doc.setFont(undefined,done?'bold':'normal');
-    if(kind==='no'||kind==='subno'){doc.setTextColor(150,150,145);}else if(kind==='info'){doc.setTextColor(90,110,80);}else{doc.setTextColor(...BK);}
+    if(kind==='no'||kind==='subno'){doc.setTextColor(150,150,145);}else if(kind==='info'){doc.setTextColor(90,110,80);}else if(kind==='blocked'){doc.setTextColor(...OR);}else{doc.setTextColor(...BK);}
     const lines=doc.splitTextToSize(text,CW-14-(indent||0));
     doc.text(lines,x+bs+2.5,y);
     return y+Math.max(small?5.4:6.3,lines.length*(small?4.3:4.9));
@@ -7216,7 +7160,7 @@ function generatePDF(){
         cbs.forEach((cb,i)=>{if(!cb.checked)return;const t=labs[i]?clean(labs[i].textContent):'';if(t)subs.push(t);});
         detail.querySelectorAll('input:not([type=checkbox]):not([type=radio]), select, textarea').forEach(inp=>{if(inp.value&&String(inp.value).trim())infos.push(fmtDate(clean(inp.value)));});
       }
-      if(state==='yes'||state==='no'||subs.length||infos.length){rows.push({label,state,subs,infos});}
+      if(state==='yes'||state==='no'||state==='blocked'||subs.length||infos.length){rows.push({label,state,subs,infos});}
     });
     const files=[];
     step.querySelectorAll('input[type=file]').forEach(fi=>{
@@ -7228,7 +7172,9 @@ function generatePDF(){
     parcoursVide=false;
     y3=etapeHeader('Étape '+num+' — '+title,y3);
     rows.forEach(r=>{
-      y3=line(r.label,r.state==='yes'?'yes':r.state==='no'?'no':'info',y3,0,false);
+      const _k=r.state==='yes'?'yes':r.state==='no'?'no':r.state==='blocked'?'blocked':'info';
+      const _lbl=r.state==='blocked'?(r.label+'  — à compléter (bloqué)'):r.label;
+      y3=line(_lbl,_k,y3,0,false);
       r.subs.forEach(t=>{y3=line(t,'sub',y3,8,true);});
       r.infos.forEach(t=>{y3=line(t,'info',y3,8,true);});
     });
@@ -7358,19 +7304,48 @@ function refreshCompletion(){
   if(bannerStatus){
     if(diagPct === 0){
       bannerStatus.textContent = "Complétez votre parcours";
-      if(bannerBtn) bannerBtn.textContent = "Générer";
+      if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     } else if(diagPct < 50){
       bannerStatus.textContent = "Votre dossier est en cours — " + diagPct + "% complété";
-      if(bannerBtn) bannerBtn.textContent = "Générer";
+      if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     } else if(diagPct < 80){
       bannerStatus.textContent = "Votre dossier est bien avancé — " + diagPct + "% complété";
-      if(bannerBtn) bannerBtn.textContent = "Générer";
+      if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     } else {
       bannerStatus.textContent = "Votre dossier est prêt à " + diagPct + "%";
       if(bannerSub) bannerSub.textContent = "Votre dossier est complet. Téléchargez votre synthèse PDF et remettez-la à votre expert d'assurance, à votre assureur ou à tout professionnel du bâtiment qui vous accompagne.";
-      if(bannerBtn) bannerBtn.textContent = "📄 Générer";
+      if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     }
   }
+
+  (function updateDossierPreview(){
+    const sp  = localStorage.getItem('argicare-profil');
+    const cfg = (typeof PROFIL_CONFIG !== 'undefined' && sp) ? PROFIL_CONFIG[sp] : null;
+    const nomEl  = document.getElementById('pdfprev-nom');
+    const profEl = document.getElementById('pdfprev-profil');
+    const progEl = document.getElementById('pdfprev-progress');
+    const dateEl = document.getElementById('pdfprev-date');
+    if(nomEl){
+      const nom    = (document.getElementById('m_nom')||{}).value || '';
+      const prenom = (document.getElementById('m_prenom')||{}).value || '';
+      const full   = (prenom + ' ' + nom).trim();
+      nomEl.textContent = full ? full : 'À compléter';
+    }
+    if(profEl){
+      if(sp && cfg){
+        let p = 'Profil ' + sp;
+        if(cfg.pill) p += ' · ' + cfg.pill.replace(/^[^A-Za-zÀ-ÿ0-9]+/, '').trim();
+        profEl.textContent = p;
+      } else {
+        profEl.textContent = 'Non défini';
+      }
+    }
+    if(progEl) progEl.textContent = diagPct + '% complété';
+    if(dateEl){
+      const d = new Date();
+      dateEl.textContent = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+  })();
 
   (function updateFreshness(){
     const el = document.getElementById('dossier-freshness');
@@ -8304,6 +8279,11 @@ function shareQRCode(){
 .tri-btn.yes.active { background:linear-gradient(160deg,#e0f4d8,#d0eccc) !important; color:#1a4a18 !important; }
 .tri-btn.yes.active .tri-btn-icon { transform:scale(1.2); }
 .tri-btn.no.active  { background:linear-gradient(160deg,#f2ece0,#e8e0d0) !important; color:#7a5a30 !important; }
+.tri-btn.blocked { color:#9a6a3a; border-top:1px solid #e8e0d0; }
+.tri-btn.blocked:not(.active):hover { background:#fdf3e7; color:#a85a1a; }
+.tri-btn.blocked.active { background:linear-gradient(160deg,#fbe4c6,#f5d3a8) !important; color:#7a3a10 !important; }
+.tri-btn.blocked.active .tri-btn-icon { transform:scale(1.15); }
+.tri-item:has(.tri-btn.blocked.active) { border-color:#e0a860; box-shadow:0 1px 6px rgba(200,120,40,.10); }
 .tri-item:has(.tri-btn.yes.active) { border-color:var(--theme-accent,#4a7c3f); box-shadow:0 1px 6px rgba(45,90,39,.09); }
 .tri-item:has(.tri-btn.no.active)  { border-color:#d0b888; }
 #screen-diag.theme-p1 .tri-btn.yes.active { background: var(--theme-yes-bg) !important; color: var(--theme-yes-text) !important; }
@@ -9427,7 +9407,7 @@ function selectMode(mode){
   document.getElementById('mode-btn-express').classList.toggle('selected', mode === 'express');
   document.getElementById('mode-btn-complet').classList.toggle('selected', mode === 'complet');
 
-  [2, 3, 4, 5].forEach(num => {
+  [2, 3, 4].forEach(num => {
     const section = document.getElementById('acc-' + num);
     if(!section) return;
     if(mode === 'express'){
@@ -9763,7 +9743,7 @@ function dashCockpitAction(){
 function refreshDashboard(){
   const prenom = document.getElementById('m_prenom')?.value?.trim();
   const greeting = document.getElementById('dash-greeting-title');
-  if(greeting) greeting.textContent = prenom ? `🏠 Bonjour ${prenom} 👋` : '🏠 Bonjour 👋';
+  if(greeting) greeting.textContent = '📊 Tableau de bord';
 
   loadExpertFields();
 
@@ -9814,10 +9794,14 @@ function refreshDashboard(){
     const cfg = PROFIL_CONFIG[savedProfil];
     if(emptyBlock) emptyBlock.style.display = 'none';
     if(filledBlock) filledBlock.style.display = 'block';
+    const _mt = document.getElementById('dash-main-card-title');
+    if(_mt) _mt.style.display = 'none';
     const icEl = document.getElementById('dash-profil-icon');
+    const numEl = document.getElementById('dash-profil-num');
     const titleEl = document.getElementById('dash-profil-title');
     const subEl = document.getElementById('dash-profil-sub');
     const pill = document.getElementById('dash-profil-pill');
+    if(numEl) numEl.textContent = 'Profil ' + savedProfil;
     if(icEl) icEl.textContent = cfg.icon;
     if(titleEl) titleEl.textContent = cfg.title;
     if(subEl) subEl.textContent = cfg.sub;
@@ -9828,6 +9812,8 @@ function refreshDashboard(){
   } else {
     if(emptyBlock) emptyBlock.style.display = 'block';
     if(filledBlock) filledBlock.style.display = 'none';
+    const _mt = document.getElementById('dash-main-card-title');
+    if(_mt){ _mt.style.display = ''; _mt.textContent = 'Mon profil de situation'; }
   }
 
   const allCb = document.querySelectorAll('#screen-diag .diag-cb');
@@ -9998,10 +9984,18 @@ function refreshDashboard(){
     const list = document.getElementById('dash-todo-list');
     if(!card || !list) return;
     const todos = [];
+    // Champs administratifs essentiels de Ma Maison. La liste surface les
+    // champs encore vides (3 à la fois) et se renouvelle au fur et à mesure,
+    // jusqu'à ce que toute la partie administrative soit complétée.
     const keyFields = [
-      {id:'m_nom', label:'Renseigner votre nom', tab:'maison'},
+      {id:'m_nom',        label:'Renseigner votre nom', tab:'maison'},
+      {id:'m_prenom',     label:'Renseigner votre prénom', tab:'maison'},
+      {id:'m_voie',       label:'Indiquer votre adresse (numéro et rue)', tab:'maison'},
+      {id:'m_cp',         label:'Indiquer votre code postal', tab:'maison'},
+      {id:'m_ville',      label:'Indiquer votre localité', tab:'maison'},
+      {id:'m_typecontrat',label:'Préciser le type de contrat d\'assurance', tab:'maison'},
       {id:'m_numcontrat', label:'Indiquer votre numéro de contrat', tab:'maison'},
-      {id:'m_typecontrat', label:'Préciser le type de contrat d\'assurance', tab:'maison'}
+      {id:'m_dateeffet',  label:'Indiquer la date d\'effet du contrat', tab:'maison'}
     ];
     keyFields.forEach(f => {
       const el = document.getElementById(f.id);
@@ -10009,16 +10003,16 @@ function refreshDashboard(){
         todos.push({icon:'🏠', label:f.label, tab:f.tab});
       }
     });
-    if(nextLabel){
-      todos.push({icon:'🔍', label:'Compléter : ' + nextLabel, tab:'diag'});
-    }
-    if(!localStorage.getItem('argicare-last-pdf-date')){
-      todos.push({icon:'📄', label:'Générer votre première synthèse PDF', tab:'dossier'});
-    }
+    // La prochaine étape du parcours est déjà mise en avant par l'action
+    // principale (bloc vert) ; le PDF reste accessible depuis la bannière de
+    // l'Accueil et l'onglet Mon Dossier : on ne les répète pas ici.
+    const cue = document.getElementById('dash-parcours-cue');
     if(todos.length === 0){
       card.style.display = 'none';
+      if(cue) cue.style.display = 'none';
     } else {
       card.style.display = 'block';
+      if(cue) cue.style.display = 'block';
       list.innerHTML = todos.slice(0, 3).map(t =>
         '<div class="dash-todo-item" onclick="dashQuickAction(\'' + t.tab + '\')">' +
         '<span class="dash-todo-ic">' + t.icon + '</span>' +
@@ -10109,7 +10103,7 @@ function showReturnGuideTip(targetEl, text){
 }
 
 function findLastTouchedMaisonSection(){
-  const sections = ['acc-1','acc-2','acc-3','acc-4','acc-5'];
+  const sections = ['acc-1','acc-2','acc-3','acc-4'];
   let lastTouched = null;
   sections.forEach(id => {
     const section = document.getElementById(id);
@@ -10269,6 +10263,12 @@ function dashQuickAction(tab){
   function onTouchStart(e){
     const overlay = getOverlay();
     if(!overlay) return;
+    // Ne pas armer le drag de redimensionnement si le geste commence dans la
+    // liste défilante : sinon onTouchMove bloque le scroll natif des termes.
+    if(e.target && e.target.closest && e.target.closest('.glossaire-list')){
+      dragging = false;
+      return;
+    }
     startY = e.touches[0].clientY;
     startH = overlay.offsetHeight;
     dragging = true;
