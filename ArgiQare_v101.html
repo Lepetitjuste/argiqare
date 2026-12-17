@@ -32,6 +32,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ArgiQare</title>
 
+<!-- ══ DURCISSEMENT CHARGEMENT ══
+     Si l'utilisateur appuie sur un bouton avant la fin du chargement des
+     scripts, l'appel à une fonction encore indéfinie ne doit pas provoquer
+     d'erreur visible : on absorbe silencieusement ces "not defined" tant que
+     l'app n'est pas prête (jusqu'à DOMContentLoaded). L'action est simplement
+     sans effet ; elle fonctionnera au prochain appui, une fois l'app chargée. -->
+<script>
+  window.__argiReady = false;
+  window.addEventListener('error', function(ev){
+    if(!window.__argiReady && ev && ev.message && /is not defined|n'est pas défini/i.test(ev.message)){
+      ev.preventDefault(); return true;
+    }
+  }, true);
+  document.addEventListener('DOMContentLoaded', function(){ window.__argiReady = true; });
+  window.addEventListener('load', function(){ window.__argiReady = true; });
+</script>
+
 <!-- ══ PWA ══ -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2d5a27">
@@ -39,7 +56,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ArgiQare">
-<link rel="apple-touch-icon" href="./icons/icon-152.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png">
 <meta name="description" content="Guide interactif RGA & Cat Nat — comprenez vos droits et pré-constituez votre dossier sinistre.">
@@ -990,10 +1009,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .app-name { font-size:26px; font-weight:800; letter-spacing:1px; }
 .app-name .orange { color:#f5a623; }
 .app-name .green { color:#a8d5a2; }
-.header-arch-logo { display:flex; align-items:baseline; gap:1px; justify-content:center; margin-bottom:10px; }
-.header-arch-logo .g { font-size:24px; font-weight:300; color:rgba(255,255,255,.75); letter-spacing:2px; font-family:Georgia,'Times New Roman',serif; }
-.header-arch-logo .q { font-size:32px; font-weight:700; color:#D9B654; line-height:.9; font-family:Georgia,'Times New Roman',serif; }
-.header-arch-logo .a { font-size:24px; font-weight:300; color:rgba(255,255,255,.75); letter-spacing:2px; font-family:Georgia,'Times New Roman',serif; }
+.header-arch-logo { display:flex; align-items:baseline; gap:0; justify-content:center; width:100%; text-align:center; margin-bottom:10px; }
+.header-arch-logo .g { font-size:31px; font-weight:300; color:rgba(255,255,255,.78); letter-spacing:0.5px; margin-right:-2px; font-family:Georgia,'Times New Roman',serif; }
+.header-arch-logo .q { font-size:42px; font-weight:700; color:#D9B654; line-height:.9; font-family:Georgia,'Times New Roman',serif; }
+.header-arch-logo .a { font-size:31px; font-weight:300; color:rgba(255,255,255,.78); letter-spacing:0.5px; margin-left:-2px; font-family:Georgia,'Times New Roman',serif; }
 .content { flex:1; overflow:hidden; min-height:0; position:relative; }
 #dossier-preview-overlay,
 #preview-reader-zone,
@@ -1033,7 +1052,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .sub-section { background:#F5F8F4; border-radius:10px; padding:10px 12px; margin-top:10px; margin-bottom:10px; border-left:3px solid #4a7c3f; }
 .sub-section-title { font-size:13.5px; font-weight:700; color:#2d5a27; margin-bottom:8px; }
 .btn-save { width:100%; padding:13px; background:linear-gradient(135deg,#2d5a27,#4a7c3f); color:white; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:4px; margin-bottom:16px; font-family:inherit; }
-.toast { position:absolute; bottom:80px; left:50%; transform:translateX(-50%); background:#2d5a27; color:white; padding:10px 20px; border-radius:20px; font-size:13.5px; font-weight:600; opacity:0; transition:opacity 0.3s; white-space:nowrap; pointer-events:none; z-index:200; }
+.toast { position:absolute; bottom:120px; left:50%; transform:translateX(-50%); background:#2d5a27; color:white; padding:10px 20px; border-radius:20px; font-size:13.5px; font-weight:600; opacity:0; transition:opacity 0.3s; white-space:nowrap; pointer-events:none; z-index:200; }
 .toast.show { opacity:1; }
 .photo-maison-block { background:white; border-radius:14px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; }
 .photo-maison-preview { width:100%; height:140px; background:linear-gradient(135deg,#e8f5e4,#d4ecd0); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; position:relative; }
@@ -1260,16 +1279,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .notif-commune-input { width:100%; padding:9px 12px; border:1.5px solid rgba(255,255,255,0.4); border-radius:9px; font-size:13.5px; color:white; background:rgba(255,255,255,0.15); outline:none; font-family:inherit; margin-top:8px; }
 .notif-commune-input::placeholder { color:rgba(255,255,255,0.6); }
 .notif-save-btn { width:100%; padding:10px; background:white; color:#1a3a6e; border:none; border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:8px; }
-.push-notif { position:absolute; top:52px; left:10px; right:10px; background:white; border-radius:14px; padding:12px 14px; box-shadow:0 8px 24px rgba(0,0,0,0.2); z-index:300; display:none; border-left:4px solid #1a3a6e; animation:slideDown 0.3s ease; }
-@keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
-.push-notif.show { display:flex; gap:10px; align-items:flex-start; }
-.push-notif-icon { font-size:22px; flex-shrink:0; }
-.push-notif-body { flex:1; }
-.push-notif-title { font-size:13.5px; font-weight:700; color:#1a3a6e; margin-bottom:2px; }
-.push-notif-text { font-size:13px; color:#4a5a6a; line-height:1.4; }
-.push-notif-time { font-size:12.5px; color:#6a5d4c; margin-top:3px; }
-.push-notif-close { font-size:15px; color:#ccc; cursor:pointer; flex-shrink:0; background:none; border:none; }
-.bottom-nav { background:linear-gradient(160deg,#2d5a27 0%,#1a3a6e 100%); display:flex; border-top:none; padding:0; flex-shrink:0; height:58px; position:relative; z-index:10; overflow:hidden; }
+.bottom-nav { background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%); display:flex; border-top:none; padding:0; flex-shrink:0; height:58px; position:relative; z-index:10; overflow:hidden; }
 .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:0 2px; border:none; background:transparent; border-top:2.5px solid transparent; transition:border-color 0.2s; }
 .nav-badge-dot {
   position:absolute; top:4px; right:18%;
@@ -1309,8 +1319,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .step-feedback span:last-child,
 .glossaire-sheet-header > div,
 .cn-highlight-text, .rga-intro, .fiche-rga-text,
-.res-link-title, .res-link-url { text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+.res-link-title, .res-link-url { text-align:left; hyphens:manual; -webkit-hyphens:manual; }
 .gl{border-bottom:1.5px dashed #2a5ca8;cursor:pointer;display:inline;border-radius:2px;padding:0 1px;}
+.phone.no-surligna .gl{border-bottom-color:transparent;background:transparent;cursor:text;}
 .gl:hover{background:rgba(42,92,168,.1);}
 /* ── Hint glossaire (premier clic) ── */
 .gl-hint-bubble {
@@ -1800,9 +1811,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <button class="disclaimer-popup-close" onclick="closeDisclaimer()" title="Fermer">✕</button>
       <div class="disclaimer-popup-icon">👷</div>
       <div class="disclaimer-popup-title">Avant de commencer</div>
-      <div class="disclaimer-popup-text" style="text-align:justify;">L'évaluation technique de votre habitation doit être réalisée par un professionnel, tel qu'un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert en assurance</span>, un bureau d'études géotechnique ou un bureau d'études structure.<br><br>Dans la mesure où un expert serait missionné par votre assureur, <strong>ArgiQare vous accompagne dans votre parcours</strong> et vous aide à préparer les différentes étapes pilotées par l'expert, qui détermineront si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)"><strong>cause déterminante</strong></span> de vos dommages.</div>
+      <div class="disclaimer-popup-text" style="text-align:left;">L'évaluation technique de votre habitation doit être réalisée par un professionnel, tel qu'un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert en assurance</span>, un bureau d'études géotechnique ou un bureau d'études structure.<br><br>Dans la mesure où un expert serait missionné par votre assureur, <strong>ArgiQare vous accompagne dans votre parcours</strong> et vous aide à préparer les différentes étapes pilotées par l'expert, qui détermineront si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)"><strong>cause déterminante</strong></span> de vos dommages.</div>
       <div class="disclaimer-popup-sep"></div>
-      <ul class="disclaimer-popup-detail" style="text-align:justify;">
+      <ul class="disclaimer-popup-detail" style="text-align:left;">
         <li>Les résultats de ce parcours sont indicatifs et fondés sur vos déclarations</li>
         <li>Seul un expert mandaté par votre assureur peut déterminer si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> de vos dommages</li>
         <li>La <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)">reconnaissance Cat Nat</span> est soumise à l'<span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté interministériel</span> de votre commune</li>
@@ -1823,7 +1834,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <button class="disclaimer-popup-close" onclick="closeCatnatPopup()" title="Fermer">✕</button>
       <div class="disclaimer-popup-icon" style="background:linear-gradient(135deg,#dce8fe,#b8d0fc);">⚖️</div>
       <div class="disclaimer-popup-title" style="color:#1a3a6e;">Le régime Cat Nat</div>
-      <div class="disclaimer-popup-text" style="color:#2a4a7a;text-align:justify;">Institué par la <strong>loi du 13 juillet 1982</strong>, le régime des catastrophes naturelles vous protège face aux événements naturels d'intensité anormale — dont la <strong>sécheresse et le RGA</strong>.<br><br>Cette section vous explique son fonctionnement, les conditions de prise en charge et vos droits en tant qu'assuré.</div>
+      <div class="disclaimer-popup-text" style="color:#2a4a7a;text-align:left;">Institué par la <strong>loi du 13 juillet 1982</strong>, le régime des catastrophes naturelles vous protège face aux événements naturels d'intensité anormale — dont la <strong>sécheresse et le RGA</strong>.<br><br>Cette section vous explique son fonctionnement, les conditions de prise en charge et vos droits en tant qu'assuré.</div>
       <button class="disclaimer-popup-btn" onclick="closeCatnatPopup()" style="background:linear-gradient(135deg,#1a3a6e,#2a5ca8);color:white;">Consulter le régime →</button>
     </div>
   </div>
@@ -1845,7 +1856,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     .story-step-label::before,.story-step-label::after{content:'';width:20px;height:1.5px;background:rgba(255,255,255,.25);display:inline-block;}
     .story-title{font-size:30px;font-weight:900;color:white;line-height:1.2;margin-bottom:14px;letter-spacing:-.3px;}
     .story-title em{font-style:italic;}
-    .story-body{font-size:14.5px;color:rgba(255,255,255,.75);line-height:1.7;max-width:290px;margin:0 auto 20px;text-align:justify;}
+    .story-body{font-size:14.5px;color:rgba(255,255,255,.75);line-height:1.7;max-width:290px;margin:0 auto 20px;text-align:left;}
     .story-facts{display:flex;gap:8px;justify-content:center;}
     .story-fact{flex:1;max-width:90px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;text-align:center;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);}
     .story-fact-num{font-size:18px;font-weight:800;color:white;line-height:1;}
@@ -2013,16 +2024,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     </div>
   </div>
 
-  <!-- PUSH NOTIFICATION MOCK -->
-  <div class="push-notif" id="push-notif">
-    <div class="push-notif-icon">📰</div>
-    <div class="push-notif-body">
-      <div class="push-notif-title">Nouvel arrêté Cat Nat — Sécheresse RGA</div>
-      <div class="push-notif-text">Un arrêté interministériel vient d'être publié au JO. Vérifiez si votre commune est reconnue.</div>
-      <div class="push-notif-time">À l'instant · Légifrance</div>
-    </div>
-    <button class="push-notif-close" onclick="closePushNotif()">✕</button>
-  </div>
 
   <div class="content">
   <div class="screens-wrapper" id="screens-wrapper">
@@ -2107,7 +2108,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               </div>
             </div>
             <!-- Description simplifiée -->
-            <div id="rga-alea-desc" style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.65;margin-top:10px;text-align:justify;padding:8px 10px;background:rgba(255,255,255,.1);border-radius:8px;"></div>
+            <div id="rga-alea-desc" style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.65;margin-top:10px;text-align:left;padding:8px 10px;background:rgba(255,255,255,.1);border-radius:8px;"></div>
           </div>
 
           <!-- Corps de la fiche -->
@@ -2127,7 +2128,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <!-- Bandeau échéance carte 2026 -->
             <div style="background:linear-gradient(135deg,#fff3e0,#ffe8c8);border:1.5px solid #e8b860;border-radius:10px;padding:11px 13px;margin-bottom:10px;">
               <div style="font-size:13px;font-weight:800;color:#9a5800;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📅 Nouvelle carte RGA — applicable au 1er juillet 2026</div>
-              <div style="font-size:12.5px;color:#7a4a00;line-height:1.6;text-align:justify;">Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, entre en vigueur le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. Le niveau affiché ci-dessus reflète cette mise à jour lorsqu'elle est disponible.</div>
+              <div style="font-size:12.5px;color:#7a4a00;line-height:1.6;text-align:left;">Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, entre en vigueur le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. Le niveau affiché ci-dessus reflète cette mise à jour lorsqu'elle est disponible.</div>
             </div>
 
             <!-- 1. Identification de la zone -->
@@ -2330,7 +2331,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <!-- ── SCAN ATTESTATION IA ── -->
         <div style="background:linear-gradient(135deg,#e8f0fe,#dce8fe);border-radius:12px;padding:12px 14px;margin-bottom:14px;border-left:3px solid #2a5ca8;">
           <div style="font-size:13px;font-weight:800;color:#1a3a6e;margin-bottom:4px;">📷 Importez votre attestation d'assurance</div>
-          <div style="font-size:12.5px;color:#2a4a7a;line-height:1.6;margin-bottom:10px;text-align:justify;">Prenez en photo ou importez votre attestation d'assurance. ArgiQare détecte automatiquement vos informations et pré-remplit les champs ci-dessous.</div>
+          <div style="font-size:12.5px;color:#2a4a7a;line-height:1.6;margin-bottom:10px;text-align:left;">Prenez en photo ou importez votre attestation d'assurance. ArgiQare détecte automatiquement vos informations et pré-remplit les champs ci-dessous.</div>
           <button class="scan-doc-btn" onclick="document.getElementById('scan-input').click()">
             <span class="scan-icon">📸</span>
             <span>Scanner mon attestation d'assurance</span>
@@ -2540,10 +2541,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div id="intro-profil-label" style="font-size:13.5px;font-weight:800;color:#2d5a27;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #eee7d8;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">Aucun profil défini <span class="profil-actif-change" onclick="goToAccueilProfil(event)">Choisir un profil</span></div>
 
         <!-- Texte de présentation fusionné -->
-        <div style="font-size:13px;color:#3a4a3a;line-height:1.75;text-align:justify;">
-          Ce parcours vous accompagne à travers <strong style="color:#2d5a27;">12 étapes</strong> qui couvrent l'ensemble de votre situation — de la première fissure constatée jusqu'aux travaux de réparation. Répondez à chaque question au fur et à mesure, sans pression. Vous pouvez revenir à tout moment compléter ou modifier vos réponses.
+        <div style="font-size:13px;color:#3a4a3a;line-height:1.75;text-align:left;">
+          <strong style="color:#2d5a27;">12 étapes</strong>, de la première fissure jusqu'aux travaux de réparation. Répondez à votre rythme — vous pouvez revenir à tout moment compléter ou modifier vos réponses.
           <br><br>
-          Au fur et à mesure que vous renseignez ce parcours, ArgiQare constitue automatiquement un <strong>dossier de synthèse PDF</strong> 📄 que vous pouvez télécharger à tout moment depuis l'onglet <strong>Mon Dossier</strong>. Ce document rassemble toutes vos réponses, vos photos et vos pièces justificatives dans un format structuré, prêt à être remis à votre <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span>, à votre assureur ou à tout professionnel du bâtiment qui vous accompagne.
+          Au fil de vos réponses, ArgiQare constitue un <strong>dossier de synthèse PDF</strong> 📄 (onglet <strong>Mon Dossier</strong>) : réponses, photos et pièces réunies, prêtes à remettre à votre <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span> ou votre assureur.
         </div>
 
         <!-- Encarts secondaires -->
@@ -3578,7 +3579,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <!-- Contenu informatif neutre — choix d'une entreprise de travaux -->
         <div style="background:linear-gradient(135deg,#fff8ec,#fdf0db);border-radius:12px;padding:12px 14px;border-left:3px solid #c08000;margin-top:10px;">
           <div style="font-size:13px;font-weight:800;color:#6a4a00;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span style="font-size:16px;">🔎</span> Information sur les entreprises de travaux RGA</div>
-          <div style="font-size:12.5px;color:#6a4a00;line-height:1.6;text-align:justify;margin-bottom:8px;">Il n'existe aujourd'hui <strong>aucune qualification ni label officiel spécifique au traitement du retrait-gonflement des argiles</strong> — contrairement à d'autres domaines du bâtiment. ArgiQare ne recommande, ne sélectionne et n'évalue aucune entreprise. Les éléments ci-dessous sont communiqués à titre purement informatif ; le choix et l'appréciation des devis relèvent exclusivement de l'assuré, le cas échéant avec l'appui de son assureur ou d'un professionnel du bâtiment.</div>
+          <div style="font-size:12.5px;color:#6a4a00;line-height:1.6;text-align:left;margin-bottom:8px;">Il n'existe aujourd'hui <strong>aucune qualification ni label officiel spécifique au traitement du retrait-gonflement des argiles</strong> — contrairement à d'autres domaines du bâtiment. ArgiQare ne recommande, ne sélectionne et n'évalue aucune entreprise. Les éléments ci-dessous sont communiqués à titre purement informatif ; le choix et l'appréciation des devis relèvent exclusivement de l'assuré, le cas échéant avec l'appui de son assureur ou d'un professionnel du bâtiment.</div>
           <div style="display:flex;flex-direction:column;gap:5px;">
             <div style="font-size:12.5px;color:#6a4a00;line-height:1.5;display:flex;gap:6px;"><span>•</span><span>Une référence antérieure pour un chantier de reprise en sous-œuvre ou de réparation liée au RGA peut être demandée à l'entreprise consultée.</span></div>
             <div style="font-size:12.5px;color:#6a4a00;line-height:1.5;display:flex;gap:6px;"><span>•</span><span>Un devis peut préciser la méthode envisagée (micropieux, injection de résine, reprise en fondation...), à mettre en regard des préconisations du rapport d'expertise.</span></div>
@@ -3705,7 +3706,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div style="position:absolute;top:-15px;right:-15px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
         <div style="font-size:13px;font-weight:800;color:rgba(255,255,255,.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Votre dossier de synthèse</div>
         <div id="pdf-banner-status" style="font-size:15px;font-weight:900;color:white;margin-bottom:8px;">Complétez votre parcours</div>
-        <div id="pdf-banner-sub" style="font-size:12.5px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:12px;text-align:justify;">Renseignez votre parcours pour constituer automatiquement votre dossier. Ce PDF rassemble toutes vos réponses, photos et pièces justificatives dans un format prêt à remettre à votre expert.</div>
+        <div id="pdf-banner-sub" style="font-size:12.5px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:12px;text-align:left;">Renseignez votre parcours : le PDF se constitue tout seul, prêt à remettre à votre expert.</div>
 
         <!-- POINT 2 — VIGNETTE DE PREVIEW DU PDF -->
         <div id="pdf-preview-thumb" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
@@ -3843,7 +3844,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <div class="dash-card" id="dash-profil-card">
         <div class="dash-card-title">Mon profil de situation</div>
         <div id="dash-profil-empty" style="display:none;">
-          <div style="font-size:13px;color:#7a8a6a;margin-bottom:10px;line-height:1.5;text-align:justify;">Votre parcours s'adapte à votre situation. Choisissez le profil qui correspond à votre démarche actuelle.</div>
+          <div style="font-size:13px;color:#7a8a6a;margin-bottom:10px;line-height:1.5;text-align:left;">Votre parcours s'adapte à votre situation. Choisissez le profil qui correspond à votre démarche actuelle.</div>
 
           <div class="profil-card p1" onclick="dashSelectProfil(1)">
             <div class="profil-card-bg"></div>
@@ -3857,9 +3858,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Je viens de constater une fissure</div>
             <div class="profil-card-sub">Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</div>
-            <div class="profil-card-footer">
-              <button class="profil-card-cta" onclick="dashSelectProfil(1);event.stopPropagation()">▶ Démarrer le parcours complet</button>
-            </div>
           </div>
 
           <div class="profil-card p2" onclick="dashSelectProfil(2)">
@@ -3874,9 +3872,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
             <div class="profil-card-sub">Mon sinistre est déclaré mais ma commune n'est pas encore reconnue. Je prépare mon dossier en attendant.</div>
-            <div class="profil-card-footer">
-              <button class="profil-card-cta" onclick="dashSelectProfil(2);event.stopPropagation()">▶ Rejoindre à l'étape 4</button>
-            </div>
           </div>
 
           <div class="profil-card p3" onclick="dashSelectProfil(3)">
@@ -3891,9 +3886,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
             <div class="profil-card-sub">L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</div>
-            <div class="profil-card-footer">
-              <button class="profil-card-cta" onclick="dashSelectProfil(3);event.stopPropagation()">▶ Rejoindre à l'étape 10</button>
-            </div>
           </div>
 
           <button class="quiz-orientation-trigger" onclick="quizScrollToCards()">
@@ -4575,211 +4567,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     </div>
 
     <!-- ===== PARTAGER — masqué, contenu déplacé dans Paramètres ===== -->
-    <div class="screen" id="screen-partager" style="display:none !important;">
-      <div class="page-title">📚 Mes Ressources</div>
-
-      <!-- ── 1. France Assureurs ── -->
-      <div class="section-block" style="margin-bottom:10px;">
-        <div class="section-header" onclick="toggleAccordion('res-fa')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:32px;height:32px;border-radius:10px;background:#1a3a6e;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🏦</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:700;color:#1a3a6e;">France Assureurs</div>
-              <div style="font-size:12.5px;color:#6a5d4c;margin-top:1px;">Fédération française de l'assurance</div>
-            </div>
-          </div>
-          <span style="font-size:15px;color:#6a5d4c;" id="arr-res-fa">›</span>
-        </div>
-        <div id="res-fa" style="display:none;padding:10px 14px 4px;">
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">1.1</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Guide grand public — RGA</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">1.2</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 1.2</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item" style="border-bottom:none;">
-            <div class="res-link-num">1.3</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 1.3</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-        </div>
-      </div>
-
-      <!-- ── 2. MRN ── -->
-      <div class="section-block" style="margin-bottom:10px;">
-        <div class="section-header" onclick="toggleAccordion('res-mrn')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:32px;height:32px;border-radius:10px;background:#2a5ca8;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🌍</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:700;color:#2a5ca8;">MRN</div>
-              <div style="font-size:12.5px;color:#6a5d4c;margin-top:1px;">Mission Risques Naturels</div>
-            </div>
-          </div>
-          <span style="font-size:15px;color:#6a5d4c;" id="arr-res-mrn">›</span>
-        </div>
-        <div id="res-mrn" style="display:none;padding:10px 14px 4px;">
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">2.1</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 2.1</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">2.2</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 2.2</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item" style="border-bottom:none;">
-            <div class="res-link-num">2.3</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 2.3</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-        </div>
-      </div>
-
-      <!-- ── 3. CCR ── -->
-      <div class="section-block" style="margin-bottom:10px;">
-        <div class="section-header" onclick="toggleAccordion('res-ccr')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:32px;height:32px;border-radius:10px;background:#3a8a6e;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🏛️</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:700;color:#3a8a6e;">CCR</div>
-              <div style="font-size:12.5px;color:#6a5d4c;margin-top:1px;">Caisse Centrale de Réassurance</div>
-            </div>
-          </div>
-          <span style="font-size:15px;color:#6a5d4c;" id="arr-res-ccr">›</span>
-        </div>
-        <div id="res-ccr" style="display:none;padding:10px 14px 4px;">
-          <a href="https://www.ccr.fr/portail-catastrophes-naturelles/" target="_blank" class="res-link-item">
-            <div class="res-link-num">3.1</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Portail catastrophes naturelles</div>
-              <div class="res-link-url">ccr.fr/portail-catastrophes-naturelles</div>
-            </div>
-            <div class="res-link-arrow">🔗</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">3.2</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 3.2</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item" style="border-bottom:none;">
-            <div class="res-link-num">3.3</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 3.3</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-        </div>
-      </div>
-
-      <!-- ── 4. FEDEA ── -->
-      <div class="section-block" style="margin-bottom:10px;">
-        <div class="section-header" onclick="toggleAccordion('res-fedea')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:32px;height:32px;border-radius:10px;background:#e07a20;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🔬</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:700;color:#e07a20;">FEDEA</div>
-              <div style="font-size:12.5px;color:#6a5d4c;margin-top:1px;">Fédération des experts en assurance</div>
-            </div>
-          </div>
-          <span style="font-size:15px;color:#6a5d4c;" id="arr-res-fedea">›</span>
-        </div>
-        <div id="res-fedea" style="display:none;padding:10px 14px 4px;">
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">4.1</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 4.1</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">4.2</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 4.2</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item" style="border-bottom:none;">
-            <div class="res-link-num">4.3</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 4.3</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-        </div>
-      </div>
-
-      <!-- ── 5. CEREMA ── -->
-      <div class="section-block" style="margin-bottom:10px;">
-        <div class="section-header" onclick="toggleAccordion('res-cerema')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:32px;height:32px;border-radius:10px;background:#2d5a27;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🗺️</div>
-            <div>
-              <div style="font-size:13.5px;font-weight:700;color:#2d5a27;">CEREMA</div>
-              <div style="font-size:12.5px;color:#6a5d4c;margin-top:1px;">Centre d'études sur les risques et aménagement</div>
-            </div>
-          </div>
-          <span style="font-size:15px;color:#6a5d4c;" id="arr-res-cerema">›</span>
-        </div>
-        <div id="res-cerema" style="display:none;padding:10px 14px 4px;">
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">5.1</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 5.1</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item">
-            <div class="res-link-num">5.2</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 5.2</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-          <a href="#" onclick="showToast('Lien à venir')" class="res-link-item" style="border-bottom:none;">
-            <div class="res-link-num">5.3</div>
-            <div class="res-link-body">
-              <div class="res-link-title">Ressource 5.3</div>
-              <div class="res-link-url">Lien à compléter</div>
-            </div>
-            <div class="res-link-arrow">›</div>
-          </a>
-        </div>
-      </div>
-
-    </div>
-
     <!-- ===== PARAMÈTRES ===== -->
 
   </div><!-- /screens-wrapper -->
@@ -4828,14 +4615,6 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div class="res-link-url">ccr.fr/portail-catastrophes-naturelles</div>
             </div>
             <div class="res-link-arrow">🔗</div>
-          </a>
-          <a href="#" onclick="showToast('Adresse du site à confirmer');return false;" class="res-link-item">
-            <div style="width:32px;height:32px;border-radius:8px;background:#e07a20;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🔬</div>
-            <div class="res-link-body">
-              <div class="res-link-title">FEDEA</div>
-              <div class="res-link-url">Fédération des experts d'assurance</div>
-            </div>
-            <div class="res-link-arrow">›</div>
           </a>
         </div>
 
@@ -4959,13 +4738,19 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       </div>
       <div class="param-panel-body">
         <div style="font-size:13px;color:#4a5a3a;line-height:1.7;margin-bottom:12px;padding:10px 12px;background:#e8f5e4;border-radius:10px;">
-          📍 Enregistrez votre commune pour la retrouver rapidement dans l'application. Pour vérifier si un arrêté de catastrophe naturelle a été publié pour votre commune, consultez le portail officiel Géorisques — c'est la source de référence, mise à jour par l'État.
+          📍 Enregistrez votre commune pour la retrouver rapidement. Pour suivre les arrêtés de catastrophe naturelle, deux sources officielles&nbsp;:
         </div>
-        <a href="https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:14px;padding:11px 13px;background:#fff;border:1.5px solid #cfe0d4;border-radius:10px;">
+        <a href="https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:10px;padding:11px 13px;background:#fff;border:1.5px solid #cfe0d4;border-radius:10px;">
           <span style="font-size:18px;flex-shrink:0;">🌐</span>
-          <span style="flex:1;font-size:13px;font-weight:700;color:#2d5a27;">Vérifier les arrêtés Cat Nat sur Géorisques</span>
+          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#2d5a27;">Vérifier ma commune sur Géorisques</span><br><span style="font-size:11px;color:#7a8a6a;">Consultation ponctuelle, source de référence de l'État</span></span>
           <span style="font-size:14px;color:#2d5a27;flex-shrink:0;">🔗</span>
         </a>
+        <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R47175" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:8px;padding:11px 13px;background:#fff;border:1.5px solid #cfd8e8;border-radius:10px;">
+          <span style="font-size:18px;flex-shrink:0;">✉️</span>
+          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#1a3a6e;">S'abonner au sommaire du Journal Officiel</span><br><span style="font-size:11px;color:#7a8a6a;">Email gratuit à chaque parution — vous y repérez les arrêtés Cat Nat</span></span>
+          <span style="font-size:14px;color:#1a3a6e;flex-shrink:0;">🔗</span>
+        </a>
+        <div style="font-size:11px;color:#9a8a72;line-height:1.5;margin-bottom:14px;padding:0 2px;">L'email du JO reprend le sommaire complet du jour (tous sujets confondus), pas uniquement les arrêtés Cat Nat.</div>
         <div class="param-field-group">
           <div class="param-field-label">Commune à surveiller</div>
           <input class="param-field-input" id="commune-input" type="text" placeholder="Ex : Bordeaux, Lyon, Toulouse…">
@@ -6701,7 +6486,7 @@ function planFileSelected2(input){
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile2(event)">✕</button>';
   const reader=new FileReader();
-  reader.onload=e=>{planFile2={name:fname,data:e.target.result,type:input.files[0].type};};
+  reader.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{planFile2={name:fname,data:d,type:input.files[0].type};});};
   reader.readAsDataURL(input.files[0]);
 }
 function removePlanFile2(e){
@@ -6746,7 +6531,7 @@ function planFileSelected(input){
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile(event)">✕</button>';
   const reader=new FileReader();
-  reader.onload=e=>{planFile={name:fname,data:e.target.result,type:input.files[0].type};};
+  reader.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{planFile={name:fname,data:d,type:input.files[0].type};});};
   reader.readAsDataURL(input.files[0]);
   showToast('📐 Plan joint : '+fname);
   const addBtn=document.getElementById('plan-add-btn');
@@ -6760,19 +6545,39 @@ function removePlanFile(e){
   planFile=null;
   showToast('Plan supprimé');
 }
+function argiShrink(dataUrl, mime, cb){
+  try{
+    if(!dataUrl || (mime && mime.indexOf('image/')!==0) || /^data:image\/svg/i.test(dataUrl)){ cb(dataUrl); return; }
+    const img = new Image();
+    img.onload = function(){
+      try{
+        const max=1600; let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(!w||!h){ cb(dataUrl); return; }
+        if(w>max||h>max){ if(w>=h){ h=Math.round(h*max/w); w=max; } else { w=Math.round(w*max/h); h=max; } }
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        const out=c.toDataURL('image/jpeg',0.72);
+        cb(out && out.length < dataUrl.length ? out : dataUrl);
+      }catch(err){ cb(dataUrl); }
+    };
+    img.onerror=function(){ cb(dataUrl); };
+    img.src=dataUrl;
+  }catch(e){ cb(dataUrl); }
+}
 function loadPhoto(input){
   if(!input.files.length) return;
   const r = new FileReader();
   r.onload = e => {
-    const dataUrl = e.target.result;
-    document.getElementById('photo-img').src = dataUrl;
-    document.getElementById('photo-preview').classList.add('has-photo');
-    document.getElementById('btn-del-photo').style.display = 'block';
-    try {
-      localStorage.setItem('argicare-photo-maison', dataUrl);
-      localStorage.setItem('argicare-photo-maison-name', input.files[0].name || 'Photo du bien');
-      localStorage.setItem('argicare-photo-maison-date', new Date().toISOString());
-    } catch(err) {}
+    argiShrink(e.target.result, input.files[0].type, dataUrl => {
+      document.getElementById('photo-img').src = dataUrl;
+      document.getElementById('photo-preview').classList.add('has-photo');
+      document.getElementById('btn-del-photo').style.display = 'block';
+      try {
+        localStorage.setItem('argicare-photo-maison', dataUrl);
+        localStorage.setItem('argicare-photo-maison-name', input.files[0].name || 'Photo du bien');
+        localStorage.setItem('argicare-photo-maison-date', new Date().toISOString());
+      } catch(err) {}
+    });
   };
   r.readAsDataURL(input.files[0]);
 }
@@ -7026,7 +6831,7 @@ function triggerUpload(n){document.getElementById('file-'+n).click();}
 const annexeFiles={};
 function fileSelected(n,input){if(!input.files.length)return;const fname=input.files[0].name;const z=document.getElementById('upload-'+n);const fn=document.getElementById('fname-'+n);z.classList.add('filled');fn.style.display='flex';fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removeFile('+n+',event)">✕</button>';document.getElementById('piece-'+n).classList.add('has-file');const reader=new FileReader();reader.onload=e=>{annexeFiles[n]={name:fname,data:e.target.result,type:input.files[0].type};};reader.readAsDataURL(input.files[0]);}
 function removeFile(n,e){e.stopPropagation();document.getElementById('file-'+n).value='';document.getElementById('upload-'+n).classList.remove('filled');document.getElementById('fname-'+n).style.display='none';document.getElementById('piece-'+n).classList.remove('has-file');delete annexeFiles[n];}
-function loadFacePhoto(face,input){if(!input.files.length)return;const r=new FileReader();r.onload=e=>{const img=document.getElementById('img-'+face);const prev=document.getElementById('prev-'+face);const box=document.getElementById('face-'+face);img.src=e.target.result;img.style.display='block';prev.querySelector('.face-placeholder').style.display='none';box.classList.add('has-photo');};r.readAsDataURL(input.files[0]);}
+function loadFacePhoto(face,input){if(!input.files.length)return;const r=new FileReader();r.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{const img=document.getElementById('img-'+face);const prev=document.getElementById('prev-'+face);const box=document.getElementById('face-'+face);img.src=d;img.style.display='block';prev.querySelector('.face-placeholder').style.display='none';box.classList.add('has-photo');});};r.readAsDataURL(input.files[0]);}
 function shareVia(canal){showToast('📤 Partage via '+canal+' en cours…');}
 function copyLink(){const inp=document.getElementById('share-link');if(inp){inp.select();}showToast('🔗 Lien copié dans le presse-papier !');}
 function switchCatnatTab(name,el){
@@ -7112,10 +6917,13 @@ function glOpen(key, el){
   const phone=document.querySelector('.phone');
   const pr=phone.getBoundingClientRect();
   const er=el.getBoundingClientRect();
-  let top=er.bottom-pr.top+6, left=er.left-pr.left;
+  // .phone est mis à l'échelle : on convertit les coords écran en coords non mises
+  // à l'échelle pour que la bulle tombe pile sous le terme cliqué.
+  const _sc=(pr.width&&phone.offsetWidth)?(pr.width/phone.offsetWidth):1;
+  let top=(er.bottom-pr.top)/_sc+6, left=(er.left-pr.left)/_sc;
   if(left+268>phone.offsetWidth-8) left=phone.offsetWidth-268-8;
   if(left<8) left=8;
-  if(top+220>phone.offsetHeight-20) top=er.top-pr.top-224;
+  if(top+220>phone.offsetHeight-20) top=(er.top-pr.top)/_sc-224;
   b.style.top=top+'px'; b.style.left=left+'px';
   b.classList.add('open');
 
@@ -7229,520 +7037,252 @@ function toggleCatnatNotif(cb){
     showToast('🔕 Rappels Cat Nat désactivés');
   }
 }
-function saveCommuneNotif(){const c=document.getElementById('notif-commune').value;if(c){showToast('📍 Commune enregistrée : '+c);setTimeout(()=>showPushNotif(),2000);}else{showToast('Saisissez d\'abord votre commune');}}
-function showPushNotif(){const n=document.getElementById('push-notif');n.classList.add('show');setTimeout(()=>n.classList.remove('show'),6000);}
-function closePushNotif(){document.getElementById('push-notif').classList.remove('show');}
 function generatePDF(){
-  const {jsPDF} = window.jspdf;
-  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const photoDataUrl=localStorage.getItem('argicare-photo-maison')||null;
+  const W=210,H=297;
+  const VD=[45,90,39],VL=[235,245,232],OR=[201,162,58],OR2=[245,166,35],
+        WT=[255,255,255],BK=[30,30,30],GY=[100,105,95],LN=[220,216,210],BG=[250,248,244],BL=[26,58,110],CR=[244,241,234],RD=[150,60,50];
+  const SB=12, ML=SB+6, MR=12, CW=W-ML-MR;
+  const COVER=(typeof COVER_STYLE!=='undefined')?COVER_STYLE:4;   // page de garde : style latéral (4) retenu — mettre 4 par 3 pour le certificat
 
-  const photoDataUrl = localStorage.getItem('argicare-photo-maison') || null;
-  const W=210, H=297;
+  // retire emojis / symboles non supportés par la police PDF (garde la ponctuation française)
+  const clean=s=>String(s==null?'':s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E000}-\u{F8FF}]/gu,'').replace(/\s+/g,' ').trim();
+  const val=id=>{const e=document.getElementById(id);return (e&&e.value)?clean(e.value):'';};
+  const ck=id=>!!(document.getElementById(id)&&document.getElementById(id).checked);
+  const labelFor=id=>{if(!id)return '';const l=document.querySelector('label[for="'+id+'"]');if(l)return clean(l.textContent);const e=document.getElementById(id);const w=e&&e.closest?e.closest('label'):null;return w?clean(w.textContent):'';};
+  const labelOf=id=>labelFor(id);
+  const radioLabel=name=>{const r=document.querySelector('input[name="'+name+'"]:checked');if(!r)return '';return labelFor(r.id)||clean(r.value)||'';};
+  const cbGroup=ids=>ids.filter(id=>ck(id)).map(id=>labelOf(id)).filter(Boolean).join(', ');
 
-  const VD=[45,90,39];       // vert sapin (sidebar, header)
-  const VL=[235,245,232];    // vert très clair (fond section)
-  const OR=[201,162,58];     // doré du logo (accents, titres)
-  const OR2=[245,166,35];    // doré vif (badges, puces actives)
-  const WT=[255,255,255];    // blanc
-  const BK=[30,30,30];       // texte principal
-  const GY=[100,105,95];     // texte secondaire
-  const LN=[220,216,210];    // ligne de séparation neutre
-  const BG=[250,248,244];    // fond page crème
+  const now=new Date();
+  const dateGen=now.toLocaleDateString('fr-FR')+' à '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  let dossierRef=localStorage.getItem('argicare-dossier-ref');
+  if(!dossierRef){const rand=Math.random().toString(36).substring(2,6).toUpperCase();dossierRef='AQ-'+now.getFullYear()+'-'+rand;localStorage.setItem('argicare-dossier-ref',dossierRef);}
+  const nomAssure=(val('m_nom')+' '+val('m_prenom')).trim();
+  const civiliteNom=nomAssure||"l'assuré";
+  const nomA=nomAssure||'—';
+  const savedProfil=localStorage.getItem('argicare-profil');
+  const cfg=(savedProfil&&typeof PROFIL_CONFIG!=='undefined')?PROFIL_CONFIG[savedProfil]:null;
+  const profilTitle=cfg?cfg.title:'Non défini';
+  const startStep=(cfg&&cfg.startStep)?cfg.startStep:1;
+  const adresse=[val('m_voie'),[val('m_cp'),val('m_ville')].filter(Boolean).join(' ')].filter(Boolean).join(' — ');
+  const contratLine=[val('m_typecontrat'),val('m_numcontrat')?('N° '+val('m_numcontrat')):''].filter(Boolean).join(' — ');
 
-  const SB=12;       // largeur sidebar en mm
-  const ML=SB+6;     // marge gauche du contenu
-  const MR=12;       // marge droite
-  const CW=W-ML-MR;  // largeur utile du contenu
+  // ---------- chrome ----------
+  const drawSidebar=()=>{doc.setFillColor(...VD);doc.rect(0,0,SB,H,'F');doc.setFillColor(...OR);doc.rect(SB,0,0.8,H,'F');};
+  const drawSidebarText=()=>{doc.setFontSize(5.5);doc.setFont(undefined,'normal');doc.setTextColor(180,220,170);doc.text(dossierRef,SB/2,H-8,{align:'center',angle:90});};
+  const drawFooter=()=>{doc.setDrawColor(...LN);doc.setLineWidth(0.2);doc.line(ML,H-10,W-MR,H-10);doc.setFontSize(6);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text("Document d'accompagnement indicatif, sans valeur juridique — ArgiQare",ML,H-6);};
+  const newPage=()=>{doc.setFillColor(...BG);doc.rect(0,0,W,H,'F');drawSidebar();drawSidebarText();drawFooter();};
+  const pageHeader=(label)=>{doc.setFillColor(...VL);doc.rect(ML,0,W-ML,16,'F');doc.setFontSize(10.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(label,ML+4,10.5);doc.setDrawColor(...OR);doc.setLineWidth(0.5);doc.line(ML,16,W-MR,16);return 24;};
+  const sectionTitle=(text,y)=>{if(y>H-26){doc.addPage();newPage();y=pageHeader('(suite)');}doc.setFillColor(...OR);doc.rect(ML,y,3,9.5,'F');doc.setFontSize(13.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(text,ML+6,y+7);doc.setDrawColor(...LN);doc.setLineWidth(0.3);doc.line(ML+6,y+10.5,W-MR,y+10.5);return y+16;};
+  const checkBox=(x,y,done,s)=>{s=s||3.5;if(done){doc.setFillColor(...VD);doc.roundedRect(x,y,s,s,0.5,0.5,'F');doc.setDrawColor(...WT);doc.setLineWidth(0.55);doc.line(x+s*0.24,y+s*0.54,x+s*0.42,y+s*0.74);doc.line(x+s*0.42,y+s*0.74,x+s*0.78,y+s*0.28);}else{doc.setDrawColor(178,175,166);doc.setLineWidth(0.3);doc.roundedRect(x,y,s,s,0.5,0.5,'D');}};
+  const crossBox=(x,y,s)=>{s=s||3.5;doc.setDrawColor(190,120,110);doc.setLineWidth(0.3);doc.roundedRect(x,y,s,s,0.5,0.5,'D');doc.setDrawColor(...RD);doc.setLineWidth(0.5);doc.line(x+s*0.25,y+s*0.25,x+s*0.75,y+s*0.75);doc.line(x+s*0.75,y+s*0.25,x+s*0.25,y+s*0.75);};
+  const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:s;};
+  const fieldRow=(label,value,y)=>{value=fmtDate(clean(value));label=clean(label);if(!value) return y;if(y>H-18){doc.addPage();newPage();y=pageHeader('(suite)');}doc.setFontSize(7.5);doc.setFont(undefined,'bold');doc.setTextColor(...GY);const ll=doc.splitTextToSize(label,46);doc.text(ll,ML+2,y);doc.setFont(undefined,'normal');doc.setTextColor(...BK);const lines=doc.splitTextToSize(String(value),CW-50);doc.text(lines,ML+50,y);doc.setDrawColor(...LN);doc.setLineWidth(0.15);const rowH=Math.max(6.5,lines.length*4.5,ll.length*4.5);doc.line(ML,y+rowH-4,W-MR,y+rowH-4);return y+rowH;};
 
-  const v = id => (document.getElementById(id)||{}).value?.trim()||'—';
-  const ck = id => document.getElementById(id)?.checked||false;
+  function logoC(cx,yy,size){doc.setFontSize(size);doc.setFont(undefined,'normal');const a=doc.getTextWidth('argi'),r=doc.getTextWidth('are');doc.setFont(undefined,'bold');const q=doc.getTextWidth('Q');const tot=a+q+r;const x=cx-tot/2;doc.setFont(undefined,'normal');doc.setTextColor(...VD);doc.text('argi',x,yy);doc.setFont(undefined,'bold');doc.setTextColor(...OR2);doc.text('Q',x+a,yy);doc.setFont(undefined,'normal');doc.setTextColor(...VD);doc.text('are',x+a+q,yy);return tot;}
+  const toc=[
+    {k:'maison',num:'1',title:'Ma Maison — Informations sur le bien',main:true},
+    {k:'parcours',num:'2',title:'Mon Parcours — Démarches réalisées',main:true},
+    {k:'annexes',num:'3',title:'Annexes — Pièces & photos',main:true},
+  ];
+  const tocPos={};
+  function drawSommaire(xLeft,yStart,width){let y=yStart;doc.setFillColor(...OR);doc.rect(xLeft,y-4,2.5,7,'F');doc.setFontSize(11);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text('Sommaire',xLeft+5,y+1);y+=9;toc.forEach(it=>{doc.setFillColor(...VL);doc.rect(xLeft,y-3.2,width,7,'F');doc.setFontSize(8.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(it.num,xLeft+2,y+1);doc.text(it.title,xLeft+14,y+1);tocPos[it.k]={y:y+1,x:xLeft+width-1};y+=8;});return y;}
 
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('fr-FR');
-  const timeStr = now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  const dateGen = dateStr + ' à ' + timeStr;
-
-  let dossierRef = localStorage.getItem('argicare-dossier-ref');
-  if(!dossierRef){
-    const rand = Math.random().toString(36).substring(2,6).toUpperCase();
-    dossierRef = 'AQ-' + now.getFullYear() + '-' + rand;
-    localStorage.setItem('argicare-dossier-ref', dossierRef);
-  }
-  const nomAssure = (v('m_nom') + ' ' + v('m_prenom')).trim().replace(/^—\s*|—$/g,'').trim();
-  const civiliteNom = nomAssure || 'l\'assuré';
-  const savedProfilPdf = localStorage.getItem('argicare-profil');
-  const cfgPdf = savedProfilPdf ? PROFIL_CONFIG[savedProfilPdf] : null;
-
-  const maisonFields=['m_nom','m_prenom','m_voie','m_cp','m_ville','m_email','m_tel','m_typecontrat','m_numcontrat','m_assureur'];
-  let mFilled=0; maisonFields.forEach(id=>{if((document.getElementById(id)||{}).value?.trim())mFilled++;});
-  const mPct=Math.round((mFilled/maisonFields.length)*100);
-  const diagCbs=document.querySelectorAll('#screen-diag .diag-cb');
-  const diagChecked=[...diagCbs].filter(c=>c.checked).length;
-  const diagPct=Math.round((diagChecked/Math.max(diagCbs.length,1))*100);
-  const triKeys=Object.keys(triState).length;
-  const nJoints=Object.keys(diagFiles).length;
-
-  const drawSidebar = () => {
-    doc.setFillColor(...VD); doc.rect(0,0,SB,H,'F');
-    doc.setFillColor(...OR); doc.rect(SB,0,0.8,H,'F');
-  };
-
-  const drawSidebarText = (refText) => {
-    doc.setFontSize(7.5); doc.setFont(undefined,'bold');
-    doc.setTextColor(...OR);
-    doc.text('argi', SB/2, H/2+8, {align:'center', angle:90});
-    doc.setTextColor(...WT);
-    doc.text('Q', SB/2, H/2-2, {align:'center', angle:90});
-    doc.setFontSize(7.5); doc.setFont(undefined,'normal');
-    doc.text('are', SB/2, H/2-12, {align:'center', angle:90});
-    doc.setFontSize(5.5); doc.setTextColor(180,220,170);
-    doc.text(refText, SB/2, H-8, {align:'center', angle:90});
-  };
-
-  let pageNum = 0;
-  const drawFooter = () => {
-    doc.setDrawColor(...LN); doc.setLineWidth(0.2);
-    doc.line(ML, H-10, W-MR, H-10);
-    doc.setFontSize(6); doc.setFont(undefined,'normal');
-    doc.setTextColor(...GY);
-    doc.text("Document d'accompagnement indicatif, sans valeur juridique — ArgiQare", ML, H-6);
-    doc.text('p. '+pageNum+' / —', W-MR, H-6, {align:'right'});
-  };
-
-  const newPage = (withSidebar=true) => {
-    pageNum++;
-    if(withSidebar){
-      drawSidebar();
-      drawSidebarText(dossierRef);
-    }
-    drawFooter();
-    doc.setFillColor(...BG); doc.rect(SB+0.8,0,W-SB-0.8,H,'F');
-  };
-
-  const pageHeader = (sectionLabel, pageLabel) => {
-    doc.setFillColor(...VL);
-    doc.rect(ML, 0, W-ML, 14, 'F');
-    doc.setFontSize(8); doc.setFont(undefined,'bold');
-    doc.setTextColor(...VD);
-    doc.text(sectionLabel, ML+4, 9);
-    doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-    doc.setFontSize(7);
-    doc.text(pageLabel, W-MR, 9, {align:'right'});
-    doc.setDrawColor(...OR); doc.setLineWidth(0.5);
-    doc.line(ML, 14, W-MR, 14);
-    return 22;
-  };
-
-  const sectionTitle = (text, y) => {
-    if(y > H-20){ doc.addPage(); newPage(); y = pageHeader('(suite)',''); }
-    doc.setFillColor(...OR);
-    doc.rect(ML, y, 2.5, 7, 'F');
-    doc.setFontSize(10); doc.setFont(undefined,'bold');
-    doc.setTextColor(...VD);
-    doc.text(text, ML+5, y+5.5);
-    doc.setDrawColor(...LN); doc.setLineWidth(0.2);
-    doc.line(ML+5, y+8, W-MR, y+8);
-    return y + 13;
-  };
-
-  const fieldRow = (label, value, y) => {
-    if(y > H-18){ doc.addPage(); newPage(); y = pageHeader('(suite)',''); }
-    doc.setFontSize(7); doc.setFont(undefined,'bold');
-    doc.setTextColor(...GY);
-    doc.text(label, ML+2, y);
-    doc.setFont(undefined,'normal'); doc.setTextColor(...BK);
-    const lines = doc.splitTextToSize(String(value||'—'), CW-48);
-    doc.text(lines, ML+48, y);
-    doc.setDrawColor(...LN); doc.setLineWidth(0.15);
-    doc.line(ML, y+2.5, W-MR, y+2.5);
-    return y + Math.max(6, lines.length*4.5);
-  };
-
-  const triRow = (label, stepId, itemN, y) => {
-    if(y > H-20){ doc.addPage(); newPage(); y = pageHeader('2 — Mon Parcours',''); }
-    const key = stepId+'-'+itemN;
-    const choice = triState[key];
-    const icon = choice==='yes' ? '✓' : choice==='no' ? '−' : '○';
-    const col = choice==='yes' ? OR2 : choice==='no' ? [160,160,155] : [210,205,195];
-    doc.setFillColor(...col);
-    doc.circle(ML+3.5, y+1.5, 2.5,'F');
-    doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.setTextColor(...WT);
-    doc.text(icon, ML+3.5, y+2.5, {align:'center'});
-    doc.setFontSize(8);
-    doc.setFont(undefined, choice ? 'bold' : 'normal');
-    doc.setTextColor(choice ? BK[0] : 150, choice ? BK[1] : 150, choice ? BK[2] : 150);
-    const lblLines = doc.splitTextToSize(label.replace(/^[^\s]+\s/,''), CW-12);
-    doc.text(lblLines, ML+9, y+2);
-    y += Math.max(6, lblLines.length*4);
-    if(choice==='yes'){
-      const detail = document.getElementById('tri-'+stepId+'-'+itemN+'-detail');
-      if(detail){
-        const cbs = detail.querySelectorAll('.tri-sub-cb');
-        const labs = detail.querySelectorAll('.tri-sub-label');
-        cbs.forEach((cb,i)=>{
-          if(y > H-14){ doc.addPage(); newPage(); y = pageHeader('2 — Mon Parcours',''); }
-          doc.setFillColor(cb.checked ? OR[0] : 210, cb.checked ? OR[1] : 205, cb.checked ? OR[2] : 195);
-          doc.roundedRect(ML+10, y-1, 2.5, 2.5, 0.4, 0.4,'F');
-          doc.setFontSize(6.5); doc.setFont(undefined,'normal');
-          doc.setTextColor(cb.checked ? VD[0] : 140, cb.checked ? VD[1] : 140, cb.checked ? VD[2] : 140);
-          const subLine = doc.splitTextToSize(labs[i]?.textContent||'', CW-18);
-          doc.text(subLine, ML+15, y+1.5);
-          y += Math.max(5, subLine.length*4);
-        });
-      }
-    }
-    doc.setDrawColor(...LN); doc.setLineWidth(0.1);
-    doc.line(ML+8, y, W-MR, y);
-    return y + 3;
-  };
-
-  pageNum++;
-
-  doc.setFillColor(...BG); doc.rect(0,0,W,H,'F');
-
-  drawSidebar();
-  drawSidebarText(dossierRef);
-
-  let coverY = 0;
-  if(photoDataUrl){
-    try{
-      const fmt = photoDataUrl.includes('image/png') ? 'PNG' : 'JPEG';
-      doc.addImage(photoDataUrl, fmt, SB+0.8, 0, W-SB-0.8, 72);
-      for(let i=0;i<18;i++){
-        const f=i/18;
-        doc.setFillColor(...BG);
-        doc.setGState(new doc.GState({opacity: f*0.9}));
-        doc.rect(SB+0.8, 72-18+i, W-SB-0.8, 1, 'F');
-      }
-      doc.setGState(new doc.GState({opacity:1}));
-      coverY = 78;
-    } catch(e){ coverY = 20; }
+  // ================= PAGE 1 : COUVERTURE =================
+  if(COVER===3){
+    doc.setFillColor(...CR);doc.rect(0,0,W,H,'F');
+    const m=14;doc.setDrawColor(...OR);doc.setLineWidth(0.6);doc.roundedRect(m,m,W-2*m,H-2*m,4,4,'D');doc.setLineWidth(0.3);doc.roundedRect(m+3,m+3,W-2*m-6,H-2*m-6,3,3,'D');
+    const fx=m+3, fw=W-2*m-6, fcx=W/2;
+    let y=m+24;logoC(fcx,y,34);doc.setDrawColor(...OR);doc.setLineWidth(1);doc.line(fcx-28,y+4.5,fcx+28,y+4.5);
+    y+=12;doc.setFontSize(10);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('DOSSIER DE SYNTHÈSE',fcx,y,{align:'center'});doc.setFont(undefined,'normal');doc.setFontSize(8.5);doc.text('Retrait-Gonflement des Argiles',fcx,y+5,{align:'center'});
+    y+=14;
+    if(photoDataUrl){try{const p=doc.getImageProperties(photoDataUrl);const tw=52,th=Math.min(32,tw*p.height/p.width);doc.addImage(photoDataUrl,p.fileType||'JPEG',fcx-tw/2,y,tw,th);doc.setDrawColor(...OR);doc.setLineWidth(0.4);doc.rect(fcx-tw/2,y,tw,th,'D');y+=th+8;}catch(e){y+=2;}}
+    doc.setFontSize(17);doc.setFont(undefined,'bold');doc.setTextColor(...BK);doc.text(nomA,fcx,y,{align:'center'});y+=6;
+    doc.setFontSize(9);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text(adresse||'—',fcx,y,{align:'center'});y+=10;
+    doc.setFontSize(6.5);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('PROFIL DE SITUATION',fcx,y,{align:'center'});doc.setFontSize(10.5);doc.setTextColor(...VD);doc.text(profilTitle,fcx,y+5.5,{align:'center'});y+=12.5;
+    if(contratLine){doc.setFontSize(6.5);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('CONTRAT',fcx,y,{align:'center'});doc.setFontSize(9);doc.setFont(undefined,'normal');doc.setTextColor(...BK);doc.text(contratLine,fcx,y+5,{align:'center'});y+=11;}
+    doc.setDrawColor(...LN);doc.setLineWidth(0.3);doc.line(fx+22,y,fx+fw-22,y);y+=9;
+    drawSommaire(fx+18,y,fw-36);
+    doc.setFontSize(7.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text('Réf. '+dossierRef+'  ·  '+dateGen,fcx,H-m-15,{align:'center'});
+    doc.setFontSize(6.5);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text(doc.splitTextToSize("Outil d'accompagnement — sans valeur juridique. Ne constitue ni un diagnostic ni un avis juridique ; ne remplace pas l'analyse d'un professionnel.",fw-34),fcx,H-m-9,{align:'center'});
   } else {
-    coverY = 30;
-    doc.setFillColor(240,244,238);
-    doc.roundedRect(ML, coverY, CW, 50, 3, 3, 'F');
-    doc.setFontSize(9); doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-    doc.text('📸  Photo du bien', W/2, coverY+28, {align:'center'});
-    coverY += 60;
+    doc.setFillColor(...WT);doc.rect(0,0,W,H,'F');
+    const bw=16;for(let i=0;i<48;i++){const t=i/47;const c=[0,1,2].map(k=>Math.round(VD[k]+(BL[k]-VD[k])*t));doc.setFillColor(...c);doc.rect(W-bw,H*i/48,bw,H/48+0.4,'F');}
+    doc.setFontSize(6.5);doc.setFont(undefined,'bold');doc.setTextColor(...WT);doc.text('RÉF. '+dossierRef,W-bw/2,H/2,{align:'center',angle:90});
+    const LX=20, RW=W-bw-20-LX;let y=30;
+    (function(){doc.setFontSize(32);doc.setFont(undefined,'normal');const a=doc.getTextWidth('argi');doc.setFont(undefined,'bold');const q=doc.getTextWidth('Q');doc.setFont(undefined,'normal');doc.setTextColor(...VD);doc.text('argi',LX,y);doc.setFont(undefined,'bold');doc.setTextColor(...OR2);doc.text('Q',LX+a,y);doc.setFont(undefined,'normal');doc.setTextColor(...VD);doc.text('are',LX+a+q,y);})();
+    y+=15;doc.setFontSize(20);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text('DOSSIER DE SYNTHÈSE',LX,y);
+    doc.setFont(undefined,'normal');doc.setFontSize(9.5);doc.setTextColor(...GY);doc.text('Retrait-Gonflement des Argiles',LX,y+6);
+    y+=18;doc.setFillColor(...OR);doc.rect(LX,y-5,2.5,48,'F');const ix=LX+7;
+    doc.setFontSize(7);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('ASSURÉ',ix,y);
+    doc.setFontSize(15);doc.setFont(undefined,'bold');doc.setTextColor(...BK);doc.text(nomA,ix,y+7);
+    doc.setFontSize(9);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text(doc.splitTextToSize(adresse||'—',RW-10),ix,y+14);
+    doc.setFontSize(7);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('PROFIL',ix,y+24);
+    doc.setFontSize(10.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(doc.splitTextToSize(profilTitle,RW-10),ix,y+30);
+    doc.setFontSize(7);doc.setFont(undefined,'bold');doc.setTextColor(...GY);doc.text('CONTRAT',ix,y+38);
+    doc.setFontSize(9);doc.setFont(undefined,'normal');doc.setTextColor(...BK);doc.text(doc.splitTextToSize(contratLine,RW-10),ix,y+43);
+    y+=54;
+    if(photoDataUrl){try{const p=doc.getImageProperties(photoDataUrl);const tw=50,th=Math.min(32,tw*p.height/p.width);doc.addImage(photoDataUrl,p.fileType||'JPEG',LX,y,tw,th);doc.setDrawColor(...LN);doc.setLineWidth(0.3);doc.rect(LX,y,tw,th,'D');y+=th+8;}catch(e){}}
+    drawSommaire(LX,y+4,RW);
+    const yD=H-28;doc.setFillColor(...VL);doc.roundedRect(LX,yD,RW,19,2,2,'F');doc.setDrawColor(...OR);doc.setLineWidth(0.3);doc.roundedRect(LX,yD,RW,19,2,2,'D');
+    doc.setFontSize(6.8);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text("OUTIL D'ACCOMPAGNEMENT — SANS VALEUR JURIDIQUE",LX+3,yD+5);
+    doc.setFontSize(6.3);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text(doc.splitTextToSize("Document constitué par "+civiliteNom+" avec l'application ArgiQare. Ne constitue ni un diagnostic ni un avis juridique ; ne remplace pas l'analyse d'un professionnel.",RW-6),LX+3,yD+9.5);
   }
 
-  doc.setFontSize(20); doc.setFont(undefined,'normal');
-  doc.setTextColor(VD[0],VD[1],VD[2]); doc.text('argi', ML+2, coverY+10);
-  doc.setFontSize(24); doc.setFont(undefined,'bold');
-  doc.setTextColor(...OR2); doc.text('Q', ML+28, coverY+10);
-  doc.setFontSize(20); doc.setFont(undefined,'normal');
-  doc.setTextColor(VD[0],VD[1],VD[2]); doc.text('are', ML+36, coverY+10);
+  const pageOf={};
 
-  doc.setDrawColor(...OR); doc.setLineWidth(1);
-  doc.line(ML+2, coverY+13, ML+62, coverY+13);
-  coverY += 20;
-
-  doc.setFontSize(8); doc.setFont(undefined,'bold');
-  doc.setTextColor(...GY);
-  doc.text('DOSSIER DE SYNTHÈSE', ML+2, coverY);
-  doc.text('Retrait-Gonflement des Argiles — Cat Nat', ML+2, coverY+5);
-  coverY += 16;
-
-  doc.setFillColor(...WT);
-  doc.roundedRect(ML, coverY, CW, 62, 3, 3, 'F');
-  doc.setDrawColor(...OR); doc.setLineWidth(0.4);
-  doc.roundedRect(ML, coverY, CW, 62, 3, 3, 'D');
-  doc.setFillColor(...VD); doc.roundedRect(ML, coverY, 28, 6, 1.5, 0, 'F');
-  doc.setFontSize(6); doc.setFont(undefined,'bold'); doc.setTextColor(...WT);
-  doc.text('ASSURÉ', ML+14, coverY+4, {align:'center'});
-  let cY = coverY + 10;
-  doc.setFontSize(13); doc.setFont(undefined,'bold');
-  doc.setTextColor(...BK);
-  doc.text(nomAssure || '—', ML+4, cY); cY += 6;
-  doc.setFontSize(8); doc.setFont(undefined,'normal');
-  doc.setTextColor(...GY);
-  const adresse = [v('m_voie'), v('m_cp')+' '+v('m_ville')].filter(x=>x!=='—').join(' — ');
-  doc.text(adresse || '—', ML+4, cY); cY += 6;
-  doc.setDrawColor(...LN); doc.setLineWidth(0.2); doc.line(ML+4, cY, ML+CW-4, cY); cY += 5;
-  doc.setFontSize(6.5); doc.setFont(undefined,'bold'); doc.setTextColor(...GY);
-  doc.text('Profil de situation', ML+4, cY);
-  doc.setFont(undefined,'normal'); doc.setTextColor(...VD);
-  doc.text(cfgPdf ? cfgPdf.title : 'Non défini', ML+4, cY+4); cY += 10;
-  doc.setFontSize(6.5); doc.setFont(undefined,'bold'); doc.setTextColor(...GY);
-  doc.text('Contrat', ML+4, cY);
-  doc.setFont(undefined,'normal'); doc.setTextColor(...BK);
-  doc.text(v('m_typecontrat')+' — N° '+v('m_numcontrat'), ML+4, cY+4); cY += 10;
-  const indics=[
-    [mPct+'%', 'Ma Maison', VD],
-    [diagPct+'%', 'Parcours', VD],
-    [triKeys+' rép.', 'Étapes', OR],
-    [nJoints+'/8', 'Documents', OR]
+  // ================= 1 — MA MAISON (complet) =================
+  doc.addPage();newPage();
+  pageOf.maison=doc.internal.getNumberOfPages();
+  let y2=pageHeader('1 — Ma Maison');
+  y2=sectionTitle('Coordonnées & contrat',y2);
+  const coord=[
+    ['Nom / Prénom',(val('m_nom')+' '+val('m_prenom')).trim()],
+    ['Adresse',[val('m_voie'),val('m_compl'),[val('m_cp'),val('m_ville')].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
+    ['Adresse du bien',val('m_bien')],['Téléphone',val('m_tel')],['Email',val('m_email')],
+    ['Statut d\'occupation',cbGroup(['prop','copropH','copropV'])],
+    ['Type de contrat',val('m_typecontrat')],['N° de contrat',val('m_numcontrat')],
+    ["Date d'effet",val('m_dateeffet')],['Franchise',val('m_franchise')],['Date de résiliation',val('m_dateres')],
+    ['Police dommages-ouvrage',radioLabel('police')],
+    ["Date d'achat du bien",val('m_dateacq')],['Vendeur',val('m_precprop')],
   ];
-  const iW2=(CW-8)/4;
-  indics.forEach(([val,lbl,col],i)=>{
-    const ix = ML+4 + i*(iW2+2);
-    doc.setFillColor(...col); doc.roundedRect(ix, cY-1, iW2, 10, 1.5, 1.5,'F');
-    doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(...WT);
-    doc.text(val, ix+iW2/2, cY+5, {align:'center'});
-    doc.setFontSize(6); doc.setFont(undefined,'normal');
-    doc.text(lbl, ix+iW2/2, cY+8.5, {align:'center'});
-  });
-  cY += 14;
-  coverY = cY + 6;
-
-  doc.setFontSize(7); doc.setFont(undefined,'bold');
-  doc.setTextColor(...VD); doc.text('Réf. '+dossierRef, ML+2, coverY);
-  doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-  doc.text('Généré le '+dateGen, W-MR, coverY, {align:'right'});
-  coverY += 10;
-
-  doc.setFillColor(...VL);
-  doc.roundedRect(ML, coverY, CW, 19, 2, 2, 'F');
-  doc.setDrawColor(...OR); doc.setLineWidth(0.3);
-  doc.roundedRect(ML, coverY, CW, 19, 2, 2, 'D');
-  doc.setFontSize(6.5); doc.setFont(undefined,'bold'); doc.setTextColor(...VD);
-  doc.text("OUTIL D'ACCOMPAGNEMENT — SANS VALEUR JURIDIQUE", ML+3, coverY+4.5);
-  doc.setFontSize(6.5); doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-  const legitText = doc.splitTextToSize(
-    'Document constitué par '+civiliteNom+" avec l'application ArgiQare, outil d'information et d'accompagnement. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas vocation à être opposé à l'assureur et ne remplace pas l'analyse d'un professionnel (expert, assureur, géotechnicien).",
-    CW-6
-  );
-  doc.text(legitText, ML+3, coverY+8);
-
-  drawFooter();
-
-  doc.addPage(); newPage();
-  let y = pageHeader('Sommaire', 'p. 2');
-
-  const tocItems = [
-    { num:'1', title:'Ma Maison — Informations sur le bien assuré', pg:'3', main:true },
-    { num:'  1.1', title:'Informations générales & coordonnées', pg:'3', main:false },
-    { num:'  1.2', title:'Caractéristiques du bien', pg:'3', main:false },
-    { num:'  1.3', title:'Environnement et exposition au RGA', pg:'4', main:false },
-    { num:'2', title:'Mon Parcours — Réponses détaillées', pg:'5', main:true },
-    { num:'  2.1', title:'Constat & démarches officielles (étapes 1-4)', pg:'5', main:false },
-    { num:'  2.2', title:'Préparation de l\'expertise (étapes 5-9)', pg:'6', main:false },
-    { num:'  2.3', title:'Expertise & indemnisation (étapes 10-11)', pg:'7', main:false },
-    { num:'  2.4', title:'Travaux de réparation (étape 12)', pg:'8', main:false },
-    { num:'3', title:'Annexes — Documents joints', pg:'9', main:true },
-    { num:'  3.1', title:'Liste des pièces jointes ('+nJoints+' fichier'+(nJoints>1?'s':'')+')', pg:'9', main:false },
+  coord.forEach(r=>{y2=fieldRow(r[0],r[1],y2);});
+  y2+=3;
+  y2=sectionTitle('Caractéristiques du bien',y2);
+  const carac=[
+    ['Date de construction',val('m_dateconstr')],['Surface',val('m_scontrat')],
+    ['Nombre de niveaux',radioLabel('niveaux')],['Période de construction',radioLabel('periode')],
+    ['Sous-sol',cbGroup(['ss1','ss2','ss3'])],
+    ['Fondations',cbGroup(['fond1','fond2','fond3','fond4'])],
+    ['Système de drainage',cbGroup(['drain_oui','drain_non'])],
+    ['Arbres à proximité',cbGroup(['arb_oui','arb_non'])],
+    ['Permis de construire',radioLabel('permis')],
   ];
+  carac.forEach(r=>{y2=fieldRow(r[0],r[1],y2);});
+  const trav=[
+    ['Extension / agrandissement',radioLabel('ext')],
+    ['Date des travaux',val('m_datetravaux')],['Ouverture de chantier',val('m_datechantier')],
+    ['Fin des travaux',val('m_datereception')],['Entreprise',val('m_societe')],['Surface de l\'extension',val('m_superficie')],
+    ['Autres travaux',ck('autresTravaux')?labelOf('autresTravaux'):''],
+  ].filter(r=>r[1]);
+  if(trav.length){y2+=3;y2=sectionTitle('Travaux / extension',y2);trav.forEach(r=>{y2=fieldRow(r[0],r[1],y2);});}
 
-  tocItems.forEach(item => {
-    if(y > H-20){ doc.addPage(); newPage(); y = pageHeader('Sommaire (suite)',''); }
-    const isMain = item.main;
-    if(isMain){
-      doc.setFillColor(...VL);
-      doc.rect(ML, y-3, CW, 7, 'F');
-      doc.setFontSize(8.5); doc.setFont(undefined,'bold'); doc.setTextColor(...VD);
-    } else {
-      doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(...BK);
-    }
-    doc.text(item.num, ML+2, y+1);
-    doc.text(item.title, ML+22, y+1);
-    if(!isMain){
-      doc.setTextColor(...LN);
-      doc.setFontSize(7);
-      const dotsW = W-MR - (ML+22) - doc.getTextWidth(item.title) - 4;
-      let dotsX = ML+22 + doc.getTextWidth(item.title) + 2;
-      while(dotsX < W-MR-8){ doc.text('.', dotsX, y+1); dotsX += 3; }
-    }
-    doc.setFontSize(8); doc.setFont(undefined,'bold');
-    doc.setTextColor(...OR); doc.text(item.pg, W-MR, y+1, {align:'right'});
-    y += isMain ? 8 : 6;
-  });
+  // ================= 2 — MON PARCOURS (dynamique) =================
+  doc.addPage();newPage();
+  pageOf.parcours=doc.internal.getNumberOfPages();
+  let y3=pageHeader('2 — Mon Parcours');
+  doc.setFontSize(10);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text('Profil : ',ML+2,y3);const pw=doc.getTextWidth('Profil : ');doc.setFont(undefined,'bold');doc.setTextColor(...VD);const ptl=doc.splitTextToSize(profilTitle,CW-pw-4);doc.text(ptl,ML+2+pw,y3);y3+=Math.max(6,ptl.length*5)+1;
+  const departTxt=startStep>1?("Parcours démarré à l'étape "+startStep+" — les étapes antérieures n'apparaissent que si elles ont été renseignées."):"Parcours complet — étapes 1 à 12.";
+  doc.setFontSize(8);doc.setFont(undefined,'bold');doc.setTextColor(...OR);doc.text('Point de départ : ',ML+2,y3);const pw2=doc.getTextWidth('Point de départ : ');doc.setFont(undefined,'normal');doc.setTextColor(...GY);const dtl=doc.splitTextToSize(departTxt,CW-pw2-4);doc.text(dtl,ML+2+pw2,y3);y3+=Math.max(5,dtl.length*4)+5;
 
-  doc.addPage(); newPage();
-  y = pageHeader('1 — Ma Maison', 'p. 3');
+  const UPLBL={'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux'};
 
-  y = sectionTitle('Informations générales', y);
-  y = fieldRow('Nom / Prénom', v('m_nom')+' '+v('m_prenom'), y);
-  y = fieldRow('Adresse', v('m_voie')+(v('m_compl')!=='—'?' '+v('m_compl'):'')+', '+v('m_cp')+' '+v('m_ville'), y);
-  y = fieldRow('Téléphone', v('m_tel'), y);
-  y = fieldRow('Email', v('m_email'), y);
-  y = fieldRow('Assureur', v('m_assureur')!=='—'?v('m_assureur'):v('m_typecontrat'), y);
-  y = fieldRow('N° de contrat', v('m_numcontrat'), y);
-  y = fieldRow('Date d\'effet', v('m_dateeffet'), y);
-  y = fieldRow('Prime / Franchise', v('m_pcontrat')+'  /  '+v('m_franchise'), y);
-  y += 4;
+  const etapeHeader=(label,y)=>{if(y>H-30){doc.addPage();newPage();y=pageHeader('2 — Mon Parcours (suite)');}doc.setFillColor(...VL);doc.roundedRect(ML,y,CW,8,1.2,1.2,'F');doc.setFillColor(...OR2);doc.rect(ML,y,1.8,8,'F');doc.setFontSize(9.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(doc.splitTextToSize(label,CW-8)[0],ML+5.5,y+5.4);return y+11.5;};
+  const line=(text,kind,y,indent,small)=>{ // kind: 'yes','no','sub','subno','info','file'
+    if(y>H-15){doc.addPage();newPage();y=pageHeader('2 — Mon Parcours (suite)');}
+    const x=ML+3+(indent||0);const bs=small?3.3:3.9;
+    if(kind==='yes'||kind==='sub'){checkBox(x,y-3,true,bs);}
+    else if(kind==='no'||kind==='subno'){crossBox(x,y-3,bs);}
+    else if(kind==='file'){doc.setFillColor(...OR);doc.roundedRect(x,y-3,bs,bs,0.6,0.6,'F');doc.setDrawColor(...WT);doc.setLineWidth(0.4);doc.line(x+bs*0.3,y-3+bs*0.32,x+bs*0.7,y-3+bs*0.32);doc.line(x+bs*0.3,y-3+bs*0.55,x+bs*0.7,y-3+bs*0.55);}
+    else {doc.setFillColor(...OR2);doc.circle(x+bs/2,y-3+bs/2,0.7,'F');}
+    const done=(kind==='yes'||kind==='sub'||kind==='file');
+    doc.setFontSize(small?8:9);doc.setFont(undefined,done?'bold':'normal');
+    if(kind==='no'||kind==='subno'){doc.setTextColor(150,150,145);}else if(kind==='info'){doc.setTextColor(90,110,80);}else{doc.setTextColor(...BK);}
+    const lines=doc.splitTextToSize(text,CW-14-(indent||0));
+    doc.text(lines,x+bs+2.5,y);
+    return y+Math.max(small?5.4:6.3,lines.length*(small?4.3:4.9));
+  };
 
-  y = sectionTitle('Caractéristiques du bien', y);
-  y = fieldRow('Type de bien', v('m_typebien')!=='—' ? v('m_typebien') : 'Maison individuelle', y);
-  y = fieldRow('Date de construction', v('m_dateconstr'), y);
-  y = fieldRow('Nombre de niveaux', [document.querySelector('input[name="niveaux"]:checked')]
-    .filter(Boolean).map(r=>r.closest('label')?.textContent?.trim()||r.value).join('')||'—', y);
-  y = fieldRow('Fondations', [ck('fond1')?'Semelles filantes':null, ck('fond2')?'Radier':null, ck('fond3')?'Pieux':null, ck('fond4')?'Inconnues':null].filter(Boolean).join(', ')||'—', y);
-  y = fieldRow('Système de drainage', ck('drain_oui')?'Oui':ck('drain_non')?'Non':'Non renseigné', y);
-  y = fieldRow('Arbres à proximité (< 10m)', ck('arb_oui')?'Oui — risque d\'assèchement':ck('arb_non')?'Non':'Non renseigné', y);
-  y = fieldRow('Période de construction', [document.querySelector('input[name="periode"]:checked')]
-    .filter(Boolean).map(r=>r.closest('label')?.textContent?.trim()||r.value).join('')||'—', y);
-  y += 4;
-
-  y = sectionTitle('Exposition au risque RGA', y);
-  y = fieldRow('Aléa BRGM', v('m_alea_brgm')!=='—'?v('m_alea_brgm'):'À vérifier sur Géorisques', y);
-  y = fieldRow('Zone climatique', v('m_zone')!=='—'?v('m_zone'):'—', y);
-  y = fieldRow('Commune', v('m_ville'), y);
-
-  doc.addPage(); newPage();
-  y = pageHeader('2 — Mon Parcours', 'p. 5');
-
-  doc.setFillColor(...VL); doc.roundedRect(ML, y, CW, 12, 2, 2, 'F');
-  doc.setFontSize(8); doc.setFont(undefined,'bold'); doc.setTextColor(...VD);
-  doc.text('Avancement global : '+diagPct+' % — '+diagChecked+' cases sur '+diagCbs.length, ML+4, y+7.5);
-  const barW = CW - 8;
-  doc.setFillColor(210, 220, 205); doc.roundedRect(ML+4, y+9, barW, 2, 1, 1,'F');
-  doc.setFillColor(...OR2); doc.roundedRect(ML+4, y+9, barW*(diagPct/100), 2, 1, 1,'F');
-  y += 18;
-
-  const etapesData = [
-    { id:'step-1b', stepId:'step1', label:'Étape 1 — Observation d\'une fissure', items:[
-      ['1','J\'ai observé des fissures sur les murs, façades ou éléments de structure'],
-      ['2','J\'ai noté la date d\'apparition ou d\'aggravation'],
-      ['3','Je suis capable de localiser les fissures'],
-    ]},
-    { id:'step-2b', stepId:'step2', label:'Étape 2 — Vérification de l\'arrêté Cat Nat', items:[
-      ['1','J\'ai vérifié si ma commune est reconnue Cat Nat'],
-      ['2','J\'ai noté la date de publication de l\'arrêté au JO'],
-    ]},
-    { id:'step-3b', stepId:'step3', label:'Étape 3 — À qui m\'adresser ?', items:[
-      ['1','J\'ai informé ma mairie par écrit'],
-      ['2','J\'ai contacté mon assureur'],
-    ]},
-    { id:'step-4b', stepId:'step4', label:'Étape 4 — Déclaration de sinistre', items:[
-      ['1','J\'ai déclaré mon sinistre à l\'assureur dans les délais'],
-      ['2','J\'ai conservé le récépissé de déclaration'],
-    ]},
-    { id:'step-5b', stepId:'step5', label:'Étape 5 — Environnement de ma maison', items:[
-      ['1','J\'ai documenté le type de sol (argile, terrain)'],
-      ['2','J\'ai noté la végétation et les arbres proches'],
-    ]},
-    { id:'step-6b', stepId:'step6', label:'Étape 6 — Facteurs déclencheurs potentiels', items:[
-      ['1','J\'ai identifié des périodes de sécheresse ou de fortes pluies'],
-      ['2','J\'ai noté des travaux récents à proximité'],
-    ]},
-    { id:'step-7b', stepId:'step7', label:'Étape 7 — Entretien et historique', items:[
-      ['1','J\'ai rassemblé les éléments d\'entretien du bien'],
-      ['2','J\'ai listé les travaux passés'],
-    ]},
-    { id:'step-8b', stepId:'step8', label:'Étape 8 — Description des désordres', items:[
-      ['1','J\'ai décrit et photographié toutes les fissures'],
-      ['2','J\'ai classé les fissures par niveau (< 2mm, 2-5mm, > 5mm)'],
-    ]},
-    { id:'step-9b', stepId:'step9', label:'Étape 9 — Documents pour l\'expert', items:[
-      ['1','J\'ai préparé les documents à remettre à l\'expert'],
-      ['2','J\'ai réuni les photos et plans'],
-    ]},
-    { id:'step-11b', stepId:'step11', label:'Étape 10 — L\'expertise', items:[
-      ['1','J\'étais présent lors de la visite de l\'expert'],
-      ['2','J\'ai communiqué mes observations à l\'expert'],
-    ]},
-    { id:'step-13b', stepId:'step13', label:'Étape 11 — Proposition d\'indemnisation', items:[
-      ['1','J\'ai reçu la proposition d\'indemnisation'],
-      ['2','J\'ai vérifié les montants et la franchise'],
-    ]},
-    { id:'step-14b', stepId:'step14', label:'Étape 12 — Les travaux de réparation', items:[
-      ['1','Les travaux ont débuté ou sont planifiés'],
-    ]},
-  ];
-
-  etapesData.forEach(etape => {
-    if(y > H-28){ doc.addPage(); newPage(); y = pageHeader('2 — Mon Parcours (suite)',''); }
-    const stepEl = document.getElementById(etape.id);
-    const isCompleted = stepEl && stepEl.classList.contains('completed');
-    doc.setFillColor(isCompleted ? VL[0] : 248, isCompleted ? VL[1] : 246, isCompleted ? VL[2] : 242);
-    doc.roundedRect(ML, y, CW, 7, 1.5, 1.5, 'F');
-    doc.setFillColor(isCompleted ? OR2[0] : 200, isCompleted ? OR2[1] : 195, isCompleted ? OR2[2] : 185);
-    doc.rect(ML, y, 1.5, 7, 'F');
-    doc.setFontSize(8); doc.setFont(undefined,'bold');
-    doc.setTextColor(isCompleted ? VD[0] : GY[0], isCompleted ? VD[1] : GY[1], isCompleted ? VD[2] : GY[2]);
-    doc.text(etape.label, ML+5, y+4.8);
-    if(isCompleted){
-      doc.setFontSize(7); doc.setFont(undefined,'normal'); doc.setTextColor(...OR);
-      doc.text('✓ Complété', W-MR, y+4.8, {align:'right'});
-    }
-    y += 10;
-    etape.items.forEach(([n, lbl]) => {
-      y = triRow(lbl, etape.stepId, parseInt(n), y);
+  const steps=document.querySelectorAll('#screen-diag .diag-step');
+  let parcoursVide=true;
+  steps.forEach(step=>{
+    const num=clean((step.querySelector('.diag-step-num')||{}).textContent||'');
+    const title=clean((step.querySelector('.diag-step-title')||{}).textContent||'');
+    const triItems=step.querySelectorAll('.tri-item');
+    const rows=[];
+    triItems.forEach(ti=>{
+      const lblEl=ti.querySelector('.tri-label');
+      const label=lblEl?clean(lblEl.textContent):'';
+      const mm=(ti.id||'').match(/^tri-(step[a-z0-9]+)-(\d+)$/i);
+      const key=mm?(mm[1]+'-'+mm[2]):null;
+      const state=(key&&typeof triState!=='undefined')?triState[key]:undefined;
+      const detail=ti.querySelector('.tri-detail');
+      const subs=[], infos=[];
+      if(detail){
+        const cbs=detail.querySelectorAll('.tri-sub-cb'), labs=detail.querySelectorAll('.tri-sub-label');
+        cbs.forEach((cb,i)=>{if(!cb.checked)return;const t=labs[i]?clean(labs[i].textContent):'';if(t)subs.push(t);});
+        detail.querySelectorAll('input:not([type=checkbox]):not([type=radio]), select, textarea').forEach(inp=>{if(inp.value&&String(inp.value).trim())infos.push(fmtDate(clean(inp.value)));});
+      }
+      if(state==='yes'||state==='no'||subs.length||infos.length){rows.push({label,state,subs,infos});}
     });
-    y += 3;
+    const files=[];
+    step.querySelectorAll('input[type=file]').forEach(fi=>{
+      const id=fi.id||'';
+      if(id.indexOf('upload-input-')===0){const uid=id.slice(13);if(typeof diagUploads!=='undefined'&&diagUploads[uid])files.push(clean((UPLBL[uid]||uid)+' : '+(diagUploads[uid].name||'fichier')));}
+      else if(id.indexOf('file-face-')===0){const face=id.slice(10);const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)files.push('Photo de façade '+face);}
+    });
+    if(!rows.length&&!files.length)return;
+    parcoursVide=false;
+    y3=etapeHeader('Étape '+num+' — '+title,y3);
+    rows.forEach(r=>{
+      y3=line(r.label,r.state==='yes'?'yes':r.state==='no'?'no':'info',y3,0,false);
+      r.subs.forEach(t=>{y3=line(t,'sub',y3,8,true);});
+      r.infos.forEach(t=>{y3=line(t,'info',y3,8,true);});
+    });
+    files.forEach(f=>{y3=line(f,'file',y3,4,true);});
+    y3+=3;
+  });
+  if(parcoursVide){doc.setFontSize(9);doc.setFont(undefined,'italic');doc.setTextColor(...GY);doc.text('Aucune information de parcours renseignée pour le moment.',ML+2,y3+4);}
+
+  // ================= 3 — ANNEXES (tous fichiers) =================
+  const pL=['Description du sinistre','Dégâts causés à des tiers','Études géotechniques',"Acte d'achat",'Permis de construire','États des lieux','Devis, factures et PV',"Déclaration sur l'honneur"];
+  const files=[];
+  if(typeof diagFiles!=='undefined')for(let i=1;i<=8;i++){if(diagFiles[i])files.push({cat:'Pièce',label:pL[i-1],f:diagFiles[i]});}
+  if(typeof diagUploads!=='undefined')for(const k in diagUploads){if(diagUploads[k])files.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]});}
+  if(typeof planFile!=='undefined'&&planFile)files.push({cat:'Plan',label:'Plan de la maison',f:planFile});
+  if(typeof planFile2!=='undefined'&&planFile2)files.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
+  ['nord','sud','est','ouest'].forEach(face=>{const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)files.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg'}});});
+  if(photoDataUrl)files.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg'}});
+
+  doc.addPage();newPage();
+  pageOf.annexes=doc.internal.getNumberOfPages();
+  let y4=pageHeader('3 — Annexes — Pièces & photos');
+  y4=sectionTitle('Fichiers joints au dossier',y4);
+  if(!files.length){doc.setFontSize(9);doc.setFont(undefined,'italic');doc.setTextColor(...GY);doc.text('Aucun fichier joint pour le moment.',ML+2,y4+2);}
+  files.forEach(it=>{
+    if(y4>H-16){doc.addPage();newPage();y4=pageHeader('3 — Annexes (suite)');}
+    checkBox(ML+2,y4-3,true,4);
+    doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(...BK);doc.text(clean(it.label),ML+9,y4);
+    doc.setFontSize(6.5);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text('['+it.cat+']  '+clean(it.f.name||'fichier'),ML+9,y4+4);
+    doc.setDrawColor(...LN);doc.setLineWidth(0.1);doc.line(ML,y4+6.5,W-MR,y4+6.5);
+    y4+=10;
+  });
+  y4+=2;doc.setFillColor(...VL);doc.roundedRect(ML,y4,CW,9,2,2,'F');doc.setFillColor(...VD);doc.roundedRect(ML,y4,2,9,0,0,'F');
+  doc.setFontSize(8.5);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(files.length+' fichier'+(files.length>1?'s':'')+' joint'+(files.length>1?'s':'')+' au dossier',ML+5,y4+6);
+
+  // pages images
+  files.filter(it=>it.f.type&&it.f.type.indexOf('image/')===0).forEach((it,idx)=>{
+    doc.addPage();newPage();
+    let yy=pageHeader('3 — Annexes / image '+(idx+1));
+    doc.setFontSize(9);doc.setFont(undefined,'bold');doc.setTextColor(...VD);doc.text(clean(it.label),ML,yy);
+    doc.setFontSize(7);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text('['+it.cat+']  '+clean(it.f.name||'—'),ML,yy+5);
+    try{const p=doc.getImageProperties(it.f.data);const maxW=CW,maxH=205;let w=maxW,h=w*p.height/p.width;if(h>maxH){h=maxH;w=h*p.width/p.height;}doc.addImage(it.f.data,p.fileType||'JPEG',ML+(CW-w)/2,yy+10,w,h);}catch(e){doc.setFontSize(8);doc.setTextColor(...GY);doc.text('(aperçu indisponible)',ML,yy+16);}
   });
 
-  doc.addPage(); newPage();
-  y = pageHeader('3 — Annexes — Documents joints', 'p. 9');
-
-  y = sectionTitle('Récapitulatif des pièces', y);
-  const piecesLabels=['Description du sinistre','Dégâts causés à des tiers','Études géotechniques','Acte d\'achat','Permis de construire','États des lieux','Devis, factures et PV','Déclaration sur l\'honneur'];
-  piecesLabels.forEach((lbl, i) => {
-    if(y > H-18){ doc.addPage(); newPage(); y = pageHeader('3 — Annexes (suite)',''); }
-    const joint=!!diagFiles[i+1];
-    const cb=document.querySelector('#diag-piece-'+(i+1)+' .doc-piece-cb');
-    const checked=cb&&cb.checked;
-    if(joint){ doc.setFillColor(...VD); }
-    else if(checked){ doc.setFillColor(...OR); }
-    else { doc.setFillColor(210,205,200); }
-    doc.roundedRect(ML, y-1, 4, 4, 0.5, 0.5,'F');
-    doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.setTextColor(...WT);
-    doc.text(joint?'✓':checked?'−':'○', ML+2, y+2, {align:'center'});
-    doc.setFontSize(8); doc.setFont(undefined, joint?'bold':'normal');
-    doc.setTextColor(joint?VD[0]:checked?OR[0]:150, joint?VD[1]:checked?OR[1]:150, joint?VD[2]:checked?OR[2]:150);
-    doc.text(lbl+(joint?' — Fichier joint':''), ML+7, y+2.5);
-    if(joint && diagFiles[i+1] && diagFiles[i+1].name){
-      doc.setFontSize(6.5); doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-      doc.text(diagFiles[i+1].name+' — '+(diagFiles[i+1].uploadedAt ? new Date(diagFiles[i+1].uploadedAt).toLocaleDateString('fr-FR') : ''), ML+7, y+6.5);
-      y += 4;
-    }
-    doc.setDrawColor(...LN); doc.setLineWidth(0.1); doc.line(ML, y+4.5, W-MR, y+4.5);
-    y += 8;
-  });
-
-  y += 4;
-  doc.setFillColor(...VL); doc.roundedRect(ML, y, CW, 11, 2, 2,'F');
-  doc.setFillColor(...VD); doc.roundedRect(ML, y, 2, 11, 0, 0,'F');
-  doc.setFontSize(8); doc.setFont(undefined,'bold'); doc.setTextColor(...VD);
-  doc.text(nJoints+' fichier'+(nJoints>1?'s':'')+' joint'+(nJoints>1?'s':'')+' sur '+piecesLabels.length+' — '+(piecesLabels.length-nJoints)+' pièce'+(piecesLabels.length-nJoints>1?'s':'')+' restante'+(piecesLabels.length-nJoints>1?'s':''), ML+5, y+7);
-  y += 18;
-
-  const allAnnexes=[];
-  if(planFile) allAnnexes.push(['Plan de ma maison', planFile]);
-  piecesLabels.forEach((lbl,i)=>{ if(diagFiles[i+1]) allAnnexes.push([lbl, diagFiles[i+1]]); });
-
-  allAnnexes.forEach(([title, file], idx) => {
-    if(file && file.type && file.type.startsWith('image/')){
-      doc.addPage(); newPage();
-      y = pageHeader('3 — Annexes / '+(idx+1), 'Pièce jointe');
-      doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.setTextColor(...VD);
-      doc.text(title, ML, y);
-      doc.setFontSize(7); doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-      doc.text('Fichier : '+(file.name||'—'), ML, y+5);
-      try{
-        doc.addImage(file.data, file.type.includes('png')?'PNG':'JPEG', ML, y+10, CW, 140);
-      } catch(e){}
-    }
-  });
-
-  if(allAnnexes.length === 0){
-    doc.setFontSize(9); doc.setFont(undefined,'italic'); doc.setTextColor(...GY);
-    doc.text('Aucun document joint pour le moment.', ML+2, y+8);
-    doc.setFontSize(8); doc.setFont(undefined,'normal');
-    doc.text('Ajoutez vos pièces depuis l\'onglet Mon Parcours → étape Documents.', ML+2, y+15);
-  }
-
-  const totalPages = doc.internal.getNumberOfPages();
-  for(let p = 1; p <= totalPages; p++){
-    doc.setPage(p);
-    doc.setFillColor(...BG); doc.rect(W-MR-24, H-12, 28, 8,'F');
-    doc.setFontSize(6); doc.setFont(undefined,'normal'); doc.setTextColor(...GY);
-    doc.text('p. '+p+' / '+totalPages, W-MR, H-6, {align:'right'});
-  }
+  // ---- TOC (2e passe) ----
+  doc.setPage(1);
+  const tocMap={maison:pageOf.maison,parcours:pageOf.parcours,annexes:pageOf.annexes};
+  Object.keys(tocPos).forEach(k=>{if(tocMap[k]){doc.setFontSize(8.5);doc.setFont(undefined,'bold');doc.setTextColor(...OR);doc.text(String(tocMap[k]),tocPos[k].x,tocPos[k].y,{align:'right'});}});
+  // ---- numéros de page (sauf couverture) ----
+  const tp=doc.internal.getNumberOfPages();
+  for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFillColor(...BG);doc.rect(W-MR-24,H-9,26,4,'F');doc.setFontSize(6);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text('p. '+pp+' / '+tp,W-MR,H-6,{align:'right'});}
 
   doc.save('ArgiQare_Synthese.pdf');
-  const lbl = document.getElementById('last-gen-label');
-  if(lbl) lbl.textContent = '🕐 Dernière génération : ' + dateGen;
-  localStorage.setItem('argicare-last-pdf-date', dateGen);
-  localStorage.setItem('argicare-last-pdf-ref', dossierRef);
-
-  try {
-    let versions = JSON.parse(localStorage.getItem('argicare-pdf-versions') || '[]');
-    versions.push({ date: dateGen, ref: dossierRef, pct: diagPct });
-    if(versions.length > 10) versions = versions.slice(-10);
-    localStorage.setItem('argicare-pdf-versions', JSON.stringify(versions));
-  } catch(e){ /* historique non critique, silencieux */ }
-} // fin generatePDF
+  try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);}catch(e){}
+}
 
 const diagLabels=['📝 Description du sinistre','⚠️ Dégâts causés à des tiers','🔬 Études géotechniques','🏠 Acte d\'achat','🏗️ Permis de construire','🔑 États des lieux','🧾 Devis, factures et PV','✍️ Déclaration sur l\'honneur'];
 const diagFiles={};
@@ -7758,7 +7298,7 @@ function diagFileSelected(n,input){
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removeDiagFile('+n+',event)">✕</button>';
   document.getElementById('diag-piece-'+n).classList.add('has-file');
   const reader=new FileReader();
-  reader.onload=e=>{diagFiles[n]={name:fname,data:e.target.result,type:input.files[0].type};};
+  reader.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{diagFiles[n]={name:fname,data:d,type:input.files[0].type};});};
   reader.readAsDataURL(input.files[0]);
   const addBtn=document.getElementById('diag-add-btn-'+n);
   if(addBtn) addBtn.style.display='block';
@@ -8752,7 +8292,7 @@ function shareQRCode(){
 .cgu-article-body { font-size:12.5px; color:#3a4a2e; line-height:1.75; }
 .tri-item { margin-bottom:10px; border-radius:12px; overflow:hidden; border:1.5px solid #e8e0d0; background:white; transition:border-color .2s, box-shadow .2s; }
 .tri-item-header { display:flex; align-items:stretch; }
-.tri-label { flex:1; padding:11px 12px; font-size:13px; font-weight:600; color:#2d3a1e; line-height:1.45; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+.tri-label { flex:1; padding:11px 12px; font-size:13px; font-weight:600; color:#2d3a1e; line-height:1.45; text-align:left; hyphens:manual; -webkit-hyphens:manual; }
 .tri-btns { display:flex; flex-direction:column; flex-shrink:0; width:76px; border-left:1px solid #e8e0d0; }
 .tri-btn { padding:0 6px; border:none; background:#faf8f4; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .18s; line-height:1.2; color:#6a5d4c; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; flex:1; min-height:50px; }
 .tri-btn .tri-btn-icon { font-size:17px; line-height:1; transition:transform .18s; }
@@ -8847,7 +8387,7 @@ function shareQRCode(){
 .glossaire-sheet-collapsed:active { cursor:grabbing; }
 .glossaire-sheet-handle-label { font-size:12.5px; font-weight:800; color:rgba(255,255,255,.9); letter-spacing:1px; text-transform:uppercase; }
 .glossaire-sheet-header { padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid rgba(45,90,39,.12); flex-shrink:0; }
-.glossaire-sheet-header > div { text-align:justify; hyphens:auto; -webkit-hyphens:auto; font-size:12.5px; color:#5a7a52; line-height:1.6; }
+.glossaire-sheet-header > div { text-align:left; hyphens:manual; -webkit-hyphens:manual; font-size:12.5px; color:#5a7a52; line-height:1.6; }
 #gl-surligna-toggle { align-self:flex-start; white-space:nowrap; flex-shrink:0; width:auto !important; }
 .glossaire-sheet-title { font-size:14.5px; font-weight:800; color:#1e3a1e; flex:1; text-align:center; }
 .glossaire-sheet-sub { font-size:11.5px; font-weight:700; background:rgba(45,90,39,.15); color:#2d5a27; padding:2px 8px; border-radius:10px; white-space:nowrap; }
@@ -9832,12 +9372,14 @@ function diagUpload(uid, input){
   const file = input.files[0];
   const reader = new FileReader();
   reader.onload = e => {
-    diagUploads[uid] = {name: file.name, data: e.target.result, type: file.type, uploadedAt: new Date().toISOString()};
-    const preview = document.getElementById('upload-preview-'+uid);
-    const nameEl  = document.getElementById('upload-name-'+uid);
-    if(preview){ preview.style.display='flex'; }
-    if(nameEl)  { nameEl.textContent = file.name; }
-    saveDiag();
+    argiShrink(e.target.result, file.type, d => {
+      diagUploads[uid] = {name: file.name, data: d, type: file.type, uploadedAt: new Date().toISOString()};
+      const preview = document.getElementById('upload-preview-'+uid);
+      const nameEl  = document.getElementById('upload-name-'+uid);
+      if(preview){ preview.style.display='flex'; }
+      if(nameEl)  { nameEl.textContent = file.name; }
+      saveDiag();
+    });
   };
   reader.readAsDataURL(file);
 }
@@ -9913,7 +9455,7 @@ function modifierSection(num){
 
 function initModeMaison(){
   const saved = localStorage.getItem('argicare-mode-maison');
-  if(saved) selectMode(saved);
+  selectMode(saved || 'complet');
 }
 
 function openParamsScreen(){
@@ -10302,12 +9844,16 @@ function refreshDashboard(){
   }
 
   const steps = document.querySelectorAll('#screen-diag .diag-step');
+  // Le parcours démarre au startStep du profil : la « prochaine action » du cockpit
+  // ne propose jamais une étape située avant le point de départ du profil choisi.
+  const _profCfg = (_currentProfil && typeof PROFIL_CONFIG !== 'undefined') ? PROFIL_CONFIG[_currentProfil] : null;
+  const _startStep = (_profCfg && _profCfg.startStep) ? _profCfg.startStep : 1;
   let nextLabel = null, completedCount = 0, nextStepIndex = null;
   steps.forEach((s, i) => {
     const cbs = s.querySelectorAll('.diag-cb');
     const allChecked = cbs.length > 0 && [...cbs].every(c=>c.checked);
     if(allChecked) completedCount++;
-    else if(!nextLabel){ nextLabel = (typeof ETAPE_LABELS !== 'undefined' && ETAPE_LABELS[i]) || null; nextStepIndex = i + 1; }
+    else if(!nextLabel && (i + 1) >= _startStep){ nextLabel = (typeof ETAPE_LABELS !== 'undefined' && ETAPE_LABELS[i]) || null; nextStepIndex = i + 1; }
   });
   if(lblEl) lblEl.textContent = completedCount === 0
     ? 'Aucune étape complétée'
