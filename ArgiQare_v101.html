@@ -64,13 +64,14 @@
 <meta name="description" content="Guide interactif RGA & Cat Nat — comprenez vos droits et pré-constituez votre dossier sinistre.">
 <!-- ══ /PWA ══ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
 <!-- ══ SUPABASE ══ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ── Configuration Supabase ──
 // Remplace ces deux valeurs par celles de ton projet Supabase
 // Settings → API → Project URL et anon/public key
-const SUPABASE_URL  = 'https://kkwxxthagvwmopdotls.supabase.co';
+const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
 const _supabase = (typeof supabase !== 'undefined')
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
@@ -78,6 +79,15 @@ const _supabase = (typeof supabase !== 'undefined')
 </script>
 <style>
 .phone img { max-width:100% !important; }
+
+/* Reset pour les anciennes zones div cliquables converties en bouton :
+   neutralise le style natif du bouton pour préserver la mise en page d'origine.
+   Placé tôt : les classes composant (définies plus bas) gardent la priorité sur
+   le display (flex, etc.). */
+.asbtn{ -webkit-appearance:none; appearance:none; background:transparent; border:0;
+  margin:0; padding:0; font:inherit; color:inherit; text-align:inherit;
+  text-transform:inherit; letter-spacing:inherit; line-height:inherit;
+  width:auto; display:block; cursor:pointer; box-sizing:border-box; }
 
 /* ═══════════════ ACCESSIBILITÉ (RGAA / WCAG) ═══════════════ */
 /* Focus clavier visible et cohérent */
@@ -88,9 +98,12 @@ select:focus-visible, textarea:focus-visible,
 [role="button"]:focus-visible, [tabindex]:focus-visible {
   outline:3px solid #C9A23A; outline-offset:2px;
 }
-/* Cibles tactiles confortables (min 44×44 recommandé) */
+/* Cibles tactiles confortables (min 44–48 px, public senior) */
 .nav-item { min-height:52px; }
 .tri-btn { min-height:44px; }
+.param-row { min-height:48px; }
+.diag-step-header, .section-header, .acc-loi-header, .cn-faq-item, .substep-toggle { min-height:44px; }
+.param-row input[type=checkbox], .param-toggle input[type=checkbox] { min-width:22px; min-height:22px; }
 /* Classe utilitaire pour texte réservé aux lecteurs d'écran */
 .sr-only {
   position:absolute !important; width:1px; height:1px;
@@ -259,6 +272,39 @@ select:focus-visible, textarea:focus-visible,
 .diag-step.profil-grise .diag-step-num { background:#c0b8a8 !important; }
 .diag-step.profil-done { border-color:#a8d5a2 !important; }
 .diag-step.profil-done .diag-step-num { background:linear-gradient(135deg,#4a7c3f,#6aac5f) !important; }
+.diag-transition-bubble { display:flex; align-items:flex-start; gap:10px; background:linear-gradient(135deg,#F5E0CC,#E8C8A8); border-left:4px solid #A05030; border-radius:0 12px 12px 0; padding:12px 14px; margin:12px 0 8px; }
+.diag-transition-bubble-icon { font-size:17px; flex-shrink:0; margin-top:1px; }
+.diag-transition-bubble-body { flex:1; }
+.diag-transition-bubble-title { font-size:11px; font-weight:800; color:#7A3A1A; margin-bottom:3px; }
+.diag-transition-bubble-text { font-size:10px; color:#7A3A2A; line-height:1.6; }
+.dos-hm-tile { background:#e8e0d0; border-radius:8px; padding:9px 11px; border:2px solid #c0b090; transition:background .3s, border-color .3s; }
+.dos-hm-tile.grey { background:#dedbd4; border-color:#b8b5af; }
+.dos-hm-label { font-size:11px; font-weight:700; color:#4a3820; margin-bottom:4px; }
+.dos-hm-tile.grey .dos-hm-label { color:#9a9890; }
+.dos-hm-val { font-size:18px; font-weight:600; color:#4a3820; line-height:1; }
+.dos-hm-tile.grey .dos-hm-val { color:#9a9890; }
+.dos-hm-bar { background:rgba(0,0,0,.1); border-radius:2px; height:4px; overflow:hidden; margin-top:5px; }
+.dos-hm-fill { height:100%; border-radius:2px; background:rgba(0,0,0,.25); transition:width .6s; }
+.dos-hm-tile.grey .dos-hm-fill { background:#c8c5bf; }
+/* Point 1 — installation PWA */
+#pwa-install-banner { position:absolute; bottom:0; left:0; right:0; z-index:850; background:linear-gradient(135deg,#1a3a6e,#2d5a27); padding:12px 14px 16px; display:none; flex-direction:column; gap:8px; border-radius:20px 20px 0 0; box-shadow:0 -4px 20px rgba(0,0,0,.25); animation:slideUpBanner .35s cubic-bezier(.4,0,.2,1); }
+#pwa-install-banner.visible { display:flex; }
+@keyframes slideUpBanner { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
+.pwa-banner-handle { width:36px; height:4px; background:rgba(255,255,255,.3); border-radius:2px; margin:0 auto -4px; }
+.pwa-banner-row { display:flex; align-items:center; gap:10px; }
+.pwa-banner-icon { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,#4a7c3f,#6A9E7E); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:22px; }
+.pwa-banner-text { flex:1; }
+.pwa-banner-title { font-size:13px; font-weight:800; color:#fff; }
+.pwa-banner-sub { font-size:10.5px; color:rgba(255,255,255,.72); margin-top:2px; line-height:1.4; }
+.pwa-banner-btns { display:flex; gap:8px; }
+.pwa-banner-install { flex:1; background:#C9A23A; color:#fff; border:none; border-radius:10px; padding:11px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit; }
+.pwa-banner-dismiss { background:rgba(255,255,255,.12); color:rgba(255,255,255,.7); border:none; border-radius:10px; padding:11px 14px; font-size:11.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+#pwa-ios-sheet { position:absolute; bottom:0; left:0; right:0; z-index:855; background:#fff; border-radius:20px 20px 0 0; padding:20px 18px 32px; display:none; flex-direction:column; gap:12px; box-shadow:0 -4px 24px rgba(0,0,0,.2); animation:slideUpBanner .35s cubic-bezier(.4,0,.2,1); }
+#pwa-ios-sheet.visible { display:flex; }
+.pwa-ios-step { display:flex; align-items:flex-start; gap:10px; }
+.pwa-ios-num { width:22px; height:22px; border-radius:50%; background:#6A9E7E; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pwa-ios-label { font-size:12px; color:#2d3a1e; line-height:1.5; }
+.pwa-ios-label strong { color:#1a2a0e; }
 .diag-step.profil-info { border:1.5px dashed #2a5ca8 !important; }
 .profil-step-badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; }
 .profil-step-badge.fait { background:#e8f5e4; color:#2d5a27; }
@@ -773,7 +819,11 @@ function updateProgress(){
           maybeTriggerSatisfactionOnCompletion();
         }
       }
-      if(allChecked) completedCount++;
+      // Comptage unifié sur isStepDone (même critère que le cockpit Accueil et
+      // la carte Dossier) — la classe .completed ci-dessus reste gérée par les
+      // cases pour piloter l'animation de réussite, sans servir de source de vérité.
+      const done = (typeof isStepDone==='function') ? isStepDone(s) : allChecked;
+      if(done) completedCount++;
       else if(!nextLabel) nextLabel = ETAPE_LABELS[i] || null;
     });
     if(completedCount === 0){
@@ -797,8 +847,29 @@ function updateProgress(){
   }
   if(typeof refreshStepLocks === 'function') refreshStepLocks();
 }
+/* Point 10 — échelle responsive du téléphone selon la taille de l'écran */
+function adjustPhoneScale(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const scale = Math.min((vh * 0.96) / 844, (vw * 0.98) / 390, 0.90);
+  document.documentElement.style.setProperty('--phone-scale', Math.max(scale, 0.30).toFixed(3));
+}
+adjustPhoneScale();
+window.addEventListener('resize', adjustPhoneScale);
+
+/* Point 9 — badge "Enregistré" (débounced) déclenché à chaque autosave */
+let _saveBadgeTimer = null;
+function flashSaveBadge(){
+  const badge = document.getElementById('autosave-badge');
+  if(!badge) return;
+  clearTimeout(_saveBadgeTimer);
+  _saveBadgeTimer = setTimeout(function(){
+    badge.classList.add('visible');
+    setTimeout(function(){ badge.classList.remove('visible'); }, 2000);
+  }, 500);
+}
 function saveDiag(){
   if(typeof triState === 'undefined') return;
+  flashSaveBadge();
 
   // ── Tristate ──
   localStorage.setItem('argicare-tristate', JSON.stringify(triState));
@@ -848,7 +919,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   border:none;
   position:absolute;
   top:50%; left:50%;
-  transform:translate(-50%, -50%) scale(0.72);
+  transform:translate(-50%, -50%) scale(var(--phone-scale, 0.72));
 }
 /* ── Mobile tactile : plein écran ──
    Seuls les vrais appareils tactiles (smartphones) basculent en plein écran.
@@ -1006,7 +1077,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 }
 .phone-inner { position:absolute; inset:0; pointer-events:none; z-index:280; overflow:hidden; border-radius:var(--screen-radius,34px); }
 .status-bar { background:#2d5a27; color:white; font-size:13px; padding:8px 20px 6px; display:flex; justify-content:space-between; flex-shrink:0; }
-.header { background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%); padding:16px 14px 22px; color:white; flex-shrink:0; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:-4px; }
+.header { background:#6A9E7E; padding:16px 14px 22px; color:white; flex-shrink:0; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:-4px; }
 .app-name { font-size:26px; font-weight:800; letter-spacing:1px; }
 .app-name .orange { color:#f5a623; }
 .app-name .green { color:#a8d5a2; }
@@ -1015,9 +1086,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .header-arch-logo .q { font-size:42px; font-weight:700; color:#D9B654; line-height:.9; font-family:Georgia,'Times New Roman',serif; }
 .header-arch-logo .a { font-size:31px; font-weight:300; color:rgba(255,255,255,.78); letter-spacing:0.5px; margin-left:-2px; font-family:Georgia,'Times New Roman',serif; }
 .content { flex:1; overflow:hidden; min-height:0; position:relative; }
-#dossier-preview-overlay,
-#preview-reader-zone,
-#preview-page-large { overflow:hidden !important; max-width:100% !important; }
+#dossier-preview-overlay { overflow:hidden !important; max-width:100% !important; }
+#preview-reader-zone { overflow-x:hidden !important; overflow-y:auto !important; max-width:100% !important; -webkit-overflow-scrolling:touch; }
+#preview-stack { max-width:100% !important; }
 .screens-wrapper { display:flex; height:100%; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1); will-change:transform; }
 .screen-depth-out { animation: screenDepthOut .4s ease both; }
 @keyframes screenDepthOut { 0%{transform:scale(1);opacity:1;filter:brightness(1);} 40%{transform:scale(.94);opacity:.7;filter:brightness(.92);} 100%{transform:scale(1);opacity:1;filter:brightness(1);} }
@@ -1280,8 +1351,8 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .notif-commune-input { width:100%; padding:9px 12px; border:1.5px solid rgba(255,255,255,0.4); border-radius:9px; font-size:13.5px; color:white; background:rgba(255,255,255,0.15); outline:none; font-family:inherit; margin-top:8px; }
 .notif-commune-input::placeholder { color:rgba(255,255,255,0.6); }
 .notif-save-btn { width:100%; padding:10px; background:white; color:#1a3a6e; border:none; border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:8px; }
-.bottom-nav { background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%); display:flex; border-top:none; padding:0; flex-shrink:0; height:58px; position:relative; z-index:10; overflow:hidden; }
-.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:0 2px; border:none; background:transparent; border-top:2.5px solid transparent; transition:border-color 0.2s; }
+.bottom-nav { background:#527E64; display:flex; gap:3px; border:none; padding:5px; margin:0 10px 10px; flex-shrink:0; height:62px; position:relative; z-index:10; border-radius:18px; box-shadow:0 6px 16px rgba(45,90,39,.28); }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:4px 2px; border:none; background:transparent; border-radius:12px; transition:background 0.2s; }
 .nav-badge-dot {
   position:absolute; top:4px; right:18%;
   width:8px; height:8px; border-radius:50%;
@@ -1289,12 +1360,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   animation:navBadgePulse 2s infinite;
 }
 @keyframes navBadgePulse { 0%,100% { opacity:1; } 50% { opacity:.5; } }
-.nav-item.active { border-top-color:#f5a623; }
+.nav-item.active { background:#fff; box-shadow:0 2px 8px rgba(26,58,110,.22); }
 .nav-icon { font-size:19px; line-height:1; }
 @keyframes navIconPulse { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
 .nav-icon.nav-icon-pulse { animation: navIconPulse .45s cubic-bezier(.34,1.56,.64,1); display:inline-block; }
 .nav-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.68); text-align:center; line-height:1.12; letter-spacing:-0.1px; max-width:100%; padding:0 1px; }
-.nav-item.active .nav-label { color:white; }
+.nav-item.active .nav-label { color:#2d5a27; }
 .nav-dot { display:none; }
 @keyframes barPulse{0%{box-shadow:0 0 0 0 rgba(74,124,63,0.5)}100%{box-shadow:0 0 0 6px rgba(74,124,63,0)}}
 .prog-pulse{animation:barPulse 0.45s ease-out;}
@@ -1606,7 +1677,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         🔒 Vos données restent privées.<br>Connexion par simple lien e-mail, sans mot de passe.
       </div>
     </div>
-    <div class="auth-skip" onclick="authClose()">Plus tard — continuer sans compte</div>
+    <button type="button" class="asbtn auth-skip" onclick="authClose()">Plus tard — continuer sans compte</button>
   </div>
 
   <!-- Barre utilisateur connecté (affichée dans le header quand session active) -->
@@ -1644,7 +1715,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     <div class="gl-src" id="gl-src"></div>
   </div>
 
-  <div class="header" style="background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%);padding:18px 14px 24px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:390;">
+  <div class="header" style="background:#6A9E7E;padding:18px 14px 24px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:390;">
     <button id="header-beta-btn" onclick="switchTab('params',null);setTimeout(()=>openPanel('panel-apropos'),350);" aria-label="Version bêta — à propos" title="Version bêta" style="position:absolute;top:17px;left:20px;background:rgba(201,162,58,.22);border:1px solid rgba(201,162,58,.55);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#f0d890;cursor:pointer;backdrop-filter:blur(4px);z-index:2;">BÊTA</button>
     <button id="params-btn" onclick="openParamsScreen()" aria-label="Ouvrir les paramètres" style="position:absolute;top:14px;right:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:background .2s;" title="Paramètres"><span aria-hidden="true">⚙️</span></button>
     <div class="header-arch-logo" style="font-size:1.22em;">
@@ -1777,22 +1848,16 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <button onclick="event.stopPropagation();closeDossierPreview()"
               style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;color:white;cursor:pointer;font-family:inherit;flex-shrink:0;white-space:nowrap;">✕ Fermer</button>
       <div style="text-align:center;flex:1;min-width:0;overflow:hidden;">
-        <div id="preview-page-title" style="font-size:13.5px;font-weight:800;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-        <div id="preview-page-indicator" style="font-size:12.5px;color:rgba(255,255,255,.6);margin-top:1px;"></div>
+        <div style="font-size:13.5px;font-weight:800;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Aperçu de votre dossier</div>
+        <div id="preview-page-indicator" style="font-size:12px;color:rgba(255,255,255,.6);margin-top:1px;"></div>
       </div>
-      <button onclick="event.stopPropagation();closeDossierPreview();generatePDF();"
-              style="background:#c9a23a;border:none;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:800;color:#1a1a00;cursor:pointer;font-family:inherit;flex-shrink:0;white-space:nowrap;">📄 Générer</button>
+      <div style="width:72px;flex-shrink:0;"></div>
     </div>
 
-    <!-- Zone de lecture — fond crème doux -->
+    <!-- Zone de lecture — défilement vertical, fond crème doux -->
     <div id="preview-reader-zone"
-         style="flex:1;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:#ece6da;">
-      <button id="preview-btn-prev" onclick="event.stopPropagation();previewChangePage(-1)"
-              style="position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:3;background:rgba(45,90,39,.15);border:1.5px solid rgba(45,90,39,.2);border-radius:50%;width:34px;height:34px;font-size:18px;color:#2d5a27;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;">‹</button>
-      <div id="preview-page-large"
-           style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 48px;box-sizing:border-box;overflow:hidden;max-width:100%;max-height:100%;"></div>
-      <button id="preview-btn-next" onclick="event.stopPropagation();previewChangePage(1)"
-              style="position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:3;background:rgba(45,90,39,.15);border:1.5px solid rgba(45,90,39,.2);border-radius:50%;width:34px;height:34px;font-size:18px;color:#2d5a27;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;">›</button>
+         style="flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;background:#ece6da;padding:14px 0 22px;box-sizing:border-box;">
+      <div id="preview-stack" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;box-sizing:border-box;"></div>
     </div>
 
     <!-- Barre miniatures — fond blanc cassé avec séparateur doré -->
@@ -1820,10 +1885,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <li>La <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)">reconnaissance Cat Nat</span> est soumise à l'<span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté interministériel</span> de votre commune</li>
       </ul>
       <!-- Case "lu et approuvé" -->
-      <div style="display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;background:#F5F8F4;border-radius:10px;border:1.5px solid #d4e8cc;cursor:pointer;" onclick="toggleLuApprouve(this)">
+      <button type="button" class="asbtn" style="display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;background:#F5F8F4;border-radius:10px;border:1.5px solid #d4e8cc;cursor:pointer;" onclick="toggleLuApprouve(this)">
         <div id="lu-check" style="width:20px;height:20px;border-radius:6px;border:2px solid #4a7c3f;background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14.5px;transition:all .15s;"></div>
         <div style="font-size:13px;font-weight:700;color:#2d5a27;line-height:1.4;">Lu et approuvé — je comprends que ce parcours est indicatif et ne remplace pas une expertise professionnelle</div>
-      </div>
+      </button>
       <button class="disclaimer-popup-btn" id="disclaimer-btn" onclick="closeDisclaimer()" style="opacity:.45;pointer-events:none;">Accéder au parcours →</button>
     </div>
   </div>
@@ -2006,7 +2071,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
   <!-- ══ TUTORIEL GUIDÉ ══ -->
   <div class="tuto-overlay hidden" id="tuto-overlay" role="dialog" aria-modal="true" aria-label="Visite guidée">
-    <div class="tuto-dimmer" onclick="tutoNext()"></div>
+    <button type="button" class="asbtn tuto-dimmer" onclick="tutoNext()"></button>
     <div class="tuto-spotlight" id="tuto-spotlight"></div>
     <div class="tuto-popup" id="tuto-popup">
       <div class="tuto-popup-top">
@@ -2033,14 +2098,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     <div class="screen" id="screen-maison">
       <div class="page-title">🏠 Ma Maison</div>
       <div class="photo-maison-block">
-        <div class="photo-maison-preview" id="photo-preview" onclick="document.getElementById('photo-input').click()">
+        <button type="button" class="asbtn photo-maison-preview" id="photo-preview" onclick="document.getElementById('photo-input').click()">
           <img id="photo-img" src="" alt="">
           <div class="photo-maison-placeholder">
             <div style="font-size:36px;">📷</div>
             <div style="font-size:13.5px;font-weight:600;color:#4a7c3f;">Ajouter une photo de ma maison</div>
             <div style="font-size:12.5px;color:#7a9a72;">Appuyez pour parcourir vos photos</div>
           </div>
-        </div>
+        </button>
         <div class="photo-maison-footer">
           <div class="photo-maison-label">Photo de mon bien</div>
           <div style="display:flex;gap:8px;">
@@ -2053,20 +2118,20 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- SÉLECTEUR MODE EXPRESS / COMPLET -->
       <div class="mode-selector" id="mode-selector">
-        <div class="mode-btn" id="mode-btn-express" onclick="selectMode('express')">
+        <button type="button" class="asbtn mode-btn" id="mode-btn-express" onclick="selectMode('express')">
           <div class="mode-btn-ic">⚡</div>
           <div class="mode-btn-label">Mode express</div>
           <div class="mode-btn-sub">Juste l'essentiel pour commencer</div>
-        </div>
-        <div class="mode-btn" id="mode-btn-complet" onclick="selectMode('complet')">
+        </button>
+        <button type="button" class="asbtn mode-btn" id="mode-btn-complet" onclick="selectMode('complet')">
           <div class="mode-btn-ic">📋</div>
           <div class="mode-btn-label">Mode complet</div>
           <div class="mode-btn-sub">Je renseigne tout dès maintenant</div>
-        </div>
+        </button>
       </div>
 
       <div class="section-block open" id="acc-1">
-        <div class="section-header" onclick="toggleAccordion('acc-1')"><div class="section-num">1</div>Coordonnées de l'assuré<span class="accordion-arrow">›</span></div>
+        <button type="button" class="asbtn section-header" onclick="toggleAccordion('acc-1')"><div class="section-num">1</div>Coordonnées de l'assuré<span class="accordion-arrow">›</span></button>
         <div class="section-body">
         <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="m_nom" type="text"></div>
         <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" id="m_prenom" type="text"></div>
@@ -2074,7 +2139,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div class="form-group"><label class="form-label">Numéro et rue</label><input class="form-input" id="m_voie" type="text"></div>
         <div class="form-group"><label class="form-label">Complément d'adresse</label><input class="form-input" id="m_compl" type="text"></div>
         <div class="two-col">
-          <div class="form-group"><label class="form-label">Code postal</label><input class="form-input" id="m_cp" type="text"></div>
+          <div class="form-group"><label class="form-label">Code postal</label><input class="form-input" id="m_cp" type="text" inputmode="numeric" maxlength="5" oninput="validateCP(this)"></div>
           <div class="form-group"><label class="form-label">Localité</label><input class="form-input" id="m_ville" type="text"></div>
         </div>
         <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="m_email" type="email" placeholder="…@…"></div>
@@ -2317,20 +2382,23 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           <!-- Pied de fiche -->
           <div class="rga-footer">
             <div class="rga-footer-date" id="rga-import-date">—</div>
-            <div class="rga-footer-link" onclick="showToast('Redirection vers géorisques.gouv.fr')">
+            <button type="button" class="asbtn rga-footer-link" onclick="showToast('Redirection vers géorisques.gouv.fr')">
               🔗 Fiche complète géorisques.gouv.fr
-            </div>
+            </button>
           </div>
           </div><!-- /rga-body -->
         </div><!-- /georisques-result -->
         </div><!-- /section-body -->
 
       <div class="section-block" id="acc-2">
-        <div class="section-header" onclick="toggleAccordion('acc-2')"><div class="section-num">2</div>Mon contrat d'assurance<span class="accordion-arrow">›</span></div>
+        <button type="button" class="asbtn section-header" onclick="toggleAccordion('acc-2')"><div class="section-num">2</div>Mon contrat d'assurance<span class="accordion-arrow">›</span></button>
         <div class="section-body">
         
-        <!-- ── SCAN ATTESTATION IA ── -->
-        <div style="background:linear-gradient(135deg,#e8f0fe,#dce8fe);border-radius:12px;padding:12px 14px;margin-bottom:14px;border-left:3px solid #2a5ca8;">
+        <!-- ── SCAN ATTESTATION IA — MASQUÉ EN BETA ──
+             L'appel à l'API Anthropic ne peut pas se faire en sécurité depuis
+             le navigateur (clé exposée + CORS). À réactiver une fois le proxy
+             serveur en place (edge function Supabase) en retirant display:none. -->
+        <div style="display:none;background:linear-gradient(135deg,#e8f0fe,#dce8fe);border-radius:12px;padding:12px 14px;margin-bottom:14px;border-left:3px solid #2a5ca8;">
           <div style="font-size:13px;font-weight:800;color:#1a3a6e;margin-bottom:4px;">📷 Importez votre attestation d'assurance</div>
           <div style="font-size:12.5px;color:#2a4a7a;line-height:1.6;margin-bottom:10px;text-align:left;">Prenez en photo ou importez votre attestation d'assurance. ArgiQare détecte automatiquement vos informations et pré-remplit les champs ci-dessous.</div>
           <button class="scan-doc-btn" onclick="document.getElementById('scan-input').click()">
@@ -2375,13 +2443,13 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               <div style="font-size:12.5px;color:#5a7ab0;margin-top:1px;">Document officiel à joindre à votre dossier <span class="gl" onclick="glOpen('sinistre',this)">sinistre</span></div>
             </div>
           </div>
-          <div class="upload-zone visible" id="upload-attestation" onclick="document.getElementById('file-attestation').click()" style="display:block;background:white;border-color:#a0b8e0;">
+          <button type="button" class="asbtn upload-zone visible" id="upload-attestation" onclick="document.getElementById('file-attestation').click()" style="display:block;background:white;border-color:#a0b8e0;">
             <div class="upload-inner">
               <div class="upload-icon" style="font-size:18px;">📤</div>
               <div class="upload-text" style="color:#2a5ca8;">Déposer mon attestation<div class="upload-text-sub" style="color:#7a9ab0;">PDF, JPG, PNG acceptés</div></div>
             </div>
             <div class="file-name" id="attestation-fname" style="display:none;"></div>
-          </div>
+          </button>
           <input type="file" id="file-attestation" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="attestationSelected(this)">
           <div id="attestation-actions" style="display:none;margin-top:8px;display:none;">
             <button onclick="downloadAttestation()" style="width:100%;padding:9px;background:#1a3a6e;color:white;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;" id="btn-dl-attestation">
@@ -2395,7 +2463,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       </div>
 
       <div class="section-block" id="acc-3">
-        <div class="section-header" onclick="toggleAccordion('acc-3')"><div class="section-num">3</div>Votre situation<span class="accordion-arrow">›</span></div>
+        <button type="button" class="asbtn section-header" onclick="toggleAccordion('acc-3')"><div class="section-num">3</div>Votre situation<span class="accordion-arrow">›</span></button>
         <div class="section-body">
         <div class="checkbox-group">
           <div class="checkbox-item"><input type="checkbox" id="prop"><label for="prop">Propriétaire</label></div>
@@ -2412,7 +2480,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       </div>
 
       <div class="section-block" id="acc-4">
-        <div class="section-header" onclick="toggleAccordion('acc-4')"><div class="section-num">4</div>Description de ma maison<span class="accordion-arrow">›</span></div>
+        <button type="button" class="asbtn section-header" onclick="toggleAccordion('acc-4')"><div class="section-num">4</div>Description de ma maison<span class="accordion-arrow">›</span></button>
         <div class="section-body">
         <div class="checkbox-group">
           <span class="checkbox-group-label">Nombre de niveaux :</span>
@@ -2453,20 +2521,20 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <span style="background:#e8f5e4;color:#2d5a27;font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:8px;">FACULTATIF</span>
           </div>
           <div style="font-size:13px;color:#574a3a;margin-bottom:8px;line-height:1.5;">Joindre le plan de votre maison peut aider l'expert à mieux localiser les dommages structurels.</div>
-          <div class="upload-zone visible" id="plan-upload" onclick="document.getElementById('plan-file').click()" style="display:block;">
+          <button type="button" class="asbtn upload-zone visible" id="plan-upload" onclick="document.getElementById('plan-file').click()" style="display:block;">
             <div class="upload-inner">
               <div class="upload-icon">📤</div>
               <div class="upload-text">Déposer ou parcourir<div class="upload-text-sub">PDF, JPG, PNG acceptés</div></div>
             </div>
             <div class="file-name" id="plan-fname" style="display:none;"></div>
-          </div>
+          </button>
           <input type="file" id="plan-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="planFileSelected(this)">
           <button class="upload-add-btn" id="plan-add-btn" onclick="showSlot2('plan','main')">＋ Ajouter un second plan</button>
           <div class="upload-slot2" id="plan-slot2-main">
-            <div class="upload-zone visible" id="plan-upload2" onclick="document.getElementById('plan-file2').click()" style="display:block;">
+            <button type="button" class="asbtn upload-zone visible" id="plan-upload2" onclick="document.getElementById('plan-file2').click()" style="display:block;">
               <div class="upload-inner"><div class="upload-icon">📤</div><div class="upload-text">2ème plan<div class="upload-text-sub">PDF, JPG, PNG acceptés</div></div></div>
               <div class="file-name" id="plan-fname2" style="display:none;"></div>
-            </div>
+            </button>
             <input type="file" id="plan-file2" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="planFileSelected2(this)">
           </div>
 
@@ -2505,7 +2573,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <button class="section-modifier-btn" id="modifier-acc-4" onclick="modifierSection(4)">✏️ Modifier cette section</button>
         </div>
       </div>
-      <div id="later-counter" class="later-counter" onclick="scrollToLaterFields()">📌 0 champ à compléter plus tard</div>
+      <button type="button" id="later-counter" class="asbtn later-counter" onclick="scrollToLaterFields()">📌 0 champ à compléter plus tard</button>
       <button class="btn-next-tab" onclick="switchTab('diag', document.querySelectorAll('.nav-item')[2])">
         🔍 Étape suivante — Mon Parcours &nbsp;›
       </button>
@@ -2513,7 +2581,15 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
     <!-- ===== MON DIAGNOSTIC ===== -->
     <div class="screen" id="screen-diag">
-      <div class="page-title">🔍 Mon Parcours</div>
+      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+        <span>🔍 Mon Parcours</span>
+        <span onclick="toggleParcoursInfo(event)" role="button" tabindex="0" aria-label="À propos de ce parcours — informations et avertissement" title="À propos de ce parcours" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fdf6e8;border:1.5px solid #c9a23a;color:#8a6a1a;font-size:14px;font-weight:700;font-style:italic;cursor:pointer;flex-shrink:0;font-family:Georgia,'Times New Roman',serif;line-height:1;">i</span>
+      </div>
+      <!-- Bulle d'info (ex-encart jaune), masquée par défaut, ouverte via le « i » du titre -->
+      <div id="parcours-info-bubble" style="display:none;background:#fdf6e8;border:1px solid #e3cf9a;border-left:4px solid #c9a23a;border-radius:10px;padding:12px 34px 12px 13px;margin-bottom:12px;font-size:12.5px;color:#8a6a1a;font-weight:600;line-height:1.6;position:relative;">
+        <span style="margin-right:5px;">⚖️</span>ArgiQare est un outil d'accompagnement et d'information, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique, et ne saurait être opposé à votre assureur ou peser sur l'instruction de votre dossier. Il ne remplace pas l'avis d'un professionnel — expert, assureur, avocat ou géotechnicien selon votre situation.
+        <button onclick="toggleParcoursInfo(event)" aria-label="Fermer" style="position:absolute;top:7px;right:9px;background:none;border:none;color:#8a6a1a;font-size:15px;font-weight:700;cursor:pointer;line-height:1;padding:0;">✕</button>
+      </div>
 
       <!-- Le bandeau profil actif autonome a été retiré : l'information
            (profil sélectionné + lien "Changer de profil") est désormais
@@ -2541,28 +2617,21 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           Au fil de vos réponses, ArgiQare constitue un <strong>dossier de synthèse PDF</strong> 📄 (onglet <strong>Mon Dossier</strong>) : réponses, photos et pièces réunies, prêtes à remettre à votre <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span> ou votre assureur.
         </div>
 
-        <!-- Encarts secondaires -->
-        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
-          <div style="padding:9px 11px;background:#fdf6e8;border-radius:9px;font-size:12.5px;color:#8a6a1a;font-weight:600;display:flex;align-items:flex-start;gap:7px;line-height:1.55;">
-            <span style="flex-shrink:0;">⚖️</span>
-            <span>ArgiQare est un outil d'accompagnement et d'information, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique, et ne saurait être opposé à votre assureur ou peser sur l'instruction de votre dossier. Il ne remplace pas l'avis d'un professionnel — expert, assureur, avocat ou géotechnicien selon votre situation.</span>
-          </div>
-        </div>
       </div>
 
       <div class="section-divider">🗂️ Votre parcours</div>
 
       <!-- indicateur verbal -->
-      <div id="diag-verbal" style="font-size:13px;color:#5a7a52;font-style:italic;margin-bottom:12px;padding:0 2px;"></div>
+      <div id="diag-verbal" style="display:none;font-size:13px;color:#5a7a52;font-style:italic;margin-bottom:12px;padding:0 2px;"></div>
 
       <!-- ÉTAPE 1 -->
       <div class="diag-step" id="step-1b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-1b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-1b')" style="cursor:pointer;">
           <div class="diag-step-num">1</div>
           <div class="diag-step-title">Observation d'une fissure</div>
           <div class="diag-step-emoji">🔍</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Voir apparaître des fissures sur les murs de chez soi est toujours inquiétant — c'est une réaction normale. La première chose à faire est simplement d'observer et de décrire ce que vous constatez. Plus votre description sera précise, plus votre dossier sera solide face à l'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>.</div>
           <div class="tri-item" id="tri-step1-1">
@@ -2624,12 +2693,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 2 -->
       <div class="diag-step" id="step-2b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-2b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-2b')" style="cursor:pointer;">
           <div class="diag-step-num">2</div>
           <div class="diag-step-title">Vérification de l'arrêté Cat Nat</div>
           <div class="diag-step-emoji">📋</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Cette étape administrative peut sembler décourageante quand on veut surtout avancer, mais elle est incontournable. Avant toute démarche auprès de votre assureur, vérifiez si votre commune a été officiellement reconnue en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)">catastrophe naturelle</span> pour le phénomène RGA. C'est la condition préalable indispensable à toute indemnisation.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:9px;padding:8px 10px;margin-bottom:2px;border-left:3px solid #a05030;">
@@ -2685,24 +2754,24 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 3 -->
       <div class="diag-step" id="step-3b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-3b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-3b')" style="cursor:pointer;">
           <div class="diag-step-num">3</div>
           <div class="diag-step-title">À qui m'adresser ?</div>
           <div class="diag-step-emoji">🏛️</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Deux interlocuteurs interviennent à ce stade, chacun avec un rôle distinct : votre <strong>mairie</strong>, qui porte la demande de reconnaissance Cat Nat auprès du préfet, et votre <strong>assureur</strong>, qui pilotera votre indemnisation une fois cette reconnaissance acquise. Choisissez la démarche que vous souhaitez consulter.</div>
 
           <!-- SOUS-BULLE 1 : MAIRIE -->
-          <div class="substep-toggle" id="substep-mairie-toggle" onclick="toggleSubstep('substep-mairie')">
+          <button type="button" class="asbtn substep-toggle" id="substep-mairie-toggle" onclick="toggleSubstep('substep-mairie')">
             <div class="substep-toggle-ic">🏛️</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Démarche auprès de la Mairie</div>
               <div class="substep-toggle-sub">Signaler vos dommages, suivre la demande de reconnaissance</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-mairie-arrow">›</span>
-          </div>
+          </button>
           <div class="substep-body" id="substep-mairie">
           <div class="diag-step-intro">Vous n'êtes pas seul à porter cette démarche : c'est le <strong>maire de votre commune</strong> qui présente la demande de reconnaissance auprès du préfet, au nom de tous les habitants concernés. Il dispose de <strong>24 mois</strong> pour le faire. Signalez-lui vos dommages pour que votre situation soit bien prise en compte dans le dossier communal.</div>
           <div class="tri-item" id="tri-step3new-1">
@@ -2753,14 +2822,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           </div><!-- /substep-mairie -->
 
           <!-- SOUS-BULLE 2 : ASSUREUR -->
-          <div class="substep-toggle" id="substep-assureur-toggle" onclick="toggleSubstep('substep-assureur')">
+          <button type="button" class="asbtn substep-toggle" id="substep-assureur-toggle" onclick="toggleSubstep('substep-assureur')">
             <div class="substep-toggle-ic">🏢</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Démarche auprès de mon assureur</div>
               <div class="substep-toggle-sub">Prendre les devants, préparer la déclaration à venir</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-assureur-arrow">›</span>
-          </div>
+          </button>
           <div class="substep-body" id="substep-assureur">
           <div class="diag-step-intro">À ce stade, vous n'avez pas encore l'obligation de déclarer un sinistre — celle-ci ne démarre qu'à la publication de l'arrêté Cat Nat (étape 5). Mais rien ne vous empêche de <strong>prendre contact dès maintenant à titre informatif</strong> avec votre assureur, pour préparer le terrain et éviter toute mauvaise surprise le jour de la déclaration officielle.</div>
           <div class="tri-item" id="tri-step3ass-1">
@@ -2834,12 +2903,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 5 — DÉCLARATION DE SINISTRE -->
       <div class="diag-step" id="step-5b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-5b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-5b')" style="cursor:pointer;">
           <div class="diag-step-num">4</div>
           <div class="diag-step-title">Déclaration de sinistre à votre assureur</div>
           <div class="diag-step-emoji">📮</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Bonne nouvelle : l'arrêté est publié, votre démarche peut maintenant officiellement démarrer. Vous disposez de <strong>30 jours</strong> pour déclarer votre sinistre à votre assureur — c'est l'acte qui déclenche la procédure d'indemnisation. Mieux vaut ne pas attendre le dernier moment.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
@@ -2910,12 +2979,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 6 — ENVIRONNEMENT -->
       <div class="diag-step" id="step-6b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-6b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-6b')" style="cursor:pointer;">
           <div class="diag-step-num">5</div>
           <div class="diag-step-title">Environnement de ma maison</div>
           <div class="diag-step-emoji">🌍</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Vous attendez peut-être la visite de l'expert avec une certaine appréhension — c'est compréhensible. Autant arriver préparé : il analysera les caractéristiques de votre terrain pour identifier les <span class="gl" onclick="glOpen('facteur de prédisposition',this)">facteurs de prédisposition</span> au RGA. Renseignez ici les éléments liés à votre environnement immédiat.</div>
           <div class="tri-item" id="tri-step2-1">
@@ -3006,12 +3075,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 7 — FACTEURS DÉCLENCHANTS -->
       <div class="diag-step" id="step-7b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-7b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-7b')" style="cursor:pointer;">
           <div class="diag-step-num">6</div>
           <div class="diag-step-title">Facteurs déclencheurs potentiels</div>
           <div class="diag-step-emoji">⚡</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Se remémorer les mois qui ont précédé l'apparition des fissures demande un peu d'effort de mémoire, mais c'est précieux pour votre dossier. Certains événements peuvent déclencher ou aggraver les mouvements du sol — identifiez ceux qui se sont produits avant l'apparition de vos <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
           <div class="tri-item" id="tri-step3-1">
@@ -3086,12 +3155,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 8 — ENTRETIEN ET HISTORIQUE -->
       <div class="diag-step" id="step-8b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-8b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-8b')" style="cursor:pointer;">
           <div class="diag-step-num">7</div>
           <div class="diag-step-title">Entretien et historique de la maison</div>
           <div class="diag-step-emoji">🛡️</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Rassurez-vous, il ne s'agit pas de vous juger sur l'entretien de votre maison, mais de documenter objectivement la situation. L'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> vérifiera la présence de mesures habituelles de prévention. Indiquez ci-dessous le ou les entretiens réalisés avant l'apparition des <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
           <div class="tri-item" id="tri-step5-1">
@@ -3179,12 +3248,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 9 — DESCRIPTION DES DÉSORDRES -->
       <div class="diag-step" id="step-9b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-9b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-9b')" style="cursor:pointer;">
           <div class="diag-step-num">8</div>
           <div class="diag-step-title">Description des désordres constatés</div>
           <div class="diag-step-emoji">🔎</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Voir l'ampleur des dégâts une fois qu'on les recense tous peut être éprouvant. Prenez votre temps : recensez et documentez l'ensemble des dommages visibles sur votre habitation. L'expert s'appuiera sur ces éléments pour évaluer l'importance des désordres et leur lien avec le phénomène RGA.</div>
           <div class="tri-item" id="tri-step7-1">
@@ -3225,10 +3294,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           <div style="font-size:13.5px;font-weight:700;color:#2d5a27;margin-bottom:4px;">📸 Photographiez les 4 faces de votre maison</div>
           <div style="font-size:13px;color:#574a3a;margin-bottom:10px;line-height:1.5;">Prenez une photo de chaque façade et annotez les zones endommagées.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="face-photo-box" id="face-nord" onclick="triggerFacePhoto('nord')"><input type="file" id="file-face-nord" accept="image/*" style="display:none" onchange="loadFacePhoto('nord',this)"><div class="face-photo-preview" id="prev-nord"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Nord</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-nord" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Nord</div></div>
-            <div class="face-photo-box" id="face-sud" onclick="triggerFacePhoto('sud')"><input type="file" id="file-face-sud" accept="image/*" style="display:none" onchange="loadFacePhoto('sud',this)"><div class="face-photo-preview" id="prev-sud"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Sud</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-sud" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Sud</div></div>
-            <div class="face-photo-box" id="face-est" onclick="triggerFacePhoto('est')"><input type="file" id="file-face-est" accept="image/*" style="display:none" onchange="loadFacePhoto('est',this)"><div class="face-photo-preview" id="prev-est"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Est</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-est" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Est</div></div>
-            <div class="face-photo-box" id="face-ouest" onclick="triggerFacePhoto('ouest')"><input type="file" id="file-face-ouest" accept="image/*" style="display:none" onchange="loadFacePhoto('ouest',this)"><div class="face-photo-preview" id="prev-ouest"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Ouest</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-ouest" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Ouest</div></div>
+            <div class="face-photo-box" id="face-nord" onclick="triggerFacePhoto('nord')"><input type="file" id="file-face-nord" accept="image/*" style="display:none" onchange="loadFacePhoto('nord',this)"><div class="face-photo-preview" id="prev-nord"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Nord</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-nord" alt="Photo de la façade nord" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Nord</div></div>
+            <div class="face-photo-box" id="face-sud" onclick="triggerFacePhoto('sud')"><input type="file" id="file-face-sud" accept="image/*" style="display:none" onchange="loadFacePhoto('sud',this)"><div class="face-photo-preview" id="prev-sud"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Sud</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-sud" alt="Photo de la façade sud" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Sud</div></div>
+            <div class="face-photo-box" id="face-est" onclick="triggerFacePhoto('est')"><input type="file" id="file-face-est" accept="image/*" style="display:none" onchange="loadFacePhoto('est',this)"><div class="face-photo-preview" id="prev-est"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Est</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-est" alt="Photo de la façade est" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Est</div></div>
+            <div class="face-photo-box" id="face-ouest" onclick="triggerFacePhoto('ouest')"><input type="file" id="file-face-ouest" accept="image/*" style="display:none" onchange="loadFacePhoto('ouest',this)"><div class="face-photo-preview" id="prev-ouest"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Ouest</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-ouest" alt="Photo de la façade ouest" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Ouest</div></div>
           </div>
           <div style="font-size:12.5px;color:#7a9a72;margin-top:8px;text-align:center;font-style:italic;">💡 Appuyez sur une façade pour ajouter une photo</div>
         </div>
@@ -3249,12 +3318,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 9 — DOCUMENTS À FOURNIR À L'EXPERT -->
       <div class="diag-step" id="step-10b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-10b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-10b')" style="cursor:pointer;">
           <div class="diag-step-num">9</div>
           <div class="diag-step-title">Documents et informations pour l'expert</div>
           <div class="diag-step-emoji">📎</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Vous touchez bientôt au moment décisif de votre dossier : la visite de l'expert. Pour aborder ce rendez-vous avec plus de sérénité, mieux vaut arriver préparé. Il vérifiera que les caractéristiques de votre maison correspondent à votre contrat — c'est la <strong>"visite de risque"</strong>. Préparez ces éléments avant son passage.</div>
           <div class="tri-item" id="tri-step6-1">
@@ -3309,25 +3378,32 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       </div>
 
       <!-- ÉTAPE 10 — L'EXPERTISE (fusion Suivi de la mission + Investigations complémentaires) -->
+      <div class="diag-transition-bubble">
+        <div class="diag-transition-bubble-icon">📌</div>
+        <div class="diag-transition-bubble-body">
+          <div class="diag-transition-bubble-title">Un expert est désigné pour votre dossier</div>
+          <div class="diag-transition-bubble-text">À partir de cette étape, vous préparez les éléments que l'expert mandaté par votre assureur va examiner. Rassemblez dès maintenant vos photos, factures et documents techniques — un dossier bien préparé accélère significativement la procédure.</div>
+        </div>
+      </div>
       <div class="diag-step" id="step-11b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-11b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-11b')" style="cursor:pointer;">
           <div class="diag-step-num">10</div>
           <div class="diag-step-title">L'expertise</div>
           <div class="diag-step-emoji">🧑‍💼</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">La visite d'expertise est souvent le moment le plus attendu — et le plus impressionnant — de votre parcours. Pour mieux vous y retrouver, cette étape est organisée en trois temps : avant, pendant et après le passage de l'expert. Choisissez la phase que vous souhaitez consulter.</div>
 
           <!-- SOUS-BULLE 1 : AVANT LA VISITE -->
-          <div class="substep-toggle" id="substep-expertise-avant-toggle" onclick="toggleSubstep('substep-expertise-avant')">
+          <button type="button" class="asbtn substep-toggle" id="substep-expertise-avant-toggle" onclick="toggleSubstep('substep-expertise-avant')">
             <div class="substep-toggle-ic">📬</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Avant la visite</div>
               <div class="substep-toggle-sub">Notification de mission, préparation, délais de l'assureur</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-expertise-avant-arrow">›</span>
-          </div>
+          </button>
           <div class="substep-body" id="substep-expertise-avant">
           <div class="diag-step-intro">L'attente entre la déclaration et la visite de l'expert peut sembler longue — c'est normal de vouloir que les choses avancent. Sachez que votre assureur dispose d'<strong>1 mois</strong> pour ordonner cette expertise.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
@@ -3368,14 +3444,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           </div><!-- /substep-expertise-avant -->
 
           <!-- SOUS-BULLE 2 : PENDANT LA VISITE -->
-          <div class="substep-toggle" id="substep-expertise-pendant-toggle" onclick="toggleSubstep('substep-expertise-pendant')">
+          <button type="button" class="asbtn substep-toggle" id="substep-expertise-pendant-toggle" onclick="toggleSubstep('substep-expertise-pendant')">
             <div class="substep-toggle-ic">🔍</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Pendant la visite</div>
               <div class="substep-toggle-sub">Ce qui se déroule généralement lors de la visite</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-expertise-pendant-arrow">›</span>
-          </div>
+          </button>
           <div class="substep-body" id="substep-expertise-pendant">
           <div class="diag-step-intro">L'assuré dispose du <strong>droit d'être présent</strong> lors de la visite. L'expert inspecte le bien, confronte ses constats au contrat (la "visite de risque") et examine si le RGA peut être la cause des dommages constatés. Les questions ci-dessous permettent simplement de documenter le déroulement de cette visite, à titre indicatif.</div>
           <div class="tri-item" id="tri-step11exp-1">
@@ -3419,14 +3495,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           </div><!-- /substep-expertise-pendant -->
 
           <!-- SOUS-BULLE 3 : APRÈS LA VISITE -->
-          <div class="substep-toggle" id="substep-expertise-apres-toggle" onclick="toggleSubstep('substep-expertise-apres')">
+          <button type="button" class="asbtn substep-toggle" id="substep-expertise-apres-toggle" onclick="toggleSubstep('substep-expertise-apres')">
             <div class="substep-toggle-ic">📄</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Après la visite</div>
               <div class="substep-toggle-sub">Rapport, contestation, investigations complémentaires</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-expertise-apres-arrow">›</span>
-          </div>
+          </button>
           <div class="substep-body" id="substep-expertise-apres">
           <div class="diag-step-intro">Une fois la visite terminée, l'expert rédige ses conclusions. Selon les cas, des analyses complémentaires peuvent être nécessaires avant que le rapport définitif ne soit établi — ce n'est pas un mauvais signe, c'est souvent le signe que votre dossier est pris au sérieux.</div>
           <div class="tri-item" id="tri-step11-2">
@@ -3534,12 +3610,12 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
       <!-- ÉTAPE 11 — PROPOSITION D'INDEMNISATION -->
       <div class="diag-step" id="step-13b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-13b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-13b')" style="cursor:pointer;">
           <div class="diag-step-num">11</div>
           <div class="diag-step-title">La proposition d'indemnisation</div>
           <div class="diag-step-emoji">💶</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">L'assureur dispose d'<strong>1 mois</strong> après réception du rapport d'expertise pour soumettre une proposition d'indemnisation. Le Code des assurances prévoit la possibilité, pour l'assuré, de demander une <span class="gl" onclick="glOpen('contre-expertise',this)">contre-expertise</span> en cas de désaccord avec les conclusions retenues. ArgiQare ne se prononce pas sur l'opportunité d'accepter ou de contester une proposition donnée — cette décision relève de l'assuré, le cas échéant accompagné d'un professionnel.</div>
           <div class="tri-item" id="tri-step13-1">
@@ -3591,13 +3667,20 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       </div>
 
       <!-- ÉTAPE 12 — TRAVAUX DE RÉPARATION -->
+      <div class="diag-transition-bubble">
+        <div class="diag-transition-bubble-icon">📌</div>
+        <div class="diag-transition-bubble-body">
+          <div class="diag-transition-bubble-title">Étape importante — Après le rapport de l'expert</div>
+          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Lisez-le attentivement : il détermine le montant de l'indemnisation proposée par votre assureur. Vous avez le droit de le contester si vous estimez qu'il sous-évalue les dommages.</div>
+        </div>
+      </div>
       <div class="diag-step" id="step-14b">
-        <div class="diag-step-header" onclick="toggleDiagStep('step-14b')" style="cursor:pointer;">
+        <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-14b')" style="cursor:pointer;">
           <div class="diag-step-num">12</div>
           <div class="diag-step-title">Les travaux de réparation</div>
           <div class="diag-step-emoji">🏗️</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
-        </div>
+        </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Vous voici enfin à l'étape des travaux — après tout ce parcours, c'est une vraie étape de soulagement. Depuis l'ordonnance du 8 février 2023, vous avez l'<strong>obligation légale</strong> d'affecter votre indemnité à la réparation effective de votre bien. Vous disposez de <strong>24 mois</strong> pour engager les travaux à compter de votre accord sur la proposition.</div>
 
@@ -3644,12 +3727,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
     <!-- ===== MON DOSSIER ===== -->
     <div class="screen" id="screen-dossier">
-      <div class="page-title">📁 Mon Dossier</div>
-
-      <!-- MENTION DE NON-VALEUR JURIDIQUE — positionnée juste sous le titre -->
-      <div style="background:rgba(154,88,0,.08);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;">
-        <span style="font-size:16px;flex-shrink:0;">⚖️</span>
-        <div style="font-size:12.5px;color:#6a4a00;line-height:1.55;">Ce dossier est un support personnel d'accompagnement, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique. C'est une mise au clair de votre situation pour vous aider à dialoguer avec votre expert et votre assureur — il ne se substitue pas à leur analyse et n'a pas vocation à être opposé à l'assureur.</div>
+      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+        <span>📁 Mon Dossier</span>
+        <span onclick="toggleInfoBubble('dossier-info-bubble', event)" role="button" tabindex="0" aria-label="À propos de ce dossier — informations et avertissement" title="À propos de ce dossier" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fdf6e8;border:1.5px solid #c9a23a;color:#8a6a1a;font-size:14px;font-weight:700;font-style:italic;cursor:pointer;flex-shrink:0;font-family:Georgia,'Times New Roman',serif;line-height:1;">i</span>
+      </div>
+      <!-- MENTION DE NON-VALEUR JURIDIQUE — masquée par défaut, ouverte via le « i » du titre -->
+      <div id="dossier-info-bubble" style="display:none;background:#fdf6e8;border:1px solid #e3cf9a;border-left:4px solid #c9a23a;border-radius:10px;padding:12px 34px 12px 13px;margin-bottom:12px;font-size:12.5px;color:#8a6a1a;font-weight:600;line-height:1.6;position:relative;">
+        <span style="margin-right:5px;">⚖️</span>Ce dossier est un support personnel d'accompagnement, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique. C'est une mise au clair de votre situation pour vous aider à dialoguer avec votre expert et votre assureur — il ne se substitue pas à leur analyse et n'a pas vocation à être opposé à l'assureur.
+        <button onclick="toggleInfoBubble('dossier-info-bubble', event)" aria-label="Fermer" style="position:absolute;top:7px;right:9px;background:none;border:none;color:#8a6a1a;font-size:15px;font-weight:700;cursor:pointer;line-height:1;padding:0;">✕</button>
       </div>
 
       <!-- POINT 4 — INDICATEUR DE FRAÎCHEUR DES DONNÉES -->
@@ -3657,136 +3742,71 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <span>🕐</span><span id="dossier-freshness-text"></span>
       </div>
 
-      <!-- CYCLE DE VIE + PROGRESSION — carte unifiée -->
-      <div style="background:white;border-radius:18px;padding:0;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.07);overflow:hidden;">
-
-        <!-- Bandeau supérieur : pourcentage + message -->
-        <div style="background:linear-gradient(135deg,#2d5a27,#4a7c3f);padding:14px 16px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;">
-          <div style="position:absolute;top:-24px;right:-16px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
-
-          <!-- Anneau de progression -->
-          <div style="position:relative;width:52px;height:52px;flex-shrink:0;">
-            <svg width="52" height="52" viewBox="0 0 52 52" style="transform:rotate(-90deg);">
-              <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/>
-              <circle id="lifecycle-ring" cx="26" cy="26" r="22" fill="none" stroke="#D9B654" stroke-width="5"
-                      stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"
-                      style="transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1);"/>
-            </svg>
-            <div id="lifecycle-pct-label" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:800;color:white;">0%</div>
-          </div>
-
-          <div style="flex:1;min-width:0;position:relative;z-index:1;">
-            <div style="font-size:14px;font-weight:800;color:white;margin-bottom:2px;">Mon dossier en un coup d'œil</div>
-            <div id="lifecycle-message" style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.4;"></div>
+      <!-- ════ COCKPIT MON DOSSIER (structure reprise d'août, fusionnée) ════ -->
+      <div id="dos-header" style="padding:0 0 10px;background:transparent;position:relative;z-index:2;">
+        <div id="dos-card-split" style="background:#fff;border-radius:12px;border:0.5px solid #e0d8cc;box-shadow:0 3px 12px rgba(0,0,0,.09);overflow:hidden;display:flex;">
+          <div id="dos-zone-left" style="flex:1;background:rgba(106,158,126,.08);padding:11px 12px;min-width:0;overflow:hidden;">
+            <div id="dos-profil-label-tag" style="font-size:9px;font-weight:800;color:#6A9E7E;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;">Profil —</div>
+            <div id="dos-profil-label" style="font-size:13px;font-weight:800;color:#1a2a0e;line-height:1.25;margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">—</div>
+            <div id="dos-etape-wrap" style="background:#6A9E7E;border-radius:6px;padding:4px 9px;display:none;align-items:center;gap:5px;max-width:100%;overflow:hidden;">
+              <span id="dos-etape-num" style="font-size:9px;font-weight:700;color:#C9A23A;flex-shrink:0;white-space:nowrap;"></span>
+              <span id="dos-etape-titre" style="font-size:9.5px;color:rgba(255,255,255,.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;"></span>
+              <span id="dos-etape-prog" style="font-size:9px;color:rgba(255,255,255,.65);flex-shrink:0;white-space:nowrap;"></span>
+            </div>
+            <div id="dos-profil-sub" style="font-size:9.5px;color:#9a8a72;margin-top:6px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;"></div>
           </div>
         </div>
-
-        <!-- Frise des 4 jalons -->
-        <div style="padding:18px 14px 8px;">
-          <!-- Jalons au-dessus, rail en dessous -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;" id="dossier-lifecycle">
-
-            <div class="lifecycle-step" data-stage="constitution" style="display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;min-width:0;">
-              <div style="position:relative;">
-                <div class="lifecycle-dot" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f7f5f0;border:2px solid #ded6c8;transition:all .45s cubic-bezier(.34,1.2,.4,1);">📝</div>
-                <div class="lifecycle-check" style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#2d5a27;color:white;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid white;">✓</div>
-              </div>
-              <div class="lifecycle-label" style="font-size:11px;font-weight:700;color:#a89880;text-align:center;line-height:1.25;transition:color .3s;">Constitution</div>
-            </div>
-
-            <div class="lifecycle-step" data-stage="verification" style="display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;min-width:0;">
-              <div style="position:relative;">
-                <div class="lifecycle-dot" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f7f5f0;border:2px solid #ded6c8;transition:all .45s cubic-bezier(.34,1.2,.4,1);">🔎</div>
-                <div class="lifecycle-check" style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#2d5a27;color:white;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid white;">✓</div>
-              </div>
-              <div class="lifecycle-label" style="font-size:11px;font-weight:700;color:#a89880;text-align:center;line-height:1.25;transition:color .3s;">Vérification</div>
-            </div>
-
-            <div class="lifecycle-step" data-stage="pret" style="display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;min-width:0;">
-              <div style="position:relative;">
-                <div class="lifecycle-dot" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f7f5f0;border:2px solid #ded6c8;transition:all .45s cubic-bezier(.34,1.2,.4,1);">📄</div>
-                <div class="lifecycle-check" style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#2d5a27;color:white;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid white;">✓</div>
-              </div>
-              <div class="lifecycle-label" style="font-size:11px;font-weight:700;color:#a89880;text-align:center;line-height:1.25;transition:color .3s;">Prêt</div>
-            </div>
-
-            <div class="lifecycle-step" data-stage="telecharge" style="display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;min-width:0;">
-              <div style="position:relative;">
-                <div class="lifecycle-dot" style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f7f5f0;border:2px solid #ded6c8;transition:all .45s cubic-bezier(.34,1.2,.4,1);">📤</div>
-                <div class="lifecycle-check" style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#2d5a27;color:white;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid white;">✓</div>
-              </div>
-              <div class="lifecycle-label" style="font-size:11px;font-weight:700;color:#a89880;text-align:center;line-height:1.25;transition:color .3s;">Téléchargé</div>
-            </div>
-
-          </div>
-
-          <!-- Rail sous les jalons -->
-          <div style="position:relative;height:6px;background:#efeae1;border-radius:4px;margin:0 4px;">
-            <div id="lifecycle-progress-bar" style="position:absolute;left:0;top:0;height:6px;background:linear-gradient(90deg,#2d5a27,#4a7c3f 60%,#C9A23A);border-radius:4px;width:0%;transition:width .9s cubic-bezier(.34,1.2,.4,1);"></div>
-          </div>
-
-        </div>
-
-        <!-- Pied : prochaine action concrète -->
-        <div id="lifecycle-next" style="margin:0 14px 14px;background:#f7f9f5;border:1px solid #e4ebe0;border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:9px;">
-          <div id="lifecycle-next-ic" style="font-size:16px;flex-shrink:0;">👉</div>
-          <div id="lifecycle-next-txt" style="font-size:12.5px;color:#4a5a42;line-height:1.45;flex:1;">Choisissez votre profil pour démarrer.</div>
-        </div>
-
       </div>
 
-      <!-- BANNIÈRE PDF -->
-      <div id="pdf-banner" style="background:linear-gradient(135deg,#2d5a27,#4a7c3f);border-radius:14px;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:-15px;right:-15px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
-        <div style="font-size:13px;font-weight:800;color:rgba(255,255,255,.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Votre dossier de synthèse</div>
-        <div id="pdf-banner-status" style="font-size:15px;font-weight:900;color:white;margin-bottom:8px;">Complétez votre parcours</div>
-        <div id="pdf-banner-sub" style="font-size:12.5px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:12px;text-align:left;">Renseignez votre parcours : le PDF se constitue tout seul, prêt à remettre à votre expert.</div>
+      <!-- CARTE DOSSIER DE SYNTHÈSE (prop. A — fiche fichier + check-list, 2 états) -->
+      <div id="pdf-banner" style="background:#fff;border:1px solid #e0d8cc;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.08);">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#6A9E7E;text-transform:uppercase;margin-bottom:12px;">Votre dossier de synthèse</div>
 
-        <!-- GRAND APERÇU DU PDF (couverture réelle, plein cadre) — touchez pour l'aperçu détaillé -->
-        <div onclick="previewDossierContent()" style="cursor:pointer;background:white;border-radius:12px;padding:9px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.2);">
-          <div style="position:relative;border-radius:9px;overflow:hidden;box-shadow:0 2px 9px rgba(0,0,0,.14);">
-            <div style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.93);color:#2d5a27;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:2;">👁️ Aperçu</div>
-            <div style="display:flex;min-height:158px;">
-              <div style="width:27%;background:linear-gradient(170deg,#2d5a27,#3a6d33);position:relative;flex-shrink:0;">
-                <div style="position:absolute;left:11%;right:11%;top:12px;height:3px;background:#D9B654;border-radius:2px;"></div>
-                <div style="position:absolute;left:16%;bottom:12px;color:rgba(255,255,255,.85);font-size:7px;letter-spacing:.4px;writing-mode:vertical-rl;transform:rotate(180deg);">SYNTHÈSE ARGIQARE</div>
-              </div>
-              <div style="flex:1;min-width:0;padding:13px 13px 13px 15px;background:white;">
-                <div style="font-size:17px;font-weight:800;color:#1a2a0e;margin-bottom:9px;">argi<span style="color:#C9A23A;">Q</span>are</div>
-                <div style="font-size:8px;font-weight:800;letter-spacing:1px;color:#C9A23A;margin-bottom:3px;">DOSSIER DE SYNTHÈSE</div>
-                <div style="font-size:13.5px;font-weight:800;line-height:1.15;color:#1a2a0e;margin-bottom:4px;">Retrait-gonflement des argiles</div>
-                <div style="font-size:8.5px;color:#7a8a6a;line-height:1.35;margin-bottom:11px;">Sinistre Cat Nat &middot; Dossier d'indemnisation</div>
-                <div style="border-top:1px solid #eee;padding-top:4px;margin-bottom:5px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Assuré</div><div id="pdfprev-nom" style="font-size:10.5px;font-weight:700;color:#1a2a0e;">À compléter</div></div>
-                <div style="border-top:1px solid #eee;padding-top:4px;margin-bottom:5px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Profil</div><div id="pdfprev-profil" style="font-size:10.5px;font-weight:700;color:#1a2a0e;">Non défini</div></div>
-                <div style="border-top:1px solid #eee;padding-top:4px;"><div style="font-size:7px;letter-spacing:.5px;color:#aaa;text-transform:uppercase;">Avancement &middot; édité le</div><div style="font-size:10.5px;font-weight:700;color:#1a2a0e;"><span id="pdfprev-progress">0%</span> &middot; <span id="pdfprev-date">—</span></div></div>
-              </div>
-            </div>
+        <!-- Ligne fichier (2 états) — cliquable = aperçu -->
+        <button type="button" class="asbtn" id="dos-file-row" onclick="previewDossierContent()" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #f0ebe1;margin-bottom:13px;">
+          <div style="width:44px;height:54px;border-radius:7px;background:linear-gradient(135deg,#2d5a27,#4a7c3f);position:relative;flex-shrink:0;box-shadow:0 3px 8px rgba(45,90,39,.25);">
+            <div style="position:absolute;top:0;right:0;border-width:0 12px 12px 0;border-style:solid;border-color:transparent #fff transparent transparent;opacity:.35;"></div>
+            <div style="position:absolute;top:13px;left:8px;right:8px;height:2px;background:rgba(255,255,255,.4);border-radius:2px;box-shadow:0 5px 0 rgba(255,255,255,.3),0 10px 0 rgba(255,255,255,.3);"></div>
+            <div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:8px;font-weight:800;color:#fff;letter-spacing:.5px;">PDF</div>
           </div>
-          <div style="text-align:center;font-size:11px;color:#7a8a6a;margin-top:7px;">👆 Touchez pour lire l'aperçu détaillé &middot; <span id="pdf-preview-pages">~9 pages</span></div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:800;color:#1a2a0e;">ArgiQare_Synthese.pdf</div>
+            <div id="dos-file-meta" style="font-size:11px;color:#8a7a62;margin-top:3px;line-height:1.5;">Pas encore généré — touchez pour prévisualiser</div>
+          </div>
+        </button>
+
+        <!-- Check-list des sections (vraies données) -->
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
+            <span id="dos-chk-maison-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
+            <span style="font-weight:700;color:#1a2a0e;flex:1;">Ma Maison</span>
+            <span id="dos-chk-maison-val" style="font-weight:800;font-size:12px;color:#8a7a62;">&mdash;</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
+            <span id="dos-chk-parcours-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
+            <span style="font-weight:700;color:#1a2a0e;flex:1;">Mon Parcours</span>
+            <span id="dos-chk-parcours-val" style="font-weight:800;font-size:12px;color:#8a7a62;">&mdash;</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
+            <span id="dos-chk-annexes-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;background:#d7d2c8;color:#fff;">&#128206;</span>
+            <span style="font-weight:700;color:#1a2a0e;flex:1;">Annexes</span>
+            <span id="dos-chk-annexes-val" style="font-weight:700;font-size:12px;color:#64695f;">&mdash;</span>
+          </div>
         </div>
 
-        <!-- BOUTON GÉNÉRER (sous le grand aperçu) -->
-        <button onclick="generatePDF()" style="width:100%;padding:13px;background:white;color:#2d5a27;border:none;border-radius:11px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;">
-          <span>📄</span> <span id="pdf-banner-btn">Générer mon dossier PDF</span>
-        </button>
+        <!-- Actions -->
+        <div style="display:flex;gap:8px;">
+          <button onclick="previewDossierContent()" style="flex:1;padding:12px;background:#fff;color:#2d5a27;border:1.5px solid #2d5a27;border-radius:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;">Aperçu</button>
+          <button onclick="generatePDF()" style="flex:1;padding:12px;background:#c9a23a;color:#2a1e00;border:none;border-radius:11px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;"><span>&#128196;</span> <span id="pdf-banner-btn">Générer</span></button>
+        </div>
 
-        <!-- POINT 8 — PARTAGE NATIF -->
-        <button id="dossier-share-btn" onclick="shareLastPdf()" style="display:none;width:100%;margin-top:8px;padding:9px;background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.25);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;align-items:center;justify-content:center;gap:6px;">
-          📤 Partager mon dossier
-        </button>
-
-        <div id="last-gen-label" style="margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.5);text-align:center;min-height:14px;"></div>
-      </div>
-
-      <!-- POINT 7 — TAGS DE STATUT PAR SECTION (remplace le sommaire numéroté) -->
-      <div style="background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-        <div style="font-size:14.5px;font-weight:700;color:#2d5a27;margin-bottom:10px;display:flex;align-items:center;gap:6px;">📑 Contenu du document généré</div>
-        <div id="dossier-section-tags" style="display:flex;flex-direction:column;gap:0;"></div>
+        <button id="dossier-share-btn" onclick="shareLastPdf()" style="display:none;width:100%;margin-top:9px;padding:10px;background:#f0f4ee;color:#2d5a27;border:1px solid #d8e2d2;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;align-items:center;justify-content:center;gap:6px;">&#128228; Partager mon dossier</button>
+        <div id="last-gen-label" style="margin-top:9px;font-size:12px;color:#9a8a72;text-align:center;min-height:14px;"></div>
       </div>
 
       <!-- DOCUMENTS JOINTS AU PDF + SUGGESTIONS -->
       <div style="background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-        <div style="font-size:14.5px;font-weight:700;color:#2d5a27;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📎 Documents joints au PDF <span id="chip-pieces" style="margin-left:auto;font-size:13.5px;font-weight:800;color:#1a3a6e;">—</span></div>
+        <div style="font-size:14.5px;font-weight:700;color:#2d5a27;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📎 Documents joints au PDF</div>
         <div id="dossier-joints-list" style="margin-top:8px;"></div>
 
         <div id="dossier-suggestions-sep" style="display:none;height:1px;background:#eee7d8;margin:14px 0 12px;"></div>
@@ -3877,7 +3897,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div id="dash-profil-empty" style="display:none;">
           <div style="font-size:13px;color:#7a8a6a;margin-bottom:10px;line-height:1.5;text-align:left;">Votre parcours s'adapte à votre situation. Choisissez le profil qui correspond à votre démarche actuelle.</div>
 
-          <div class="profil-card p1" onclick="dashSelectProfil(1)">
+          <button type="button" class="asbtn profil-card p1" onclick="dashSelectProfil(1)">
             <div class="profil-card-bg"></div>
             <div class="profil-card-top">
               <div class="profil-card-ic">1</div>
@@ -3889,9 +3909,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Je viens de constater une fissure</div>
             <div class="profil-card-sub">Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</div>
-          </div>
+          </button>
 
-          <div class="profil-card p2" onclick="dashSelectProfil(2)">
+          <button type="button" class="asbtn profil-card p2" onclick="dashSelectProfil(2)">
             <div class="profil-card-bg"></div>
             <div class="profil-card-top">
               <div class="profil-card-ic">2</div>
@@ -3903,9 +3923,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
             <div class="profil-card-sub">Mon sinistre est déclaré mais ma commune n'est pas encore reconnue. Je prépare mon dossier en attendant.</div>
-          </div>
+          </button>
 
-          <div class="profil-card p3" onclick="dashSelectProfil(3)">
+          <button type="button" class="asbtn profil-card p3" onclick="dashSelectProfil(3)">
             <div class="profil-card-bg"></div>
             <div class="profil-card-top">
               <div class="profil-card-ic">3</div>
@@ -3917,7 +3937,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
             <div class="profil-card-divider"></div>
             <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
             <div class="profil-card-sub">L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</div>
-          </div>
+          </button>
 
           <button class="quiz-orientation-trigger" onclick="quizScrollToCards()">
             🤔 <span>Je ne sais pas quel profil choisir — voir les descriptions</span>
@@ -4078,7 +4098,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
           <!-- ═══ LOI BAUDU ═══ -->
           <div class="acc-loi" id="acc-baudu">
-            <div class="acc-loi-header" onclick="toggleAccLoi('acc-baudu')">
+            <button type="button" class="asbtn acc-loi-header" onclick="toggleAccLoi('acc-baudu')">
               <div class="acc-loi-badge" style="background:#eaf0ff;color:#1a3a6e;">Loi Baudu</div>
               <div class="acc-loi-info">
                 <div class="acc-loi-name" style="color:#1a3a6e;">Indemnisation Cat Nat</div>
@@ -4086,7 +4106,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               </div>
               <div class="acc-loi-count" style="background:#eaf0ff;color:#1a3a6e;">4 textes</div>
               <div class="acc-arrow">›</div>
-            </div>
+            </button>
             <div class="acc-loi-body">
 
               <!-- Texte fondateur -->
@@ -4148,7 +4168,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
           <!-- ═══ LOI 3DS ═══ -->
           <div class="acc-loi" id="acc-3ds">
-            <div class="acc-loi-header" onclick="toggleAccLoi('acc-3ds')">
+            <button type="button" class="asbtn acc-loi-header" onclick="toggleAccLoi('acc-3ds')">
               <div class="acc-loi-badge" style="background:#fde8c8;color:#c06000;">Loi 3DS</div>
               <div class="acc-loi-info">
                 <div class="acc-loi-name" style="color:#c06000;">Décentralisation, RGA &amp; Expertise</div>
@@ -4156,7 +4176,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
               </div>
               <div class="acc-loi-count" style="background:#fde8c8;color:#c06000;">4 textes</div>
               <div class="acc-arrow">›</div>
-            </div>
+            </button>
             <div class="acc-loi-body">
 
               <!-- Loi 3DS -->
@@ -4232,7 +4252,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
               <!-- ═══ CIRCULAIRE 2024 ═══ -->
               <div class="acc-loi" id="acc-circulaire">
-                <div class="acc-loi-header" onclick="toggleAccLoi('acc-circulaire')">
+                <button type="button" class="asbtn acc-loi-header" onclick="toggleAccLoi('acc-circulaire')">
                   <div class="acc-loi-badge" style="background:#e8f5e4;color:#2d5a27;">Circulaire</div>
                   <div class="acc-loi-info">
                     <div class="acc-loi-name" style="color:#2d5a27;">Critères de reconnaissance Cat Nat</div>
@@ -4240,7 +4260,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
                   </div>
                   <div class="acc-loi-count" style="background:#e8f5e4;color:#2d5a27;">1 texte</div>
                   <div class="acc-arrow">›</div>
-                </div>
+                </button>
                 <div class="acc-loi-body">
 
                   <div class="acc-event">
@@ -4281,7 +4301,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
               <!-- ═══ CARTE RGA 2026 ═══ -->
               <div class="acc-loi" id="acc-rga2026">
-                <div class="acc-loi-header" onclick="toggleAccLoi('acc-rga2026')">
+                <button type="button" class="asbtn acc-loi-header" onclick="toggleAccLoi('acc-rga2026')">
                   <div class="acc-loi-badge" style="background:#ffe8c8;color:#9a5800;">Carte 2026</div>
                   <div class="acc-loi-info">
                     <div class="acc-loi-name" style="color:#9a5800;">Nouvelle carte d'exposition RGA</div>
@@ -4289,7 +4309,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
                   </div>
                   <div class="acc-loi-count" style="background:#ffe8c8;color:#9a5800;">1 texte</div>
                   <div class="acc-arrow">›</div>
-                </div>
+                </button>
                 <div class="acc-loi-body">
                   <div class="acc-event">
                     <div class="acc-event-year" style="background:#ffe8c8;color:#9a5800;">2026</div>
@@ -4530,16 +4550,16 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Q4 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">💶 Quel est le montant de la franchise légale pour mon habitation en cas de RGA ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Si votre maison est votre résidence ou un bien immobilier non professionnel, la <strong>franchise légale pour le RGA s'élève à 1 520 €</strong>. Cette somme reste dans tous les cas à votre charge : elle est déduite du montant que vous verse votre assureur.<br><br>Contrairement à d'autres franchises, celle-ci <strong>ne peut pas être rachetée</strong> — même si votre contrat prévoit cette option pour d'autres garanties. Elle est fixée par la loi et identique pour tous les assureurs.<br><br>Pour les autres types de catastrophes naturelles comme les inondations, la franchise applicable est celle de votre contrat pour la garantie tempête, avec un plancher de 380 €.</div>
-        </div>
+        </button>
 
         <!-- Q5 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🔑 Quelle est la différence entre une demande de reconnaissance Cat Nat et une déclaration de sinistre ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Ces deux démarches sont bien distinctes et ne doivent pas être confondues.<br><br>La <strong>demande de reconnaissance</strong> est une procédure administrative portée par le <strong>maire de votre commune</strong> auprès du préfet. Le maire dispose de <strong>24 mois</strong> suivant l'événement pour la déposer. C'est à l'issue de cette procédure qu'un arrêté interministériel peut éventuellement être publié au Journal Officiel.<br><br>La <strong>déclaration de sinistre</strong>, elle, est une démarche que vous accomplissez vous-même auprès de votre assureur, dans les <strong>30 jours suivant la publication de l'arrêté</strong>. L'une ne va pas sans l'autre : sans arrêté préalable, vous ne pouvez pas déclarer un sinistre Cat Nat.</div>
-        </div>
+        </button>
 
         <!-- Q6 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
@@ -4548,22 +4568,22 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Q7 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🔄 Quels sont les délais de gestion imposés à mon assureur après ma déclaration ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Pour tout sinistre déclaré depuis le <strong>1er janvier 2023</strong>, votre assureur doit respecter des délais réglementaires stricts :<br><br>① Dans le <strong>mois suivant votre déclaration</strong> (ou la publication de l'arrêté si elle est plus tardive), il doit vous informer de la mise en jeu de votre garantie et, si nécessaire, mandater un expert.<br><br>② Dans le <strong>mois suivant la remise du rapport d'expertise ou de votre état estimatif</strong>, il doit vous soumettre une proposition d'indemnisation chiffrée, ou vous proposer une réparation en nature.<br><br>③ Une fois votre accord obtenu, il a <strong>21 jours pour vous verser l'indemnité</strong> — ou un mois pour déclencher les travaux de réparation si la voie en nature est retenue.</div>
-        </div>
+        </button>
 
         <!-- Q8 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🏗️ Suis-je obligé d'utiliser l'indemnité pour réparer mon bien ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">En principe, oui. Depuis l'entrée en vigueur de l'ordonnance du 8 février 2023, vous avez l'<strong>obligation légale d'utiliser votre indemnité pour réparer votre bien</strong>, en suivant les préconisations du rapport d'expertise.<br><br>Votre assureur est tenu de vous rappeler cette obligation dans sa proposition d'indemnisation. Une fois votre accord donné, vous devez <strong>lancer les travaux dans les 24 mois</strong> — délai pouvant être étendu de 12 mois en cas de contraintes administratives ou de nécessité d'études préalables.<br><br>À l'issue des travaux, vous devrez adresser à votre assureur les <strong>factures acquittées</strong> en justificatif de leur réalisation effective.</div>
-        </div>
+        </button>
 
         <!-- Q9 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🔬 Mes frais d'étude géotechnique sont-ils pris en charge ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Oui. Le coût d'une étude de sol réalisée par un bureau géotechnique entre dans la catégorie des <strong>dommages matériels directs</strong> pris en charge par le régime Cat Nat (art. L125-1 Code des assurances).<br><br>Plus largement, depuis le <strong>1er janvier 2023</strong>, votre assureur doit également couvrir les honoraires d'architecte et de maître d'œuvre engagés pour la réparation, ainsi que les éventuels frais de démolition partielle et d'évacuation des gravats. Ces postes, autrefois à la charge de l'assuré, font désormais partie intégrante de l'indemnisation.</div>
-        </div>
+        </button>
 
         <!-- Q10 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
@@ -4572,10 +4592,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Q11 -->
-        <div class="cn-faq-item" onclick="toggleFaq(this)">
+        <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">📅 J'ai changé d'assureur récemment — qui gère mon sinistre RGA ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Si vous avez changé d'assureur, c'est celui qui assurait votre bien <strong>pendant la période couverte par l'arrêté Cat Nat</strong> qui reste compétent pour gérer votre sinistre, même si vous avez souscrit un nouveau contrat depuis.<br><br>La date prise en compte n'est pas celle à laquelle vous avez découvert les fissures, mais bien celle de la <strong>période reconnue par l'arrêté interministériel</strong>. C'est donc vers votre ancien assureur qu'il faut vous tourner si la catastrophe est survenue pendant la durée de son contrat.</div>
-        </div>
+        </button>
 
         <!-- Q12 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
@@ -4592,6 +4612,35 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   </div><!-- /screens-wrapper -->
   </div><!-- /content -->
   <div class="toast" id="toast"></div>
+
+  <!-- Point 1 — Bannière installation PWA (Android/Chrome) -->
+  <div id="pwa-install-banner">
+    <div class="pwa-banner-handle"></div>
+    <div class="pwa-banner-row">
+      <div class="pwa-banner-icon">🏠</div>
+      <div class="pwa-banner-text">
+        <div class="pwa-banner-title">Installer ArgiQare sur votre téléphone</div>
+        <div class="pwa-banner-sub">Fonctionne hors ligne · Données sauvegardées localement · Gratuit</div>
+      </div>
+    </div>
+    <div class="pwa-banner-btns">
+      <button class="pwa-banner-install" onclick="triggerPWAInstall()">📲 Installer l'application</button>
+      <button class="pwa-banner-dismiss" onclick="dismissPWABanner()">Plus tard</button>
+    </div>
+  </div>
+
+  <!-- Point 1 — Instructions iOS (Safari) -->
+  <div id="pwa-ios-sheet">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div style="font-size:15px;font-weight:800;color:#1a2a0e;">Installer ArgiQare</div>
+      <button onclick="dismissPWABanner()" style="background:none;border:none;font-size:18px;color:#9a8a72;cursor:pointer;">✕</button>
+    </div>
+    <div style="font-size:11px;color:#7a8a6a;line-height:1.5;margin-bottom:4px;">Ajoutez ArgiQare à votre écran d'accueil pour l'utiliser comme une vraie app, même sans connexion.</div>
+    <div class="pwa-ios-step"><div class="pwa-ios-num">1</div><div class="pwa-ios-label">Appuyez sur <strong>⬆ Partager</strong> en bas de Safari</div></div>
+    <div class="pwa-ios-step"><div class="pwa-ios-num">2</div><div class="pwa-ios-label">Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong></div></div>
+    <div class="pwa-ios-step"><div class="pwa-ios-num">3</div><div class="pwa-ios-label">Appuyez sur <strong>Ajouter</strong> — ArgiQare apparaît comme une app</div></div>
+    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Fonctionne sans réseau · ✓ Vos données restent sur votre téléphone · ✓ Gratuit, sans compte</div>
+  </div>
 
     <!-- ═══ PANNEAUX GLISSANTS ═══ -->
 
@@ -5102,16 +5151,16 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   <!-- PANEL GLOSSAIRE bas -->
   <div class="glossaire-overlay" id="glossaire-overlay">
     <div class="glossaire-sheet" id="glossaire-sheet">
-      <div class="glossaire-sheet-collapsed" onclick="toggleGlossaire()">
+      <button type="button" class="asbtn glossaire-sheet-collapsed" onclick="toggleGlossaire()">
         <div class="glossaire-sheet-handle"></div>
-        <span class="glossaire-sheet-handle-label">💬 Glossaire</span>
-      </div>
+        <div style="display:flex;align-items:center;gap:6px;"><span class="gl-arrow">↑</span><span class="glossaire-sheet-handle-label">Glossaire</span><span class="gl-arrow">↑</span></div>
+      </button>
       <div class="glossaire-sheet-header">
         <div style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6;padding:2px 0;">Appuyez sur un mot souligné dans l'application pour afficher sa définition. Utilisez la recherche pour explorer les termes du régime Cat Nat et du RGA.</div>
-        <div id="gl-surligna-toggle" onclick="toggleSurlignage()" style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 10px;border-radius:20px;background:#e8f5e4;border:1.5px solid #a8d5a2;transition:all .2s;">
+        <button type="button" class="asbtn" id="gl-surligna-toggle" onclick="toggleSurlignage()" style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 10px;border-radius:20px;background:#e8f5e4;border:1.5px solid #a8d5a2;transition:all .2s;">
           <span id="gl-surligna-icon" style="font-size:14.5px;">✨</span>
           <span id="gl-surligna-label" style="font-size:12.5px;font-weight:700;color:#2d5a27;">Surlignage actif</span>
-        </div>
+        </button>
       </div>
       <div class="glossaire-search-wrap">
         <input class="glossaire-search" id="glossaire-search" type="text" placeholder="🔍  Rechercher un terme…" oninput="filterGlossaire(this.value)">
@@ -5134,20 +5183,19 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <!-- SYNCHRONISATION -->
       <div class="param-section">
         <div class="param-section-title">☁️ Synchronisation</div>
-        <div class="param-row" onclick="authOpen()"><div class="param-icon">🔗</div><div class="param-info"><div class="param-label">Se connecter / synchroniser</div><div class="param-sub">Retrouvez votre dossier sur tous vos appareils (optionnel)</div></div><div class="param-arrow">›</div></div>
+        <button type="button" class="asbtn param-row" onclick="authOpen()"><div class="param-icon">🔗</div><div class="param-info"><div class="param-label">Se connecter / synchroniser</div><div class="param-sub">Retrouvez votre dossier sur tous vos appareils (optionnel)</div></div><div class="param-arrow">›</div></button>
       </div>
 
       <!-- MON PROFIL -->
       <div class="param-section">
         <div class="param-section-title">👤 Mon profil</div>
-        <div class="param-row" onclick="openPanel('panel-profil')"><div class="param-icon">👤</div><div class="param-info"><div class="param-label">Mes informations</div><div class="param-sub">Nom, prénom, coordonnées</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openPanel('panel-commune')"><div class="param-icon">🏘️</div><div class="param-info"><div class="param-label">Ma commune surveillée</div><div id="commune-display" class="param-sub">Non renseignée</div></div><div class="param-arrow">›</div></div>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-profil')"><div class="param-icon">👤</div><div class="param-info"><div class="param-label">Mes informations</div><div class="param-sub">Nom, prénom, coordonnées</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-commune')"><div class="param-icon">🏘️</div><div class="param-info"><div class="param-label">Ma commune surveillée</div><div id="commune-display" class="param-sub">Non renseignée</div></div><div class="param-arrow">›</div></button>
       </div>
 
       <!-- ALERTES -->
       <div class="param-section">
         <div class="param-section-title">🔔 Alertes Cat Nat</div>
-        <div class="param-row"><div class="param-icon">🔔</div><div class="param-info"><div class="param-label">Rappels Cat Nat dans l'app</div><div class="param-sub">Affichés à l'ouverture de l'application</div></div><label class="param-toggle"><input type="checkbox" checked id="notif-catnat" onchange="toggleCatnatNotif(this)"><div class="param-toggle-slider" style="background:#4ade80;"></div></label></div>
         <div class="param-row"><div class="param-icon">📅</div><div class="param-info"><div class="param-label">Rappel délai de déclaration</div><div class="param-sub">Rappel à J+25 après l'arrêté</div></div><label class="param-toggle"><input type="checkbox" checked><div class="param-toggle-slider"></div></label></div>
       </div>
 
@@ -5155,15 +5203,15 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <div class="param-section">
         <div class="param-section-title">🎨 Affichage</div>
         <div class="param-row"><div class="param-icon">🌙</div><div class="param-info"><div class="param-label">Mode sombre</div><div class="param-sub">Adapter l'affichage à la luminosité</div></div><label class="param-toggle"><input type="checkbox" id="dark-mode" onchange="toggleDarkMode(this)"><div class="param-toggle-slider"></div></label></div>
-        <div class="param-row" onclick="openPanel('panel-taille')"><div class="param-icon">🔡</div><div class="param-info"><div class="param-label">Taille du texte</div><div id="taille-display" class="param-sub">Normale</div></div><div class="param-arrow">›</div></div>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-taille')"><div class="param-icon">🔡</div><div class="param-info"><div class="param-label">Taille du texte</div><div id="taille-display" class="param-sub">Normale</div></div><div class="param-arrow">›</div></button>
         <div class="param-row"><div class="param-icon">🔊</div><div class="param-info"><div class="param-label">Son de validation</div><div class="param-sub">Léger signal sonore quand une case est cochée</div></div><label class="param-toggle"><input type="checkbox" id="toggle-sound" onchange="toggleSoundParam(this)"><div class="param-toggle-slider" id="toggle-sound-slider"></div></label></div>
       </div>
 
       <!-- DONNÉES -->
       <div class="param-section">
         <div class="param-section-title">Données & confidentialité</div>
-        <div class="param-row" onclick="exporterDonnees()"><div class="param-icon">📤</div><div class="param-info"><div class="param-label">Exporter mes données</div><div class="param-sub">Télécharger toutes mes informations</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openPanel('panel-rgpd')"><div class="param-icon">🔒</div><div class="param-info"><div class="param-label">Politique de confidentialité</div><div class="param-sub">RGPD & gestion de vos données</div></div><div class="param-arrow">›</div></div>
+        <button type="button" class="asbtn param-row" onclick="exporterDonnees()"><div class="param-icon">📤</div><div class="param-info"><div class="param-label">Exporter mes données</div><div class="param-sub">Télécharger toutes mes informations</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-rgpd')"><div class="param-icon">🔒</div><div class="param-info"><div class="param-label">Politique de confidentialité</div><div class="param-sub">RGPD & gestion de vos données</div></div><div class="param-arrow">›</div></button>
       </div>
 
       <!-- AIDE -->
@@ -5230,24 +5278,24 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
           </label>
         </div>
 
-        <div class="param-row" onclick="openPanel('panel-aide')"><div class="param-icon">❓</div><div class="param-info"><div class="param-label">Comment utiliser ArgiQare ?</div><div class="param-sub">Guide étape par étape</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openPanel('panel-cgu')"><div class="param-icon">📄</div><div class="param-info"><div class="param-label">Conditions Générales d'Utilisation</div><div class="param-sub">Règles d'utilisation de l'application</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openPanel('panel-contact')"><div class="param-icon">💬</div><div class="param-info"><div class="param-label">Contacter le support</div><div class="param-sub">Une question ? Écrivez-nous</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openPanel('panel-apropos')"><div class="param-icon">ℹ️</div><div class="param-info"><div class="param-label">À propos d'ArgiQare</div><div class="param-sub">Version, auteur, mentions légales</div></div><div class="param-arrow">›</div></div>
-        <div class="param-row" onclick="openSatisfactionManual()"><div class="param-icon">💬</div><div class="param-info"><div class="param-label">Donner mon avis sur ArgiQare</div><div class="param-sub">Votre retour aide à améliorer l'application</div></div><div class="param-arrow">›</div></div>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-aide')"><div class="param-icon">❓</div><div class="param-info"><div class="param-label">Comment utiliser ArgiQare ?</div><div class="param-sub">Guide étape par étape</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-cgu')"><div class="param-icon">📄</div><div class="param-info"><div class="param-label">Conditions Générales d'Utilisation</div><div class="param-sub">Règles d'utilisation de l'application</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-contact')"><div class="param-icon">💬</div><div class="param-info"><div class="param-label">Contacter le support</div><div class="param-sub">Une question ? Écrivez-nous</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-apropos')"><div class="param-icon">ℹ️</div><div class="param-info"><div class="param-label">À propos d'ArgiQare</div><div class="param-sub">Version, auteur, mentions légales</div></div><div class="param-arrow">›</div></button>
+        <button type="button" class="asbtn param-row" onclick="openSatisfactionManual()"><div class="param-icon">💬</div><div class="param-info"><div class="param-label">Donner mon avis sur ArgiQare</div><div class="param-sub">Votre retour aide à améliorer l'application</div></div><div class="param-arrow">›</div></button>
       </div>
 
       <!-- SOURCES & RÉFÉRENCES -->
       <div class="param-section">
         <div class="param-section-title">📚 Sources &amp; Références</div>
-        <div class="param-row" onclick="openPanel('panel-sources')">
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-sources')">
           <div class="param-icon">📚</div>
           <div class="param-info">
             <div class="param-label">Sources &amp; Références officielles</div>
             <div class="param-sub">CCR, MRN, BRGM, CEREMA, Géorisques…</div>
           </div>
           <div class="param-arrow">›</div>
-        </div>
+        </button>
       </div>
 
       <!-- ZONE CRITIQUE -->
@@ -5264,9 +5312,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     </div>
   <nav class="bottom-nav" role="navigation" aria-label="Navigation principale">
     <button class="nav-item active" id="nav-item-accueil" aria-label="Accueil" onclick="switchTab('accueil',this,'nav')"><span class="nav-icon" aria-hidden="true" style="position:relative;">🧭<span class="nav-progress-pop" id="nav-progress-pop"></span></span><span class="nav-label">Accueil</span><div class="nav-dot"></div></button>
-    <button class="nav-item" aria-label="Ma Maison" onclick="switchTab('maison',this)"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Ma Maison</span><div class="nav-dot"></div></button>
-    <button class="nav-item" aria-label="Mon Parcours" onclick="switchTab('diag',this,'nav')"><span class="nav-icon" aria-hidden="true">🔍</span><span class="nav-label">Mon Parcours</span><div class="nav-dot"></div></button>
-    <button class="nav-item" aria-label="Mon Dossier" onclick="switchTab('dossier',this)"><span class="nav-icon" aria-hidden="true">📁</span><span class="nav-label">Mon Dossier</span><div class="nav-dot"></div></button>
+    <button class="nav-item" aria-label="Ma Maison" onclick="switchTab('maison',this)"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Maison</span><div class="nav-dot"></div></button>
+    <button class="nav-item" aria-label="Mon Parcours" onclick="switchTab('diag',this,'nav')"><span class="nav-icon" aria-hidden="true">🔍</span><span class="nav-label">Parcours</span><div class="nav-dot"></div></button>
+    <button class="nav-item" aria-label="Mon Dossier" onclick="switchTab('dossier',this)"><span class="nav-icon" aria-hidden="true">📁</span><span class="nav-label">Dossier</span><div class="nav-dot"></div></button>
     <button class="nav-item" aria-label="Je m'informe" onclick="switchTab('catnat',this,'nav')"><span class="nav-icon" aria-hidden="true">⚖️</span><span class="nav-label">Infos</span><div class="nav-dot"></div></button>
   </nav>
 </div>
@@ -5444,6 +5492,8 @@ async function authLogout() {
 }
 
 function authOnSignedIn(session) {
+  // Session anonyme technique (sync par appareil) : aucune UI de compte.
+  if (session?.user?.is_anonymous) return;
   const email = session.user?.email || '';
   const authScreen = document.getElementById('screen-auth');
   if(authScreen) authScreen.style.display = 'none';
@@ -5461,11 +5511,26 @@ function authOnSignedOut() {
 //  SUPABASE — Synchronisation cloud ArgiQare
 // ══════════════════════════════════════════════════
 
+// Garantit une session Supabase : réutilise une session existante (compte e-mail),
+// sinon crée une session ANONYME. C'est son jeton (auth.uid()) qui permet à la RLS
+// de n'autoriser chaque appareil qu'à son propre dossier.
+async function ensureSession() {
+  if (!_supabase) return null;
+  try {
+    let { data: { session } } = await _supabase.auth.getSession();
+    if (!session) {
+      const { data, error } = await _supabase.auth.signInAnonymously();
+      if (error) return null;
+      session = data.session;
+    }
+    return session;
+  } catch (e) { return null; }
+}
+
 async function getSessionId() {
-  if (_supabase) {
-    const { data: { session } } = await _supabase.auth.getSession();
-    if (session?.user?.id) return 'user-' + session.user.id;
-  }
+  const session = await ensureSession();
+  if (session?.user?.id) return 'user-' + session.user.id;
+  // Repli hors-ligne uniquement : identifiant local, la synchro reprendra en ligne.
   let sid = localStorage.getItem('argicare-session-id');
   if (!sid) {
     sid = 'aq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
@@ -5475,11 +5540,8 @@ async function getSessionId() {
 }
 
 async function getAuthHeaders() {
-  let token = SUPABASE_ANON;
-  if (_supabase) {
-    const { data: { session } } = await _supabase.auth.getSession();
-    if (session?.access_token) token = session.access_token;
-  }
+  const session = await ensureSession();
+  const token = session?.access_token || SUPABASE_ANON;
   return {
     'apikey': SUPABASE_ANON,
     'Authorization': `Bearer ${token}`,
@@ -6109,9 +6171,6 @@ function initProfil(){
   if(saved) selectProfil(parseInt(saved), {silent:true});
 }
 // ── Ordre DOM des étapes ──
-const STEP_DOM_ORDER = ['step-1b','step-2b','step-3b','step-5b','step-6b',
-  'step-7b','step-8b','step-9b','step-10b','step-11b','step-13b','step-14b'];
-
 // ── Calcul du % d'une étape ──
 function getStepPct(stepEl){
   const cbs = stepEl.querySelectorAll('.diag-cb');
@@ -6119,48 +6178,22 @@ function getStepPct(stepEl){
   const checked = [...cbs].filter(c=>c.checked).length;
   return Math.round((checked / cbs.length) * 100);
 }
+/* Problème 1 — une étape est « faite » quand ses questions tristate sont toutes
+   répondues (Oui/Non/Bloqué) ; à défaut de tristate, quand ses cases sont cochées ;
+   une étape purement informative est considérée faite. Sert à faire avancer
+   la carte « Votre prochaine étape » de l'Accueil. */
+function isStepDone(stepEl){
+  if(!stepEl) return false;
+  const triItems = stepEl.querySelectorAll('.tri-item');
+  if(triItems.length) return [...triItems].every(it => it.querySelector('.tri-btn.active'));
+  const cbs = stepEl.querySelectorAll('.diag-cb');
+  if(cbs.length) return [...cbs].every(c=>c.checked);
+  return true;
+}
 
 // ── Verrouillage progressif : recalcule quels steps sont accessibles ──
-function refreshStepLocks(){
-  const profil = parseInt(localStorage.getItem('argicare-profil') || '1');
-  const cfg = PROFIL_CONFIG[profil] || PROFIL_CONFIG[1];
-  const startIdx = STEP_DOM_ORDER.findIndex(id => {
-    const stepNum = parseInt(id.replace('step-','').replace('b',''));
-    return stepNum >= cfg.startStep;
-  });
-
-  STEP_DOM_ORDER.forEach((id, i) => {
-    const el = document.getElementById(id);
-    if(!el) return;
-
-    // Étapes avant le startStep du profil : lisibles mais pas verrouillées
-    if(i < startIdx){ el.classList.remove('step-locked'); return; }
-
-    // La première étape active est toujours accessible
-    if(i === startIdx){ el.classList.remove('step-locked'); return; }
-
-    // Pour les suivantes : l'étape précédente doit être ≥ 50%
-    const prevId = STEP_DOM_ORDER[i - 1];
-    const prevEl = document.getElementById(prevId);
-    const wasLocked = el.classList.contains('step-locked');
-
-    if(prevEl && getStepPct(prevEl) >= 50){
-      if(wasLocked){
-        // Déverrouillage : animation flash
-        el.classList.remove('step-locked');
-        el.style.animation = 'none';
-        void el.offsetWidth;
-        el.style.animation = 'stepUnlockFull .65s cubic-bezier(.34,1.56,.64,1)';
-        showToast('🔓 Étape suivante déverrouillée !');
-        setTimeout(() => { el.style.animation = ''; }, 700);
-      } else {
-        el.classList.remove('step-locked');
-      }
-    } else {
-      el.classList.add('step-locked');
-    }
-  });
-}
+/* Doublon mort retiré : refreshStepLocks() est défini plus bas (version basée
+   sur STEP_ORDER + isStepDone, qui est la seule réellement utilisée). */
 
 function toggleDiagStep(id){
   const clicked = document.getElementById(id);
@@ -6282,6 +6315,118 @@ function toggleAccordion(id){
   if(arr) arr.textContent=b.classList.contains('open')?'∨':'›';
 }
 
+/* Point 5 — liens Légifrance sur les références légales (une seule passe) */
+let _legifaDone = false;
+function addLegifaLinks(){
+  if(_legifaDone) return;
+  _legifaDone = true;
+  const LEGIF = {
+    'L125-1':'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043965980',
+    'L114-1':'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006812852',
+    'L125-5':'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043965988'
+  };
+  document.querySelectorAll('.cn-faq-a, .cgu-article-body, .param-panel-body').forEach(el=>{
+    el.innerHTML = el.innerHTML.replace(/art\.\s*(L\d+[-\u2011]\d+)/gi, function(match, ref){
+      const url = LEGIF[ref.replace('\u2011','-')];
+      if(!url) return match;
+      return '<a href="'+url+'" target="_blank" rel="noopener" style="color:#2d5a27;font-weight:600;text-decoration:underline;" title="Voir sur Legifrance">'+match+' \u2197</a>';
+    });
+  });
+}
+/* Fusion — cockpit + heatmap de Mon Dossier (structure d'août, alimentée par nos données) */
+function refreshDossierCockpit(){
+  const savedP = localStorage.getItem('argicare-profil');
+  const cfg = (typeof PROFIL_CONFIG!=='undefined' && savedP) ? PROFIL_CONFIG[savedP] : null;
+  const set = function(id,txt){ const e=document.getElementById(id); if(e) e.textContent=txt; };
+  set('dos-profil-label-tag', savedP ? ('Profil '+savedP) : 'Profil —');
+  set('dos-profil-label', cfg ? cfg.title : 'Choisissez votre profil');
+  set('dos-profil-sub', cfg ? cfg.sub : 'Sélectionnez votre situation dans Accueil.');
+  const etEl = document.getElementById('dos-etape-wrap');
+  if(cfg && cfg.pill){
+    set('dos-etape-titre', cfg.pill.replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').trim());
+    set('dos-etape-num',''); set('dos-etape-prog','');
+    if(etEl) etEl.style.display='flex';
+  } else if(etEl){ etEl.style.display='none'; }
+  const cbs=[...document.querySelectorAll('#screen-diag .diag-cb')];
+  const parcoursPct = cbs.length ? Math.round(cbs.filter(c=>c.checked).length/cbs.length*100) : 0;
+  const mInputs=[...document.querySelectorAll('#screen-maison .form-input')];
+  const maisonPct = mInputs.length ? Math.round(mInputs.filter(i=>i.value&&i.value.trim()).length/mInputs.length*100) : 0;
+  const docsN = (typeof diagFiles!=='undefined' && diagFiles) ? Object.keys(diagFiles).length : 0;
+  const docsPct = Math.min(100, Math.round(docsN/8*100));
+  const piecesN = (typeof diagUploads!=='undefined' && diagUploads) ? Object.keys(diagUploads).length : 0;
+  const piecesPct = Math.min(100, Math.round(piecesN/8*100));
+  const hm = function(sec,pct,val){ set('dos-hm-'+sec+'-val', val); const f=document.getElementById('dos-hm-'+sec+'-fill'); if(f) f.style.width=pct+'%'; const t=document.getElementById('dos-hm-'+sec); if(t) t.classList.toggle('grey', pct===0); };
+  hm('maison', maisonPct, maisonPct+'%');
+  hm('parcours', parcoursPct, parcoursPct+'%');
+  hm('docs', docsPct, docsN+'/8');
+  hm('pieces', piecesPct, String(piecesN));
+  const global = Math.round((maisonPct+parcoursPct+docsPct)/3);
+  set('dos-ring-pct', global+'%');
+  const ring=document.getElementById('dos-ring-circle');
+  if(ring){ ring.style.strokeDashoffset = (131.9*(1-global/100)).toFixed(1); }
+}
+
+/* Carte « Votre dossier de synthèse » (prop. A, 2 états) — vraies données,
+   même calcul de parcours que le cockpit Accueil (isStepDone). */
+function refreshDossierCard(){
+  const savedP = localStorage.getItem('argicare-profil');
+  const cfg = (typeof PROFIL_CONFIG!=='undefined' && savedP) ? PROFIL_CONFIG[savedP] : null;
+  const el = id => document.getElementById(id);
+  const txt = (id,t) => { const e=el(id); if(e) e.textContent=t; };
+  const dot = (id,bg,glyph,col,ring) => { const e=el(id); if(!e) return; e.style.background=bg; e.style.border = ring?('2px solid '+ring):'none'; if(glyph!==null) e.textContent=glyph; e.style.color=col||'#fff'; };
+
+  // --- Ma Maison : état selon le remplissage ---
+  const mInputs=[...document.querySelectorAll('#screen-maison .form-input')];
+  const maisonPct = mInputs.length ? Math.round(mInputs.filter(i=>i.value&&i.value.trim()).length/mInputs.length*100) : 0;
+  const mv=el('dos-chk-maison-val');
+  if(maisonPct>=90){ txt('dos-chk-maison-val','complété'); if(mv) mv.style.color='#2d5a27'; dot('dos-chk-maison-dot','#2d5a27','✓','#fff'); }
+  else if(maisonPct>0){ txt('dos-chk-maison-val','en cours'); if(mv) mv.style.color='#8a6a1a'; dot('dos-chk-maison-dot','#fff','◐','#c9a23a','#c9a23a'); }
+  else { txt('dos-chk-maison-val','à démarrer'); if(mv) mv.style.color='#8a7a62'; dot('dos-chk-maison-dot','#d7d2c8','·','#fff'); }
+
+  // --- Mon Parcours : Étape N/12 (même logique que le cockpit) ---
+  const steps=[...document.querySelectorAll('#screen-diag .diag-step')];
+  const startStep=(cfg&&cfg.startStep)?cfg.startStep:1;
+  let current=null, doneCount=0;
+  steps.forEach((s,i)=>{ const done=(typeof isStepDone==='function')?isStepDone(s):false; if(done) doneCount++; else if(current===null && (i+1)>=startStep) current=i+1; });
+  const totalSteps = steps.length || 12;
+  const pv=el('dos-chk-parcours-val');
+  if(current===null){ txt('dos-chk-parcours-val','Terminé'); if(pv) pv.style.color='#2d5a27'; dot('dos-chk-parcours-dot','#2d5a27','✓','#fff'); }
+  else {
+    txt('dos-chk-parcours-val','Étape '+current+'/'+totalSteps);
+    if(pv) pv.style.color = doneCount>0 ? '#8a6a1a' : '#8a7a62';
+    if(doneCount>0){ dot('dos-chk-parcours-dot','#fff','◐','#c9a23a','#c9a23a'); }
+    else { dot('dos-chk-parcours-dot','#d7d2c8','·','#fff'); }
+  }
+
+  // --- Annexes : nombre de pièces jointes réelles ---
+  let pieces=0;
+  if(typeof diagFiles!=='undefined'&&diagFiles) pieces+=Object.keys(diagFiles).length;
+  if(typeof diagUploads!=='undefined'&&diagUploads) pieces+=Object.keys(diagUploads).length;
+  txt('dos-chk-annexes-val', pieces>0 ? (pieces+' pièce'+(pieces>1?'s':'')) : 'aucune');
+  const aDot=el('dos-chk-annexes-dot'); if(aDot) aDot.style.background = pieces>0 ? '#c9a23a' : '#d7d2c8';
+  const av=el('dos-chk-annexes-val'); if(av) av.style.color = pieces>0 ? '#64695f' : '#8a7a62';
+
+  // --- Ligne fichier : 2 états (avant / après génération) ---
+  const lastDate=localStorage.getItem('argicare-last-pdf-date');
+  const lastPages=localStorage.getItem('argicare-last-pdf-pages');
+  const meta=el('dos-file-meta');
+  if(meta){
+    if(lastDate){ meta.textContent=(lastPages?(lastPages+' pages · '):'')+'généré le '+lastDate; meta.style.color='#2d5a27'; }
+    else { meta.textContent='Pas encore généré — touchez pour prévisualiser'; meta.style.color='#8a7a62'; }
+  }
+}
+
+/* Point 8 — validations de saisie (code postal, année) */
+function validateCP(el){
+  const v = el.value.replace(/\D/g,'');
+  el.value = v;
+  el.style.borderColor = (v.length===5 || v.length===0) ? '' : '#e24b4a';
+}
+function validateAnnee(el){
+  const v = parseInt(el.value,10);
+  const ok = !el.value || (v>=1800 && v<=new Date().getFullYear()+1);
+  el.style.borderColor = ok ? '' : '#e24b4a';
+}
 function switchTab(n, el, source='') {
   const newIndex = TAB_ORDER.indexOf(n);
   if (newIndex === -1) return;
@@ -6313,7 +6458,9 @@ function switchTab(n, el, source='') {
   }
   if(n==='maison'){setTimeout(initModeMaison, 150);}
   if(n==='accueil'){setTimeout(refreshDashboard, 150);}
+  if(n==='catnat'){setTimeout(addLegifaLinks, 150);}
   setTimeout(autoHighlightGL, 200);
+  setTimeout(enhanceA11y, 120);
   if(n==='catnat' && source==='nav' && localStorage.getItem('argicare-catnat-popup-hidden') !== '1'){
     setTimeout(()=>{
       const el = document.getElementById('catnat-overlay');
@@ -6968,18 +7115,6 @@ function toggleTimeline(id){
   el.style.display=open?'none':'block';
   if(arr) arr.textContent=open?'▶':'▼';
 }
-function toggleCatnatNotif(cb){
-  const slider = cb.nextElementSibling;
-  if(cb.checked){
-    if(slider) slider.style.background = '#4ade80';
-    try { localStorage.setItem('argicare-rappels-catnat', '1'); } catch(e){}
-    showToast('🔔 Rappels Cat Nat activés');
-  } else {
-    if(slider) slider.style.background = '#9ca3af';
-    try { localStorage.setItem('argicare-rappels-catnat', '0'); } catch(e){}
-    showToast('🔕 Rappels Cat Nat désactivés');
-  }
-}
 function generatePDF(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -7227,7 +7362,8 @@ function generatePDF(){
   for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFillColor(...BG);doc.rect(W-MR-24,H-9,26,4,'F');doc.setFontSize(6);doc.setFont(undefined,'normal');doc.setTextColor(...GY);doc.text('p. '+pp+' / '+tp,W-MR,H-6,{align:'right'});}
 
   doc.save('ArgiQare_Synthese.pdf');
-  try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);}catch(e){}
+  try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);localStorage.setItem('argicare-last-pdf-pages',String(tp));}catch(e){}
+  if(typeof refreshDossierCard==='function') refreshDossierCard();
 }
 
 const diagLabels=['📝 Description du sinistre','⚠️ Dégâts causés à des tiers','🔬 Études géotechniques','🏠 Acte d\'achat','🏗️ Permis de construire','🔑 États des lieux','🧾 Devis, factures et PV','✍️ Déclaration sur l\'honneur'];
@@ -7258,6 +7394,33 @@ function removeDiagFile(n,e){
   delete diagFiles[n];
 }
 function refreshApercu(){refreshCompletion();}
+
+function toggleInfoBubble(id, e){
+  if(e) e.stopPropagation();
+  const b = document.getElementById(id);
+  if(!b) return;
+  b.style.display = (b.style.display === 'none' || !b.style.display) ? 'block' : 'none';
+}
+function toggleParcoursInfo(e){ toggleInfoBubble('parcours-info-bubble', e); }
+
+/* Accessibilité — rend les zones cliquables non-boutons (div[onclick]) focusables
+   au clavier et activables par Entrée/Espace, pour les lecteurs d'écran et la
+   navigation sans souris (public senior / handicap). Idempotent. */
+function enhanceA11y(){
+  document.querySelectorAll('div[onclick]:not([data-kbd])').forEach(d => {
+    d.setAttribute('data-kbd','1');
+    if(!d.hasAttribute('tabindex')) d.setAttribute('tabindex','0');
+    if(!d.hasAttribute('role')) d.setAttribute('role','button');
+  });
+}
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if((e.key==='Enter' || e.key===' ') && t && t.matches && t.matches('div[onclick][role="button"]')){
+    e.preventDefault();
+    t.click();
+  }
+});
+window.addEventListener('load', () => { try{ enhanceA11y(); }catch(_){} });
 
 let attestationFile = null;
 function attestationSelected(input){
@@ -7346,6 +7509,9 @@ function refreshCompletion(){
       dateEl.textContent = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
     }
   })();
+
+  refreshDossierCockpit();
+  refreshDossierCard();
 
   (function updateFreshness(){
     const el = document.getElementById('dossier-freshness');
@@ -7701,315 +7867,299 @@ function goToDossierPieceStep(stepId){
 }
 
 function previewDossierContent(){
-  const v = id => (document.getElementById(id)||{}).value?.trim()||'—';
-  const nomComplet = [v('m_prenom'), v('m_nom')].filter(x=>x!=='—').join(' ') || '—';
-  const adresse = [v('m_voie'), v('m_cp')+' '+v('m_ville')].filter(x=>x&&x.trim()!=='— —'&&x.trim()!=='—').join(' – ');
-  const contrat = v('m_typecontrat')!=='—' ? v('m_typecontrat')+' n° '+v('m_numcontrat') : '—';
-  const assureur = v('m_assureur')!=='—' ? v('m_assureur') : (v('m_typecontrat')!=='—' ? v('m_typecontrat') : '—');
-  const savedProfil = localStorage.getItem('argicare-profil');
-  const cfg = savedProfil ? PROFIL_CONFIG[savedProfil] : null;
-  const profilLabel = cfg ? cfg.title : 'Profil non défini';
-  const dossierRef = localStorage.getItem('argicare-dossier-ref') || 'AQ-'+new Date().getFullYear()+'-XXXX';
-  const dateGen = new Date().toLocaleDateString('fr-FR');
-  const diagCbs = document.querySelectorAll('#screen-diag .diag-cb');
-  const diagChecked = [...diagCbs].filter(c=>c.checked).length;
-  const diagPct = Math.round((diagChecked/Math.max(diagCbs.length,1))*100);
-  const nJoints = Object.keys(diagFiles).length;
-  const photoDataUrl = localStorage.getItem('argicare-photo-maison');
+  // Aperçu fidèle de la NOUVELLE synthèse (même modèle de données que generatePDF),
+  // rendu en défilement VERTICAL fiable (aucun décalage horizontal possible).
+  const clean = s => String(s==null?'':s).replace(/\s+/g,' ').trim();
+  const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const val = id => { const e=document.getElementById(id); return (e&&e.value)?clean(e.value):''; };
+  const ck = id => !!(document.getElementById(id)&&document.getElementById(id).checked);
+  const labelFor = id => { if(!id) return ''; const l=document.querySelector('label[for="'+id+'"]'); if(l) return clean(l.textContent); const e=document.getElementById(id); const w=(e&&e.closest)?e.closest('label'):null; return w?clean(w.textContent):''; };
+  const labelOf = id => labelFor(id);
+  const radioLabel = name => { const r=document.querySelector('input[name="'+name+'"]:checked'); if(!r) return ''; return labelFor(r.id)||clean(r.value)||''; };
+  const cbGroup = ids => ids.filter(id=>ck(id)).map(id=>labelFor(id)).filter(Boolean).join(', ');
+  const fmtDate = s => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'')); return m?(m[3]+'/'+m[2]+'/'+m[1]):s; };
 
-  const VD='#2d5a27', OR='#c9a23a', BG='#faf8f4', GY='#6a5d4c', LN='#e8e0d4';
+  const VD='#2d5a27', OR='#c9a23a', OR2='#f5a623', BG='#faf8f4', GY='#64695f', BK='#1e1e1e', LN='#dcd8d2', VL='#ebf5e8', RD='#963c32';
 
   const phoneEl = document.querySelector('.phone');
-  const phoneH = phoneEl ? phoneEl.clientHeight : 700;
-  const phoneW = phoneEl ? phoneEl.clientWidth : 300;
-  const readerH = phoneH - 48 - 64; // topbar + thumbbar
-  const readerW = phoneW - 100;     // flèches de navigation
-  const scaleH = readerH / 297;
-  const scaleW = readerW / 210;
-  const S = Math.min(scaleH, scaleW, 1.2); // jamais plus grand que 1.2x
-  const PW = Math.round(210 * S);
-  const PH = Math.round(297 * S);
+  const phoneW = phoneEl ? phoneEl.clientWidth : 375;
+  const PW = Math.max(240, Math.min(phoneW - 34, 420));
+  const S  = PW / 210;
+  const PH = Math.round(PW * 297 / 210);
   const sb = Math.round(12 * S);
-  const fs = (mm) => Math.round(mm * S * 0.9) + 'px';
+  const F  = mm => Math.round(mm * S * 0.72) + 'px';
+  const P  = mm => Math.round(mm * S) + 'px';
 
-  const page = (contentHtml) => `
-    <div style="width:${PW}px;height:${PH}px;background:${BG};position:relative;overflow:hidden;
-      box-shadow:0 8px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);border-radius:${Math.round(2*S)}px;flex-shrink:0;">
+  const photoDataUrl = localStorage.getItem('argicare-photo-maison') || null;
+  const nomA = ((val('m_nom')+' '+val('m_prenom')).trim()) || '—';
+  const civiliteNom = ((val('m_nom')+' '+val('m_prenom')).trim()) || "l'assuré";
+  const savedProfil = localStorage.getItem('argicare-profil');
+  const cfg = (savedProfil && typeof PROFIL_CONFIG!=='undefined') ? PROFIL_CONFIG[savedProfil] : null;
+  const profilTitle = cfg ? cfg.title : 'Non défini';
+  const startStep = (cfg && cfg.startStep) ? cfg.startStep : 1;
+  const adresse = [val('m_voie'),[val('m_cp'),val('m_ville')].filter(Boolean).join(' ')].filter(Boolean).join(' — ');
+  const contratLine = [val('m_typecontrat'), val('m_numcontrat')?('N° '+val('m_numcontrat')):''].filter(Boolean).join(' — ');
+  let dossierRef = localStorage.getItem('argicare-dossier-ref');
+  if(!dossierRef){ dossierRef = 'AQ-'+new Date().getFullYear()+'-XXXX'; }
+  const now = new Date();
+  const dateGen = now.toLocaleDateString('fr-FR');
+
+  const UPLBL = {'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux'};
+
+  // ---- briques de rendu ----
+  const pageCard = (contentHtml) => `
+    <div style="width:${PW}px;max-width:calc(100% - 20px);min-height:${PH}px;background:${BG};position:relative;overflow:hidden;
+      box-shadow:0 6px 24px rgba(0,0,0,.20),0 2px 6px rgba(0,0,0,.10);border-radius:4px;">
       <div style="position:absolute;left:0;top:0;width:${sb}px;height:100%;background:${VD};"></div>
-      <div style="position:absolute;left:${sb}px;top:0;width:${Math.round(0.8*S)}px;height:100%;background:${OR};"></div>
-      <div style="position:absolute;left:${Math.round(2*S)}px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:center;white-space:nowrap;font-size:${fs(5.5)};font-weight:700;color:${OR};">argi<span style="color:white;">Q</span>are</div>
-      <div style="position:absolute;left:${Math.round(1.5*S)}px;bottom:${Math.round(8*S)}px;transform:rotate(-90deg);transform-origin:left center;white-space:nowrap;font-size:${fs(3.5)};color:rgba(255,255,255,.35);">${dossierRef}</div>
-      <div style="position:absolute;left:${sb+Math.round(1.5*S)}px;top:0;right:0;bottom:0;overflow:hidden;">${contentHtml}</div>
+      <div style="position:absolute;left:${sb}px;top:0;width:1.4px;height:100%;background:${OR};"></div>
+      <div style="position:absolute;left:${Math.round(2*S)}px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:center;white-space:nowrap;font-size:${F(5)};font-weight:700;color:${OR};">argi<span style="color:#fff;">Q</span>are</div>
+      <div style="margin-left:${sb}px;min-height:${PH}px;position:relative;padding-bottom:${P(6)};">${contentHtml}</div>
     </div>`;
 
-  const secHeader = (label) => `
-    <div style="background:#eef3ea;padding:${fs(3)} ${fs(4)};border-bottom:${Math.round(0.5*S)}px solid ${OR};
-      font-size:${fs(6)};font-weight:800;color:${VD};flex-shrink:0;">${label}</div>`;
-
-  const subTitle = (text) => `
-    <div style="padding:${fs(3)} ${fs(4)} ${fs(1)};border-left:${Math.round(1.5*S)}px solid ${OR};
-      margin:${fs(4)} ${fs(4)} ${fs(2)};font-size:${fs(5)};font-weight:700;color:${VD};">${text}</div>`;
-
-  const fRow = (lbl, val) => `
-    <div style="display:flex;gap:${fs(2)};padding:${fs(2.5)} ${fs(4)};border-bottom:${Math.round(0.15*S)}px solid ${LN};font-size:${fs(5)};line-height:1.35;">
-      <span style="color:${GY};min-width:${fs(28)};flex-shrink:0;">${lbl}</span>
-      <span style="color:#2a2a22;font-weight:600;word-break:break-all;">${val}</span>
-    </div>`;
-
-  const stepRow = (num, label, done) => `
-    <div style="display:flex;align-items:center;gap:${fs(3)};padding:${fs(2)} ${fs(4)};border-bottom:${Math.round(0.1*S)}px solid ${LN};font-size:${fs(5)};">
-      <div style="width:${fs(7)};height:${fs(7)};border-radius:50%;background:${done?OR:LN};display:flex;align-items:center;justify-content:center;font-size:${fs(4)};color:${done?'#1a1a00':'#6a5d4c'};font-weight:700;flex-shrink:0;">${done?'✓':num}</div>
-      <span style="color:${done?'#1a2a0e':GY};">${label}</span>
-    </div>`;
-
-  const ETAPES = [
-    "Observation d'une fissure","Vérification de l'arrêté Cat Nat","À qui m'adresser ?",
-    "Déclaration de sinistre","Environnement de ma maison","Facteurs déclencheurs",
-    "Entretien & historique","Description des désordres","Documents pour l'expert",
-    "L'expertise","Proposition d'indemnisation","Les travaux de réparation"
-  ];
-  const STEP_IDS = ['step-1b','step-2b','step-3b','step-4b','step-5b','step-6b',
-                    'step-7b','step-8b','step-9b','step-11b','step-13b','step-14b'];
-
-  const piecesLabels = ['Description du sinistre','Dégâts causés à des tiers','Études géotechniques',
-    'Acte d\'achat','Permis de construire','États des lieux','Devis, factures et PV','Déclaration sur l\'honneur'];
-
-  const coverContent = `
-    <div style="display:flex;flex-direction:column;height:100%;">
-      ${photoDataUrl
-        ? `<div style="width:100%;height:${fs(60)};overflow:hidden;flex-shrink:0;"><img src="${photoDataUrl}" style="width:100%;height:100%;object-fit:cover;"></div>`
-        : `<div style="width:100%;height:${fs(55)};background:linear-gradient(135deg,#e8ede4,#d0ddc8);display:flex;align-items:center;justify-content:center;font-size:${fs(8)};color:${GY};flex-shrink:0;">📸</div>`
-      }
-      <div style="padding:${fs(5)} ${fs(6)};flex:1;">
-        <div style="font-size:${fs(11)};font-weight:800;color:${VD};">argi<span style="color:${OR};">Q</span>are</div>
-        <div style="width:${fs(36)};height:${Math.round(0.8*S)}px;background:${OR};margin:${fs(2)} 0 ${fs(3)};"></div>
-        <div style="font-size:${fs(4)};color:${GY};font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:${fs(6)};">Dossier de synthèse — RGA / Cat Nat</div>
-        <div style="background:white;border-radius:${fs(2)};padding:${fs(5)};border:${Math.round(0.5*S)}px solid ${OR};margin-bottom:${fs(4)};">
-          <div style="font-size:${fs(8)};font-weight:800;color:#1a2a0e;margin-bottom:${fs(2)};">${nomComplet}</div>
-          <div style="font-size:${fs(5)};color:${GY};margin-bottom:${fs(3)};">${adresse||'—'}</div>
-          <div style="height:${Math.round(0.3*S)}px;background:${LN};margin:${fs(2)} 0;"></div>
-          <div style="font-size:${fs(4)};color:${GY};margin-bottom:${fs(1)};">Profil de situation</div>
-          <div style="font-size:${fs(5)};font-weight:700;color:${VD};margin-bottom:${fs(3)};">${profilLabel}</div>
-          <div style="font-size:${fs(4)};color:${GY};margin-bottom:${fs(1)};">Contrat</div>
-          <div style="font-size:${fs(5)};font-weight:600;color:#2a2a22;">${contrat}</div>
-        </div>
-        <div style="display:flex;gap:${fs(2)};margin-bottom:${fs(4)};">
-          <div style="flex:1;background:${VD};border-radius:${fs(1.5)};padding:${fs(3)};text-align:center;">
-            <div style="font-size:${fs(9)};font-weight:800;color:white;">${diagPct}%</div>
-            <div style="font-size:${fs(3.5)};color:rgba(255,255,255,.7);">Parcours</div>
-          </div>
-          <div style="flex:1;background:${OR};border-radius:${fs(1.5)};padding:${fs(3)};text-align:center;">
-            <div style="font-size:${fs(9)};font-weight:800;color:#1a1a00;">${nJoints}/8</div>
-            <div style="font-size:${fs(3.5)};color:rgba(0,0,0,.55);">Documents</div>
-          </div>
-        </div>
-        <div style="font-size:${fs(3.5)};color:${GY};">Réf. ${dossierRef} — ${dateGen}</div>
-      </div>
-    </div>`;
-
-  const tocItems = [
-    [true,'1','Ma Maison — Informations sur le bien','3'],
-    [false,'1.1','Informations générales & coordonnées','3'],
-    [false,'1.2','Caractéristiques du bien','4'],
-    [true,'2','Mon Parcours — Réponses détaillées','5'],
-    [false,'2.1','Constat & démarches (étapes 1-4)','5'],
-    [false,'2.2','Préparation expertise (étapes 5-9)','6'],
-    [false,'2.3','Expertise & indemnisation','7'],
-    [true,'3','Annexes — Documents joints','9'],
-    [false,'3.1','Liste des pièces jointes ('+nJoints+' fichier'+(nJoints!==1?'s':'')+')','9'],
-  ];
-  const tocContent = `
-    <div style="display:flex;flex-direction:column;height:100%;">
-      ${secHeader('Sommaire')}
-      <div style="padding:${fs(5)} ${fs(4)};flex:1;">
-        ${tocItems.map(([main,num,title,pg]) => `
-          <div style="display:flex;align-items:center;gap:${fs(3)};padding:${main?fs(3.5):fs(2.5)} ${fs(2)};
-            ${main?`background:#eef3ea;border-radius:${fs(1)};margin-bottom:${fs(1)};`:`margin-left:${fs(6)};`}">
-            <span style="font-size:${main?fs(5):fs(4)};font-weight:${main?700:400};color:${main?VD:GY};min-width:${fs(14)};flex-shrink:0;">${num}</span>
-            <span style="font-size:${main?fs(5):fs(4)};font-weight:${main?700:400};color:${main?'#1a2a0e':GY};flex:1;">${title}</span>
-            <span style="font-size:${main?fs(5):fs(4)};font-weight:700;color:${OR};flex-shrink:0;">${pg}</span>
-          </div>`).join('')}
-      </div>
-    </div>`;
-
-  const maisonContent = `
-    <div style="display:flex;flex-direction:column;height:100%;">
-      ${secHeader('1 — Ma Maison')}
-      <div style="flex:1;overflow:hidden;">
-        ${subTitle('Informations générales')}
-        ${fRow('Assuré', nomComplet)}
-        ${fRow('Adresse', adresse||'—')}
-        ${fRow('Contrat', contrat)}
-        ${fRow('Assureur', assureur)}
-        ${fRow('Tél.', v('m_tel'))}
-        ${fRow('Email', v('m_email'))}
-        ${subTitle('Caractéristiques')}
-        ${fRow('Type', 'Maison individuelle')}
-        ${fRow('Année', v('m_dateconstr'))}
-        ${fRow('Fondations', 'Superficielles')}
-      </div>
-    </div>`;
-
-  const etapesHtml = ETAPES.map((lbl,i) => {
-    const el = document.getElementById(STEP_IDS[i]);
-    return stepRow(i+1, lbl, el && el.classList.contains('completed'));
-  }).join('');
-  const diagContent = `
-    <div style="display:flex;flex-direction:column;height:100%;">
-      ${secHeader('2 — Mon Parcours')}
-      <div style="padding:${fs(3)} ${fs(4)};background:#f9fcf7;border-bottom:${Math.round(0.3*S)}px solid ${LN};flex-shrink:0;">
-        <div style="font-size:${fs(5)};font-weight:700;color:${VD};margin-bottom:${fs(2)};">Avancement : ${diagPct}% — ${diagChecked}/${diagCbs.length}</div>
-        <div style="height:${Math.round(2*S)}px;background:#dde8d8;border-radius:${fs(1)};overflow:hidden;">
-          <div style="width:${diagPct}%;height:100%;background:${OR};"></div>
-        </div>
-      </div>
-      <div style="flex:1;overflow:hidden;">${etapesHtml}</div>
-    </div>`;
-
-  const annexContent = `
-    <div style="display:flex;flex-direction:column;height:100%;">
-      ${secHeader('3 — Annexes')}
-      <div style="padding:${fs(3)} ${fs(4)};background:#f9fcf7;border-bottom:${Math.round(0.3*S)}px solid ${LN};font-size:${fs(5)};font-weight:700;color:${VD};flex-shrink:0;">
-        ${nJoints} fichier${nJoints!==1?'s':''} joint${nJoints!==1?'s':''} sur ${piecesLabels.length}
-      </div>
-      <div style="flex:1;overflow:hidden;padding:${fs(2)} 0;">
-        ${piecesLabels.map((lbl,i) => {
-          const joint = !!diagFiles[i+1];
-          const cb = document.querySelector('#diag-piece-'+(i+1)+' .doc-piece-cb');
-          const checked = cb && cb.checked;
-          return `<div style="display:flex;align-items:center;gap:${fs(3)};padding:${fs(2.5)} ${fs(4)};border-bottom:${Math.round(0.1*S)}px solid ${LN};font-size:${fs(5)};">
-            <div style="width:${fs(6)};height:${fs(6)};border-radius:${fs(1)};background:${joint?VD:checked?OR:'#d0d0c8'};display:flex;align-items:center;justify-content:center;font-size:${fs(3.5)};color:white;flex-shrink:0;">${joint?'✓':checked?'−':'○'}</div>
-            <span style="color:${joint?'#1a2a0e':GY};font-weight:${joint?600:400};">${lbl}</span>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>`;
-
-  window._previewContents = {
-    cover: coverContent, toc: tocContent, maison: maisonContent,
-    diag: diagContent, annex: annexContent,
+  const pHead = (label) => `<div style="background:${VL};border-bottom:1.4px solid ${OR};padding:${P(3)} ${P(5)};font-size:${F(11)};font-weight:800;color:${VD};">${esc(label)}</div>`;
+  const sTitle = (t) => `<div style="display:flex;align-items:center;gap:${P(2)};margin:${P(4)} ${P(5)} ${P(1)};"><span style="width:3px;height:${F(13)};background:${OR};flex-shrink:0;border-radius:1px;"></span><span style="font-size:${F(12)};font-weight:800;color:${VD};">${esc(t)}</span></div>`;
+  const fRow = (lbl,v) => { v=fmtDate(v); if(!v) return ''; return `<div style="display:flex;gap:${P(2)};padding:${P(2)} ${P(5)};border-bottom:1px solid ${LN};font-size:${F(9)};line-height:1.4;"><span style="color:${GY};font-weight:700;width:40%;flex-shrink:0;">${esc(lbl)}</span><span style="color:${BK};word-break:break-word;">${esc(v)}</span></div>`; };
+  const etHead = (label) => `<div style="position:relative;background:${VL};border-radius:5px;margin:${P(3)} ${P(4)} ${P(1)};padding:${P(2)} ${P(3)};font-size:${F(9.5)};font-weight:800;color:${VD};"><span style="position:absolute;left:0;top:0;bottom:0;width:2px;background:${OR2};border-radius:2px 0 0 2px;"></span>${esc(label)}</div>`;
+  const markHtml = (kind) => {
+    const bs=F(7.5);
+    const base='display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:2px;width:'+bs+';height:'+bs+';font-size:'+F(6)+';margin-top:1px;line-height:1;';
+    if(kind==='yes'||kind==='sub') return `<span style="${base}background:${VD};color:#fff;">\u2713</span>`;
+    if(kind==='no'||kind==='subno') return `<span style="${base}border:1px solid ${RD};color:${RD};">\u2715</span>`;
+    if(kind==='blocked') return `<span style="${base}border:1.4px solid ${OR};color:${OR};font-weight:800;">!</span>`;
+    if(kind==='file') return `<span style="${base}background:${OR};"></span>`;
+    return `<span style="display:inline-block;flex-shrink:0;width:${F(4)};height:${F(4)};border-radius:50%;background:${OR2};margin-top:${F(2)};"></span>`;
   };
-  window._previewPageFn = page; // la fonction de mise en page sera recréée avec le bon scale
+  const pLine = (text,kind,indent,small) => {
+    const done = (kind==='yes'||kind==='sub'||kind==='file');
+    const col = (kind==='no'||kind==='subno')?'#96928c':(kind==='info')?'#5a6e50':(kind==='blocked')?OR:BK;
+    const padL = Math.round((5+(indent||0))*S)+'px';
+    return `<div style="display:flex;align-items:flex-start;gap:${P(2)};padding:${P(1)} ${P(5)} ${P(1)} ${padL};">${markHtml(kind)}<span style="font-size:${small?F(8):F(9)};color:${col};font-weight:${done?700:400};line-height:1.35;">${esc(text)}</span></div>`;
+  };
 
-  const zone = document.getElementById('preview-reader-zone');
-  let _swipeX = null;
-  zone.addEventListener('touchstart', e => {
-    e.stopPropagation();
-    _swipeX = e.touches[0].clientX;
-  }, {passive:true});
-  zone.addEventListener('touchmove', e => {
-    e.stopPropagation();
-  }, {passive:true});
-  zone.addEventListener('touchend', e => {
-    e.stopPropagation();
-    if(_swipeX === null) return;
-    const dx = e.changedTouches[0].clientX - _swipeX;
-    if(Math.abs(dx) > 40) previewChangePage(dx < 0 ? 1 : -1);
-    _swipeX = null;
-  }, {passive:true});
+  // ---- PAGE : COUVERTURE (fidèle au modèle PDF style latéral) ----
+  const bandW = Math.round(16 * S);
+  const coverCard = () => `
+    <div style="width:${PW}px;max-width:calc(100% - 20px);min-height:${PH}px;background:#fff;position:relative;overflow:hidden;
+      box-shadow:0 6px 24px rgba(0,0,0,.20),0 2px 6px rgba(0,0,0,.10);border-radius:4px;">
+      <div style="position:absolute;right:0;top:0;width:${bandW}px;height:100%;background:linear-gradient(to bottom,#2d5a27,#1a3a6e);"></div>
+      <div style="position:absolute;right:${Math.round(bandW/2)}px;top:50%;transform:translate(50%,-50%) rotate(90deg);white-space:nowrap;font-size:${F(5)};font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.9);">RÉF. ${esc(dossierRef)}</div>
+      <div style="padding:${P(8)} ${P(6)} ${P(5)};margin-right:${bandW}px;">
+        <div style="font-size:${F(30)};font-weight:400;color:${VD};line-height:1;">argi<span style="color:${OR2};font-weight:700;">Q</span>are</div>
+        <div style="font-size:${F(18)};font-weight:800;color:${VD};margin-top:${P(4)};letter-spacing:.5px;">DOSSIER DE SYNTHÈSE</div>
+        <div style="font-size:${F(9)};color:${GY};margin-top:${P(1)};">Retrait-Gonflement des Argiles</div>
+        <div style="margin-top:${P(6)};border-left:${Math.round(2.5*S)}px solid ${OR};padding-left:${P(4)};">
+          <div style="font-size:${F(6.5)};font-weight:700;color:${GY};letter-spacing:1px;">ASSURÉ</div>
+          <div style="font-size:${F(14)};font-weight:800;color:${BK};margin-top:${P(1)};">${esc(nomA)}</div>
+          <div style="font-size:${F(8.5)};color:${GY};margin-top:${P(1.5)};">${esc(adresse||'—')}</div>
+          <div style="font-size:${F(6.5)};font-weight:700;color:${GY};margin-top:${P(4)};letter-spacing:1px;">PROFIL</div>
+          <div style="font-size:${F(10)};font-weight:800;color:${VD};margin-top:${P(0.5)};line-height:1.25;">${esc(profilTitle)}</div>
+          ${contratLine?`<div style="font-size:${F(6.5)};font-weight:700;color:${GY};margin-top:${P(4)};letter-spacing:1px;">CONTRAT</div><div style="font-size:${F(8.5)};color:${BK};margin-top:${P(0.5)};">${esc(contratLine)}</div>`:''}
+        </div>
+        ${photoDataUrl?`<div style="margin-top:${P(6)};"><img src="${photoDataUrl}" alt="Photo du bien assuré" style="width:${P(58)};max-width:60%;border:1px solid ${LN};display:block;"></div>`:''}
+        <div style="margin-top:${P(7)};">
+          <div style="display:flex;align-items:center;gap:${P(2)};margin-bottom:${P(2)};"><span style="width:${Math.round(2.5*S)}px;height:${F(11)};background:${OR};"></span><span style="font-size:${F(11)};font-weight:800;color:${VD};">Sommaire</span></div>
+          ${[['1','Ma Maison — Informations sur le bien'],['2','Mon Parcours — Démarches réalisées'],['3','Annexes — Pièces & photos']].map(it=>`<div style="display:flex;align-items:center;gap:${P(3)};background:${VL};border-radius:2px;padding:${P(2)} ${P(3)};margin-bottom:${P(1.5)};"><span style="font-size:${F(8)};font-weight:800;color:${VD};min-width:${F(10)};">${it[0]}</span><span style="font-size:${F(8)};font-weight:700;color:${VD};">${it[1]}</span></div>`).join('')}
+        </div>
+      </div>
+      <div style="position:absolute;left:${P(6)};right:${bandW + Math.round(6*S)}px;bottom:${P(5)};background:${VL};border:1px solid ${OR};border-radius:3px;padding:${P(3)};">
+        <div style="font-size:${F(6.5)};font-weight:800;color:${VD};">OUTIL D'ACCOMPAGNEMENT — SANS VALEUR JURIDIQUE</div>
+        <div style="font-size:${F(6)};color:${GY};margin-top:${P(1)};line-height:1.4;">Document constitué par ${esc(civiliteNom)} avec l'application ArgiQare. Ne constitue ni un diagnostic ni un avis juridique ; ne remplace pas l'analyse d'un professionnel.</div>
+      </div>
+    </div>`;
+
+  // ---- PAGE : MA MAISON ----
+  const coord = [
+    ['Nom / Prénom',(val('m_nom')+' '+val('m_prenom')).trim()],
+    ['Adresse',[val('m_voie'),val('m_compl'),[val('m_cp'),val('m_ville')].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
+    ['Adresse du bien',val('m_bien')],['Téléphone',val('m_tel')],['Email',val('m_email')],
+    ["Statut d'occupation",cbGroup(['prop','copropH','copropV'])],
+    ['Type de contrat',val('m_typecontrat')],['N° de contrat',val('m_numcontrat')],
+    ["Date d'effet",val('m_dateeffet')],['Franchise',val('m_franchise')],['Date de résiliation',val('m_dateres')],
+    ['Police dommages-ouvrage',radioLabel('police')],
+    ["Date d'achat du bien",val('m_dateacq')],['Vendeur',val('m_precprop')],
+  ];
+  const carac = [
+    ['Date de construction',val('m_dateconstr')],['Surface',val('m_scontrat')],
+    ['Nombre de niveaux',radioLabel('niveaux')],['Période de construction',radioLabel('periode')],
+    ['Sous-sol',cbGroup(['ss1','ss2','ss3'])],
+    ['Fondations',cbGroup(['fond1','fond2','fond3','fond4'])],
+    ['Système de drainage',cbGroup(['drain_oui','drain_non'])],
+    ['Arbres à proximité',cbGroup(['arb_oui','arb_non'])],
+    ['Permis de construire',radioLabel('permis')],
+  ];
+  const trav = [
+    ['Extension / agrandissement',radioLabel('ext')],
+    ['Date des travaux',val('m_datetravaux')],['Ouverture de chantier',val('m_datechantier')],
+    ['Fin des travaux',val('m_datereception')],['Entreprise',val('m_societe')],["Surface de l'extension",val('m_superficie')],
+    ['Autres travaux',ck('autresTravaux')?labelOf('autresTravaux'):''],
+  ].filter(r=>r[1]);
+  let maisonHtml = pHead('1 — Ma Maison') + sTitle('Coordonnées & contrat') + coord.map(r=>fRow(r[0],r[1])).join('') + sTitle('Caractéristiques du bien') + carac.map(r=>fRow(r[0],r[1])).join('');
+  if(trav.length){ maisonHtml += sTitle('Travaux / extension') + trav.map(r=>fRow(r[0],r[1])).join(''); }
+
+  // ---- PAGE : MON PARCOURS (dynamique, identique au PDF) ----
+  let parcoursHtml = pHead('2 — Mon Parcours');
+  parcoursHtml += `<div style="padding:${P(3)} ${P(5)} 0;font-size:${F(8.5)};"><span style="color:${GY};">Profil : </span><span style="color:${VD};font-weight:800;">${esc(profilTitle)}</span></div>`;
+  const departTxt = startStep>1 ? ("Parcours démarré à l'étape "+startStep+" — les étapes antérieures n'apparaissent que si elles ont été renseignées.") : "Parcours complet — étapes 1 à 12.";
+  parcoursHtml += `<div style="padding:${P(1)} ${P(5)} ${P(2)};font-size:${F(7.5)};"><span style="color:${OR};font-weight:700;">Point de départ : </span><span style="color:${GY};">${esc(departTxt)}</span></div>`;
+  let parcoursVide = true;
+  document.querySelectorAll('#screen-diag .diag-step').forEach(step=>{
+    const num = clean((step.querySelector('.diag-step-num')||{}).textContent||'');
+    const title = clean((step.querySelector('.diag-step-title')||{}).textContent||'');
+    const rows = [];
+    step.querySelectorAll('.tri-item').forEach(ti=>{
+      const lblEl = ti.querySelector('.tri-label');
+      const label = lblEl ? clean(lblEl.textContent) : '';
+      const mm = (ti.id||'').match(/^tri-(step[a-z0-9]+)-(\d+)$/i);
+      const key = mm ? (mm[1]+'-'+mm[2]) : null;
+      const state = (key && typeof triState!=='undefined') ? triState[key] : undefined;
+      const detail = ti.querySelector('.tri-detail');
+      const subs=[], infos=[];
+      if(detail){
+        const cbs=detail.querySelectorAll('.tri-sub-cb'), labs=detail.querySelectorAll('.tri-sub-label');
+        cbs.forEach((cb,i)=>{ if(!cb.checked) return; const t=labs[i]?clean(labs[i].textContent):''; if(t) subs.push(t); });
+        detail.querySelectorAll('input:not([type=checkbox]):not([type=radio]), select, textarea').forEach(inp=>{ if(inp.value&&String(inp.value).trim()) infos.push(fmtDate(clean(inp.value))); });
+      }
+      if(state==='yes'||state==='no'||state==='blocked'||subs.length||infos.length){ rows.push({label,state,subs,infos}); }
+    });
+    const files = [];
+    step.querySelectorAll('input[type=file]').forEach(fi=>{
+      const id = fi.id||'';
+      if(id.indexOf('upload-input-')===0){ const uid=id.slice(13); if(typeof diagUploads!=='undefined'&&diagUploads[uid]) files.push(clean((UPLBL[uid]||uid)+' : '+(diagUploads[uid].name||'fichier'))); }
+      else if(id.indexOf('file-face-')===0){ const face=id.slice(10); const img=document.getElementById('img-'+face); if(img&&img.src&&String(img.src).indexOf('data:')===0) files.push('Photo de façade '+face); }
+    });
+    if(!rows.length && !files.length) return;
+    parcoursVide = false;
+    parcoursHtml += etHead('Étape '+num+' — '+title);
+    rows.forEach(r=>{
+      const k = r.state==='yes'?'yes':r.state==='no'?'no':r.state==='blocked'?'blocked':'info';
+      const lbl = r.state==='blocked' ? (r.label+'  — à compléter (bloqué)') : r.label;
+      parcoursHtml += pLine(lbl,k,0,false);
+      r.subs.forEach(t=>{ parcoursHtml += pLine(t,'sub',6,true); });
+      r.infos.forEach(t=>{ parcoursHtml += pLine(t,'info',6,true); });
+    });
+    files.forEach(f=>{ parcoursHtml += pLine(f,'file',3,true); });
+    parcoursHtml += `<div style="height:${P(2)};"></div>`;
+  });
+  if(parcoursVide){ parcoursHtml += `<div style="padding:${P(3)} ${P(5)};font-style:italic;color:${GY};font-size:${F(9)};">Aucune information de parcours renseignée pour le moment.</div>`; }
+
+  // ---- PAGE : ANNEXES ----
+  const pL = ['Description du sinistre','Dégâts causés à des tiers','Études géotechniques',"Acte d'achat",'Permis de construire','États des lieux','Devis, factures et PV',"Déclaration sur l'honneur"];
+  const afiles = [];
+  if(typeof diagFiles!=='undefined') for(let i=1;i<=8;i++){ if(diagFiles[i]) afiles.push({cat:'Pièce',label:pL[i-1],f:diagFiles[i]}); }
+  if(typeof diagUploads!=='undefined') for(const k in diagUploads){ if(diagUploads[k]) afiles.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]}); }
+  if(typeof planFile!=='undefined'&&planFile) afiles.push({cat:'Plan',label:'Plan de la maison',f:planFile});
+  if(typeof planFile2!=='undefined'&&planFile2) afiles.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
+  ['nord','sud','est','ouest'].forEach(face=>{ const img=document.getElementById('img-'+face); if(img&&img.src&&String(img.src).indexOf('data:')===0) afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg'}}); });
+  if(photoDataUrl) afiles.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg'}});
+  let annexHtml = pHead('3 — Annexes — Pièces & photos') + sTitle('Fichiers joints au dossier');
+  if(!afiles.length){ annexHtml += `<div style="padding:${P(2)} ${P(5)};font-style:italic;color:${GY};font-size:${F(9)};">Aucun fichier joint pour le moment.</div>`; }
+  afiles.forEach(it=>{
+    annexHtml += `<div style="display:flex;align-items:flex-start;gap:${P(2)};padding:${P(2)} ${P(5)};border-bottom:1px solid ${LN};">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:${F(9)};height:${F(9)};background:${VD};color:#fff;border-radius:2px;font-size:${F(6)};flex-shrink:0;margin-top:1px;line-height:1;">\u2713</span>
+      <div style="min-width:0;"><div style="font-size:${F(9)};font-weight:700;color:${BK};word-break:break-word;">${esc(it.label)}</div><div style="font-size:${F(6.5)};color:${GY};word-break:break-all;">[${esc(it.cat)}] ${esc((it.f&&it.f.name)||'fichier')}</div></div>
+    </div>`;
+  });
+  annexHtml += `<div style="margin:${P(3)} ${P(5)};background:${VL};border-left:3px solid ${VD};border-radius:3px;padding:${P(2)} ${P(3)};font-size:${F(8.5)};font-weight:800;color:${VD};">${afiles.length} fichier${afiles.length>1?'s':''} joint${afiles.length>1?'s':''} au dossier</div>`;
+  const imgs = afiles.filter(it=>it.f&&it.f.type&&it.f.type.indexOf('image/')===0);
+  if(imgs.length){
+    annexHtml += sTitle('Aperçu des images');
+    annexHtml += `<div style="display:flex;flex-wrap:wrap;gap:${P(2)};padding:0 ${P(5)} ${P(3)};">`;
+    imgs.forEach(it=>{ annexHtml += `<div style="width:${P(58)};"><img src="${it.f.data}" alt="${esc(it.label)}" style="width:100%;border-radius:3px;border:1px solid ${LN};display:block;"><div style="font-size:${F(6)};color:${GY};margin-top:2px;">${esc(it.label)}</div></div>`; });
+    annexHtml += `</div>`;
+  }
+
+  const pages = [
+    {label:'Couverture', html: coverCard()},
+    {label:'Ma Maison',  html: pageCard(maisonHtml)},
+    {label:'Parcours',   html: pageCard(parcoursHtml)},
+    {label:'Annexes',    html: pageCard(annexHtml)},
+  ];
+  window._previewPageCount = pages.length;
+  window._previewCurrent = 0;
+
+  const stack = document.getElementById('preview-stack');
+  stack.innerHTML = pages.map((p,i)=>`<div id="prev-page-${i}" style="width:100%;display:flex;justify-content:center;">${p.html}</div>`).join('');
+
+  const TW=Math.round(210*0.17), TH=Math.round(297*0.17), TSB=Math.round(12*0.17);
+  const thumbs = document.getElementById('preview-thumbs');
+  thumbs.innerHTML = pages.map((p,i)=>`
+    <div onclick="event.stopPropagation();previewSelectPage(${i})" id="pthumb-${i}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
+      <div style="width:${TW}px;height:${TH}px;border:2px solid ${i===0?OR:'#e0d8cc'};border-radius:2px;overflow:hidden;position:relative;background:${BG};box-shadow:${i===0?'0 2px 8px rgba(201,162,58,.3)':'0 1px 4px rgba(0,0,0,.1)'};">
+        <div style="position:absolute;left:0;top:0;width:${TSB}px;height:100%;background:${VD};"></div>
+        <div style="position:absolute;left:${TSB+2}px;top:3px;right:2px;font-size:7px;font-weight:700;color:${VD};line-height:1.1;">${p.label}</div>
+      </div>
+      <div id="pthumb-label-${i}" style="font-size:11px;color:${i===0?VD:'#6a5d4c'};font-weight:${i===0?700:400};white-space:nowrap;">${p.label}</div>
+    </div>`).join('');
+
+  const indEl = document.getElementById('preview-page-indicator');
+  if(indEl) indEl.textContent = '1 / ' + pages.length;
 
   const overlay = document.getElementById('dossier-preview-overlay');
   overlay.classList.remove('hidden');
   overlay.style.display = 'flex';
+  // Sécurité : annuler tout décalage horizontal résiduel du .phone (panneaux masqués
+  // garés à droite) pour que l'overlay recouvre bien tout l'écran.
+  const phoneBox = document.querySelector('.phone');
+  if(phoneBox && phoneBox.scrollLeft) phoneBox.scrollLeft = 0;
 
-  requestAnimationFrame(() => {
-    const phoneEl2 = document.querySelector('.phone');
-    const phoneW2  = phoneEl2 ? phoneEl2.clientWidth  : 375;
-    const phoneH2  = phoneEl2 ? phoneEl2.clientHeight : 780;
-    const availW = phoneW2 - 96;
-    const availH = phoneH2 - 120 - 20; // marge supplémentaire de sécurité
-
-    const scaleW2 = availW / 210;
-    const scaleH2 = availH / 297;
-    const S2 = Math.min(scaleW2, scaleH2); // pas de cap à la hausse, uniquement la contrainte
-
-    const PW2 = Math.round(210 * S2);
-    const PH2 = Math.round(297 * S2);
-    if(PW2 > availW || PH2 > availH){
-      console.warn('Preview scale trop grand, recalcul de sécurité');
-    }
-
-    window._previewPages = _buildPreviewPages(S2);
-    window._previewCurrent = 0;
-
-    const TNAIL = 0.17;
-    const TW = Math.round(210*TNAIL), TH = Math.round(297*TNAIL), TSB = Math.round(12*TNAIL);
-    const VD2='#2d5a27', OR2='#c9a23a', BG2='#faf8f4', LN2='#e0d8cc', GY2='#6a5d4c';
-    document.getElementById('preview-thumbs').innerHTML = window._previewPages.map((p,i) => `
-      <div onclick="event.stopPropagation();previewSelectPage(${i})" id="pthumb-${i}"
-           style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
-        <div style="width:${TW}px;height:${TH}px;border:2px solid ${i===0?OR2:LN2};
-             border-radius:2px;overflow:hidden;position:relative;background:${BG2};
-             box-shadow:${i===0?'0 2px 8px rgba(201,162,58,.3)':'0 1px 4px rgba(0,0,0,.1)'};">
-          <div style="position:absolute;left:0;top:0;width:${TSB}px;height:100%;background:${VD2};"></div>
-          <div style="position:absolute;left:${TSB}px;top:0;width:1px;height:100%;background:${OR2};"></div>
-          <div style="position:absolute;left:${TSB+2}px;top:${Math.round(6*TNAIL)}px;right:2px;font-size:${Math.max(4, Math.round(5*TNAIL))}px;font-weight:700;color:${VD2};">${p.label}</div>
-          ${Array(6).fill(0).map((_,j)=>`<div style="position:absolute;left:${TSB+2}px;top:${Math.round((14+j*9)*TNAIL)}px;right:${(2+(j%3)*4)}px;height:${Math.max(1,Math.round(1.5*TNAIL))}px;background:${LN2};"></div>`).join('')}
-        </div>
-        <div id="pthumb-label-${i}" style="font-size:11px;color:${i===0?VD2:GY2};font-weight:${i===0?700:400};white-space:nowrap;">${p.label}</div>
-      </div>`).join('');
-
-    previewSelectPage(0);
-  });
+  const zone = document.getElementById('preview-reader-zone');
+  zone.scrollTop = 0;
+  let _scrollRaf = null;
+  zone.onscroll = () => {
+    if(_scrollRaf) return;
+    _scrollRaf = requestAnimationFrame(() => {
+      _scrollRaf = null;
+      const zTop = zone.getBoundingClientRect().top;
+      let best=0, bestDist=Infinity;
+      for(let i=0;i<pages.length;i++){
+        const el=document.getElementById('prev-page-'+i); if(!el) continue;
+        const d=Math.abs(el.getBoundingClientRect().top - zTop);
+        if(d<bestDist){ bestDist=d; best=i; }
+      }
+      _previewHighlight(best);
+    });
+  };
+  _previewHighlight(0);
 }
 
-function _buildPreviewPages(S){
-  const c = window._previewContents;
-  if(!c) return [];
-  const PW = Math.round(210*S), PH = Math.round(297*S), sb = Math.round(12*S);
-  const OR='#c9a23a', VD='#2d5a27', BG='#faf8f4', LN='#e8e0d4';
-  const dossierRef = localStorage.getItem('argicare-dossier-ref') || '';
-  const pageFn = (content) => `
-    <div style="width:${PW}px;height:${PH}px;max-width:100%;max-height:100%;background:${BG};position:relative;overflow:hidden;flex-shrink:0;
-      box-shadow:0 6px 24px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.1);border-radius:${Math.round(2*S)}px;">
-      <div style="position:absolute;left:0;top:0;width:${sb}px;height:100%;background:${VD};"></div>
-      <div style="position:absolute;left:${sb}px;top:0;width:${Math.round(0.8*S)}px;height:100%;background:${OR};"></div>
-      <div style="position:absolute;left:${Math.round(2*S)}px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:center;white-space:nowrap;font-size:${Math.round(5.5*S*0.9)}px;font-weight:700;color:${OR};">argi<span style="color:white;">Q</span>are</div>
-      <div style="position:absolute;left:${Math.round(1.5*S)}px;bottom:${Math.round(8*S)}px;transform:rotate(-90deg);transform-origin:left center;white-space:nowrap;font-size:${Math.round(3.5*S*0.9)}px;color:rgba(255,255,255,.3);">${dossierRef}</div>
-      <div style="position:absolute;left:${sb+Math.round(1.5*S)}px;top:0;right:0;bottom:0;overflow:hidden;">${content}</div>
-    </div>`;
-  return [
-    { label:'Couverture', html: pageFn(c.cover) },
-    { label:'Sommaire',   html: pageFn(c.toc)   },
-    { label:'Ma Maison',  html: pageFn(c.maison) },
-    { label:'Parcours',   html: pageFn(c.diag)   },
-    { label:'Annexes',    html: pageFn(c.annex)  },
-  ];
+function _previewHighlight(idx){
+  window._previewCurrent = idx;
+  const n = window._previewPageCount || 0;
+  const indEl = document.getElementById('preview-page-indicator');
+  if(indEl) indEl.textContent = (idx+1) + ' / ' + n;
+  for(let i=0;i<n;i++){
+    const th = document.getElementById('pthumb-'+i);
+    const lbl = document.getElementById('pthumb-label-'+i);
+    if(th){ const box=th.querySelector('div'); if(box){ box.style.borderColor = i===idx?'#c9a23a':'#e0d8cc'; box.style.boxShadow = i===idx?'0 2px 8px rgba(201,162,58,.3)':'0 1px 4px rgba(0,0,0,.08)'; } }
+    if(lbl){ lbl.style.color = i===idx?'#2d5a27':'#6a5d4c'; lbl.style.fontWeight = i===idx?'700':'400'; }
+  }
+  // Centrer la miniature active en déplaçant UNIQUEMENT la barre de miniatures
+  // (jamais scrollIntoView : cela ferait défiler aussi le .phone et décalerait l'app).
+  const activeTh = document.getElementById('pthumb-'+idx);
+  const bar = document.getElementById('preview-thumbs');
+  const barScroller = bar ? bar.parentElement : null;
+  if(activeTh && barScroller && barScroller.scrollWidth > barScroller.clientWidth){
+    const target = activeTh.offsetLeft - (barScroller.clientWidth - activeTh.offsetWidth)/2;
+    barScroller.scrollLeft = Math.max(0, target);
+  }
 }
 
 window.previewSelectPage = function(idx){
-  const pages = window._previewPages || [];
-  if(idx < 0 || idx >= pages.length) return;
-  window._previewCurrent = idx;
-
-  const largeEl = document.getElementById('preview-page-large');
-  if(largeEl) largeEl.innerHTML = pages[idx].html;
-
-  const titleEl = document.getElementById('preview-page-title');
-  const indEl   = document.getElementById('preview-page-indicator');
-  if(titleEl) titleEl.textContent = pages[idx].label;
-  if(indEl)   indEl.textContent   = (idx+1) + ' / ' + pages.length;
-
-  const prev = document.getElementById('preview-btn-prev');
-  const next = document.getElementById('preview-btn-next');
-  if(prev) prev.style.opacity = idx === 0 ? '0.2' : '1';
-  if(next) next.style.opacity = idx === pages.length-1 ? '0.2' : '1';
-
-  pages.forEach((_,i) => {
-    const th  = document.getElementById('pthumb-'+i);
-    const lbl = document.getElementById('pthumb-label-'+i);
-    if(th)  th.querySelector('div').style.borderColor  = i===idx ? '#c9a23a' : '#e0d8cc';
-    if(th)  th.querySelector('div').style.boxShadow    = i===idx ? '0 2px 8px rgba(201,162,58,.3)' : '0 1px 4px rgba(0,0,0,.08)';
-    if(lbl){ lbl.style.color = i===idx ? '#2d5a27' : '#6a5d4c'; lbl.style.fontWeight = i===idx ? '700' : '400'; }
-    if(i===idx && th) th.scrollIntoView({inline:'center', behavior:'smooth'});
-  });
+  const el = document.getElementById('prev-page-'+idx);
+  const zone = document.getElementById('preview-reader-zone');
+  // Défilement vertical calculé par rectangles (robuste quel que soit l'offsetParent),
+  // appliqué au SEUL conteneur de lecture — aucun ancêtre n'est déplacé.
+  if(el && zone){
+    const delta = el.getBoundingClientRect().top - zone.getBoundingClientRect().top;
+    zone.scrollTo({ top: Math.max(0, zone.scrollTop + delta - 6), behavior:'smooth' });
+  }
+  _previewHighlight(idx);
 };
 
 window.previewChangePage = function(dir){
   const cur = window._previewCurrent || 0;
-  const len = (window._previewPages || []).length;
-  const next = Math.max(0, Math.min(len-1, cur + dir));
-  if(next !== cur) previewSelectPage(next);
+  const len = window._previewPageCount || 1;
+  previewSelectPage(Math.max(0, Math.min(len-1, cur + dir)));
 };
 
 function closeDossierPreview(){
@@ -8325,15 +8475,14 @@ function shareQRCode(){
 .glossaire-overlay {
   position:relative;
   left:auto; right:auto; bottom:auto;
-  width:100%;
-  height:32px;
+  width:auto;
+  height:34px;
+  margin:0 10px 4px;
   overflow:hidden;
-  border-radius:0;
-  background:rgba(45,90,39,.92);
-  backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  border-top:2px solid rgba(45,70,35,.5);
-  box-shadow:0 -4px 18px rgba(45,90,39,.3);
+  border-radius:14px;
+  background:#e0f0d8;
+  border:1px solid #b8dca8;
+  box-shadow:0 2px 10px rgba(45,90,39,.12);
   z-index:400;
   pointer-events:auto;
   flex-shrink:0;
@@ -8345,14 +8494,15 @@ function shareQRCode(){
 }
 .glossaire-overlay.open {
   height:430px;
-  border-radius:20px 20px 0 0;
+  border-radius:18px;
   cursor:default;
   position:absolute;
-  bottom:58px;
-  left:0;
-  right:0;
+  bottom:80px;
+  left:10px;
+  right:10px;
   width:auto;
-  background:rgba(72,130,65,.82);
+  background:rgba(72,130,65,.9);
+  border-color:transparent;
   backdrop-filter:blur(24px) saturate(160%);
   -webkit-backdrop-filter:blur(24px) saturate(160%);
 }
@@ -8366,6 +8516,11 @@ function shareQRCode(){
 .glossaire-sheet-collapsed { display:flex; flex-direction:column; align-items:center; padding:8px 0 6px; cursor:grab; flex-shrink:0; gap:4px; touch-action:none; user-select:none; }
 .glossaire-sheet-collapsed:active { cursor:grabbing; }
 .glossaire-sheet-handle-label { font-size:12.5px; font-weight:800; color:rgba(255,255,255,.9); letter-spacing:1px; text-transform:uppercase; }
+.glossaire-overlay:not(.open) .glossaire-sheet-handle { background:#4a8a3a; opacity:.55; }
+.glossaire-overlay:not(.open):hover .glossaire-sheet-handle { background:#3a7a2a; opacity:.85; }
+.glossaire-overlay:not(.open) .glossaire-sheet-handle-label { color:#2d6a20; }
+.gl-arrow { color:#2d6a20; opacity:.7; font-size:11px; font-weight:700; }
+.glossaire-overlay.open .gl-arrow { display:none; }
 .glossaire-sheet-header { padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid rgba(45,90,39,.12); flex-shrink:0; }
 .glossaire-sheet-header > div { text-align:left; hyphens:manual; -webkit-hyphens:manual; font-size:12.5px; color:#5a7a52; line-height:1.6; }
 #gl-surligna-toggle { align-self:flex-start; white-space:nowrap; flex-shrink:0; width:auto !important; }
@@ -9540,6 +9695,9 @@ function resetTuto(){
 
 let scanResultData = {};
 async function scanDocument(input){
+  // Désactivé en Beta : l'appel à l'API Anthropic ne peut pas se faire en sécurité
+  // depuis le navigateur. À réactiver via un proxy serveur (edge function Supabase).
+  return;
   if(!input.files.length) return;
   const file = input.files[0];
   const loading = document.getElementById('scan-loading');
@@ -9836,9 +9994,7 @@ function refreshDashboard(){
   const _startStep = (_profCfg && _profCfg.startStep) ? _profCfg.startStep : 1;
   let nextLabel = null, completedCount = 0, nextStepIndex = null;
   steps.forEach((s, i) => {
-    const cbs = s.querySelectorAll('.diag-cb');
-    const allChecked = cbs.length > 0 && [...cbs].every(c=>c.checked);
-    if(allChecked) completedCount++;
+    if(isStepDone(s)) completedCount++;
     else if(!nextLabel && (i + 1) >= _startStep){ nextLabel = (typeof ETAPE_LABELS !== 'undefined' && ETAPE_LABELS[i]) || null; nextStepIndex = i + 1; }
   });
   if(lblEl) lblEl.textContent = completedCount === 0
@@ -10511,14 +10667,27 @@ function animGlossaireItems(){
     item.style.animation = `fadeIn .15s ${i * 0.03}s both`;
   });
 }
+/* Point 4 — recherche glossaire tolérante aux fautes (Fuse.js), repli sur la recherche classique */
+let _fuseGloss = null;
+function initFuseGlossaire(){
+  if(_fuseGloss || typeof Fuse === 'undefined') return;
+  try { _fuseGloss = new Fuse(GLOSSAIRE, { keys:['term','tag','def'], threshold:0.4, ignoreLocation:true, minMatchCharLength:2 }); } catch(e){}
+}
 function filterGlossaire(q){
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const lower = normalize(q);
-  const filtered = lower ? GLOSSAIRE.filter(g =>
-    normalize(g.term).includes(lower) ||
-    normalize(g.def).includes(lower) ||
-    normalize(g.tag).includes(lower)
-  ) : GLOSSAIRE;
+  if(!lower){ buildGlossaire(GLOSSAIRE); return; }
+  const substr = () => GLOSSAIRE.filter(g =>
+    normalize(g.term).includes(lower) || normalize(g.def).includes(lower) || normalize(g.tag).includes(lower)
+  );
+  initFuseGlossaire();
+  let filtered;
+  if(_fuseGloss){
+    filtered = _fuseGloss.search(q).map(h => h.item);
+    if(!filtered.length) filtered = substr();
+  } else {
+    filtered = substr();
+  }
   buildGlossaire(filtered);
 }
 
@@ -10543,6 +10712,50 @@ function filterGlossaire(q){
 
   window.addEventListener('pagehide', showShield);
 })();
+
+/* Point 1 — installation PWA (bannière Android + feuille iOS) */
+let _pwaPrompt = null;
+const _isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+const _isInstalled = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
+const _installDismissed = localStorage.getItem('argicare-pwa-dismissed');
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); _pwaPrompt = e;
+  if(!_isInstalled && !_installDismissed) setTimeout(showPWABanner, 3500);
+});
+function showPWABanner(){
+  if(_isIOS && !_isInstalled && !_installDismissed){
+    const s=document.getElementById('pwa-ios-sheet'); if(s) s.classList.add('visible');
+  } else if(_pwaPrompt && !_isInstalled && !_installDismissed){
+    const b=document.getElementById('pwa-install-banner'); if(b) b.classList.add('visible');
+  }
+}
+function triggerPWAInstall(){
+  if(!_pwaPrompt) return;
+  _pwaPrompt.prompt();
+  _pwaPrompt.userChoice.then(function(r){
+    if(r.outcome === 'accepted'){
+      const b=document.getElementById('pwa-install-banner'); if(b) b.classList.remove('visible');
+      showToast('🎉 ArgiQare installé sur votre téléphone !');
+      localStorage.setItem('argicare-pwa-dismissed','1');
+    }
+    _pwaPrompt = null;
+  });
+}
+function dismissPWABanner(){
+  const b=document.getElementById('pwa-install-banner'); if(b) b.classList.remove('visible');
+  const s=document.getElementById('pwa-ios-sheet'); if(s) s.classList.remove('visible');
+  localStorage.setItem('argicare-pwa-dismissed','1');
+}
+function openInstallGuide(){
+  localStorage.removeItem('argicare-pwa-dismissed');
+  if(_isInstalled){ showToast('ArgiQare est déjà installé ✓'); return; }
+  if(_isIOS){ const s=document.getElementById('pwa-ios-sheet'); if(s) s.classList.add('visible'); }
+  else if(_pwaPrompt){ triggerPWAInstall(); }
+  else { showToast("Ouvrez ArgiQare dans Chrome ou Safari pour l'installer"); }
+}
+if(_isIOS && !_isInstalled && !_installDismissed){
+  window.addEventListener('load', function(){ setTimeout(showPWABanner, 3500); });
+}
 
 const _isProd = location.hostname === 'argiqare.fr' || location.hostname === 'www.argiqare.fr';
 if('serviceWorker' in navigator && _isProd){
