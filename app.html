@@ -888,9 +888,33 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   top:50%; left:50%;
   transform:translate(-50%, -50%) scale(var(--phone-scale, 0.72));
 }
-/* ── Mobile tactile : plein écran ──
-   Seuls les vrais appareils tactiles (smartphones) basculent en plein écran.
-   Sur ordinateur, même en fenêtre étroite, la maquette reste visible. */
+/* ── Application installée (PWA) : plein écran ──
+   Ajoutee a l'ecran d'accueil, l'app occupe tout l'ecran du telephone.
+   On retire la maquette (coque noire, coins arrondis, ombre) qui n'a de sens
+   qu'en apercu navigateur/ordinateur. La classe .pwa-standalone est posee par
+   JS (via _isInstalled) pour couvrir aussi iOS ou le media-query peut manquer. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { background:#527E64; }
+  .phone {
+    position:fixed !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
+    width:100vw !important; height:100vh !important; height:100dvh !important;
+    max-width:none !important; max-height:none !important;
+    transform:none !important; margin:0 !important;
+    border-radius:0 !important; box-shadow:none !important;
+  }
+  .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+html.pwa-standalone, html.pwa-standalone body { background:#527E64; }
+html.pwa-standalone .phone {
+  position:fixed !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
+  width:100vw !important; height:100vh !important; height:100dvh !important;
+  max-width:none !important; max-height:none !important;
+  transform:none !important; margin:0 !important;
+  border-radius:0 !important; box-shadow:none !important;
+}
+html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ── Mobile tactile : la maquette reste visible en apercu navigateur/ordinateur. */
 /* ── Petit écran court (iPhone SE, fenêtre étroite) ── */
 @media (max-height: 700px) {
   .nav-item  { padding:4px 0 2px; }
@@ -6296,6 +6320,14 @@ function refreshDossierCockpit(){
   set('dos-profil-label-tag', savedP ? ('Profil '+savedP) : 'Profil —');
   set('dos-profil-label', cfg ? cfg.title : 'Choisissez votre profil');
   set('dos-profil-sub', cfg ? cfg.sub : 'Sélectionnez votre situation dans Accueil.');
+  // Couleur de la carte selon le profil choisi (coherence avec les chips de l'Accueil)
+  const _dosColors = { '1':'#6E5836', '2':'#A0522D', '3':'#8A6A3A' };
+  const _dosTints  = { '1':'rgba(110,88,54,.09)', '2':'rgba(160,82,45,.09)', '3':'rgba(138,106,58,.09)' };
+  const _dc = (savedP && _dosColors[savedP]) ? _dosColors[savedP] : '#6A9E7E';
+  const _dt = (savedP && _dosTints[savedP]) ? _dosTints[savedP] : 'rgba(106,158,126,.08)';
+  const _zl = document.getElementById('dos-zone-left'); if(_zl) _zl.style.background = _dt;
+  const _tg = document.getElementById('dos-profil-label-tag'); if(_tg) _tg.style.color = _dc;
+  const _ew = document.getElementById('dos-etape-wrap'); if(_ew) _ew.style.background = _dc;
   const etEl = document.getElementById('dos-etape-wrap');
   if(cfg && cfg.pill){
     set('dos-etape-titre', cfg.pill.replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').trim());
@@ -10725,6 +10757,9 @@ function filterGlossaire(q){
 let _pwaPrompt = null;
 const _isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
 const _isInstalled = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
+// En mode installe : plein ecran (on retire la maquette telephone). Couvre iOS
+// ou le media-query display-mode peut ne pas s'appliquer de maniere fiable.
+if(_isInstalled){ document.documentElement.classList.add('pwa-standalone'); }
 const _installDismissed = localStorage.getItem('argicare-pwa-dismissed');
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault(); _pwaPrompt = e;
