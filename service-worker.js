@@ -9,17 +9,22 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.1.40'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.1.41'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
-const CACHE_URLS = [
+// Ressources locales indispensables (doivent être mises en cache)
+const CORE_URLS = [
   './',
+  './app.html',
   './ArgiQare_v101.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-192-maskable.png',
-  './icons/icon-512-maskable.png',
+  './app.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+// Ressources externes : mises en cache au mieux, sans bloquer l'installation
+const EXTERNAL_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js'
 ];
@@ -28,14 +33,14 @@ const CACHE_URLS = [
 self.addEventListener('install', event => {
   console.log('[ArgiQare SW] Installation v' + APP_VERSION);
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('[ArgiQare SW] Mise en cache des ressources');
-        return cache.addAll(CACHE_URLS);
-      })
+    caches.open(CACHE_NAME).then(cache => {
+      // Externes : au mieux, un échec n'empêche pas l'installation
+      EXTERNAL_URLS.forEach(u => cache.add(u).catch(() => {}));
+      // Locales : indispensables
+      return cache.addAll(CORE_URLS);
+    })
     // Pas de self.skipWaiting() ici : on laisse le nouveau SW
-    // attendre en "waiting" tant que l'assuré n'a pas confirmé
-    // vouloir recharger (voir gestion côté app principale).
+    // attendre tant que l'assuré n'a pas confirmé vouloir recharger.
   );
 });
 
@@ -97,7 +102,7 @@ self.addEventListener('fetch', event => {
           })
           .catch(() => {
             if (event.request.destination === 'document') {
-              return caches.match('./ArgiQare_v101.html');
+              return caches.match('./app.html');
             }
           });
       })
