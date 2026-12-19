@@ -54,14 +54,18 @@
 <meta name="theme-color" content="#2d5a27">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ArgiQare">
-<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-<link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
-<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 <meta name="description" content="Guide interactif RGA & Cat Nat — comprenez vos droits et pré-constituez votre dossier sinistre.">
+<meta property="og:title" content="ArgiQare — Guide sinistre RGA &amp; Cat Nat">
+<meta property="og:description" content="Outil indépendant d'aide aux assurés sinistrés RGA. Gratuit, sans publicité, sans affiliation assureur.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://argiqare.fr">
 <!-- ══ /PWA ══ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
@@ -177,81 +181,42 @@ select:focus-visible, textarea:focus-visible,
 #rga-map { z-index:0 !important; position:relative !important; }
 #rga-map * { box-sizing:content-box; }
 .phone .leaflet-container { font-size:13.5px; }
-.profil-card { border-radius:16px; padding:16px; margin-bottom:9px; cursor:pointer; overflow:hidden; border:1.5px solid transparent; transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s; position:relative; isolation:isolate; }
-.profil-card:active { transform:scale(.97); box-shadow:0 2px 6px rgba(0,0,0,.08); }
+/* === Cartes de selection de profil — chiffre filigrane + fond degrade transparent === */
+.profil-card { position:relative; display:flex; align-items:stretch; gap:0; border-radius:16px;
+  padding:15px 15px 15px 0; margin-bottom:9px; cursor:pointer; overflow:hidden; width:100%; text-align:left;
+  border:1.5px solid transparent; transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s; }
+.profil-card:active { transform:scale(.985); box-shadow:0 2px 6px rgba(0,0,0,.08); }
 .profil-card:hover { transform:translateY(-2px); }
-.profil-card-bg { display:none; } 
-.profil-card.p1 { background:linear-gradient(140deg,#f4f0e8,#ece6d8); border-color:#d8cfc0; }
-.profil-card.p2 { background:linear-gradient(140deg,#f4ece4,#ead8c4); border-color:#d8b8a0; }
-.profil-card.p3 { background:linear-gradient(140deg,#ece4d8,#dcd0b4); border-color:#c8b090; }
-.profil-card.selected.p1 { border-color:#2d5a27; box-shadow:0 4px 18px rgba(45,90,39,.2); }
-.profil-card.selected.p2 { border-color:#c06030; box-shadow:0 4px 18px rgba(192,96,48,.2); }
-.profil-card.selected.p3 { border-color:#a07030; box-shadow:0 4px 18px rgba(160,112,48,.2); }
-.profil-card-top { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-.profil-card-ic  { font-size:34px; font-weight:900; font-family:Georgia,'Times New Roman',serif; line-height:1; flex-shrink:0; }
-.profil-card.p1 .profil-card-ic { color:#2d5a27; }
-.profil-card.p2 .profil-card-ic { color:#8a4a28; }
-.profil-card.p3 .profil-card-ic { color:#7a5024; }
-.profil-card-body { flex:1; min-width:0; }
-.profil-card-tag  { font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
-.profil-card.p1 .profil-card-tag { color:#6E5836; }
-.profil-card.p2 .profil-card-tag { color:#8A4A28; }
-.profil-card.p3 .profil-card-tag { color:#7A5024; }
-.profil-card-pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:8px; display:inline-block; }
-.profil-card.p1 .profil-card-pill { background:#e0d4b8; color:#6E5836; }
-.profil-card.p2 .profil-card-pill { background:#e4c8ac; color:#8A4A28; }
-.profil-card.p3 .profil-card-pill { background:#d8bc90; color:#7A5024; }
-.profil-card-divider { height:1px; margin-bottom:10px; border-radius:1px; }
-.profil-card.p1 .profil-card-divider { background:linear-gradient(90deg,#C9A23A,rgba(201,162,58,.1)); }
-.profil-card.p2 .profil-card-divider { background:linear-gradient(90deg,#C08040,rgba(192,128,64,.1)); }
-.profil-card.p3 .profil-card-divider { background:linear-gradient(90deg,#A87840,rgba(168,120,64,.1)); }
-.profil-card-title { font-size:13.5px; font-weight:800; line-height:1.35; margin-bottom:4px; }
-.profil-card.p1 .profil-card-title { color:#3a2e1a; }
-.profil-card.p2 .profil-card-title { color:#4a2a14; }
-.profil-card.p3 .profil-card-title { color:#3a2010; }
-.profil-card-sub { font-size:11.5px; line-height:1.5; margin-bottom:12px; }
-.profil-card.p1 .profil-card-sub { color:#7a6a4a; }
-.profil-card.p2 .profil-card-sub { color:#8E5A3A; }
-.profil-card.p3 .profil-card-sub { color:#6E4A24; }
-.profil-card-footer { text-align:center; }
-.profil-card-cta { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; padding:6px 14px; border-radius:20px; color:white; font-family:inherit; border:none; cursor:pointer; transition:opacity .15s; }
-.profil-card-cta:hover { opacity:.88; }
-.profil-card.p1 .profil-card-cta { background:#2d5a27; }
-.profil-card.p2 .profil-card-cta { background:#c06030; }
-.profil-card.p3 .profil-card-cta { background:#a07030; }
-@keyframes profilBgSlate { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
-@keyframes profilBgStone { 0%{background-position:0% 0%;} 50%{background-position:40% 100%;} 100%{background-position:0% 0%;} }
-.profil-card.p2 { border-color:#C4906A; }
-.profil-card.p2 .profil-card-bg { background:linear-gradient(135deg,#EAD2C4 0%,#E0B8A0 35%,#D4A688 65%,#E2C0A8 100%); animation:profilBgStone 26s ease-in-out infinite; }
-@keyframes profilBgTaupe { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
-.profil-card.p3 { border-color:#A87840; }
-.profil-card.p3 .profil-card-bg { background:linear-gradient(120deg,#E8D4BC 0%,#D8B488 40%,#C29464 70%,#DCBA94 100%); animation:profilBgTaupe 20s ease-in-out infinite; }
-.profil-card.selected.p1 { border-color:#6E5836; box-shadow:0 4px 16px rgba(110,88,54,.25); }
-.profil-card.selected.p2 { border-color:#8A4A28; box-shadow:0 4px 16px rgba(138,74,40,.25); }
-.profil-card.selected.p3 { border-color:#7A5024; box-shadow:0 4px 16px rgba(122,80,36,.25); }
-.profil-card-top { display:flex; align-items:flex-start; gap:10px; margin-bottom:6px; }
-.profil-card-ic { font-size:26px; flex-shrink:0; }
-.profil-card-body { flex:1; }
-.profil-card-tag { font-size:11.5px; font-weight:800; letter-spacing:1px; opacity:.65; margin-bottom:2px; }
-.profil-card-title { font-size:14px; font-weight:800; line-height:1.3; margin-bottom:3px; }
-.profil-card.p1 .profil-card-tag, .profil-card.p1 .profil-card-title { color:#5A4A2E; }
-.profil-card.p2 .profil-card-tag, .profil-card.p2 .profil-card-title { color:#6E3E22; }
-.profil-card.p3 .profil-card-tag, .profil-card.p3 .profil-card-title { color:#4A3014; }
-.profil-card-sub { font-size:12.5px; line-height:1.5; }
-.profil-card.p1 .profil-card-sub { color:#786448; }
-.profil-card.p2 .profil-card-sub { color:#8E5A3A; }
-.profil-card.p3 .profil-card-sub { color:#6E4A24; }
-.profil-card-footer { display:flex; align-items:center; justify-content:space-between; }
-.profil-card-pill { font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:20px; position:relative; overflow:hidden; }
-.profil-card.p1 .profil-card-pill { background:#6E5836; color:white; }
-.profil-card.p2 .profil-card-pill { background:#8A4A28; color:white; }
-.profil-card.p3 .profil-card-pill { background:#7A5024; color:white; }
-@keyframes pillShimmer { 0%{transform:translateX(-120%);} 100%{transform:translateX(220%);} }
-.profil-card-pill::after { content:''; position:absolute; top:0; left:0; width:40%; height:100%; background:linear-gradient(110deg,transparent,rgba(255,255,255,.35),transparent); animation:pillShimmer 2.6s ease-in-out infinite; animation-delay:1.2s; }
-.profil-card-check { width:22px; height:22px; border-radius:50%; border:2px solid rgba(0,0,0,.15); display:flex; align-items:center; justify-content:center; font-size:13.5px; flex-shrink:0; }
-.profil-card.selected .profil-card-check { background:#6E5836; border-color:#6E5836; color:white; }
-.profil-card.p2.selected .profil-card-check { background:#8A4A28; border-color:#8A4A28; }
-.profil-card.p3.selected .profil-card-check { background:#7A5024; border-color:#7A5024; }
+.profil-card-bg { display:none; }
+.profil-card.p1 { background:linear-gradient(135deg,#ffffff 42%,#F3EEE4); border-color:#e6ddcc; }
+.profil-card.p2 { background:linear-gradient(135deg,#ffffff 42%,#F8ECE3); border-color:#edd1bd; }
+.profil-card.p3 { background:linear-gradient(135deg,#ffffff 42%,#F5EFDF); border-color:#e7d7b4; }
+.profil-card.selected.p1 { border-color:#6E5836; box-shadow:0 4px 16px rgba(110,88,54,.22); }
+.profil-card.selected.p2 { border-color:#A0522D; box-shadow:0 4px 16px rgba(160,82,45,.22); }
+.profil-card.selected.p3 { border-color:#8A6A3A; box-shadow:0 4px 16px rgba(138,106,58,.22); }
+/* Grand chiffre en filigrane a gauche (reprise de la proposition 3) */
+.profil-card-num { flex:0 0 74px; display:flex; align-items:center; justify-content:center;
+  font-family:Georgia,'Times New Roman',serif; font-size:88px; font-weight:700; line-height:.8;
+  letter-spacing:-4px; opacity:.15; animation:profilNumIn 1s ease both; }
+.profil-card.p1 .profil-card-num { color:#6E5836; }
+.profil-card.p2 .profil-card-num { color:#A0522D; }
+.profil-card.p3 .profil-card-num { color:#8A6A3A; }
+@keyframes profilNumIn { from{opacity:0;transform:translateX(-10px);} to{opacity:.15;transform:none;} }
+/* Contenu a droite */
+.profil-card-content { flex:1; min-width:0; padding-top:2px; }
+.profil-card-pill { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.3px;
+  padding:3px 10px; border-radius:20px; color:#fff; margin-bottom:8px; }
+.profil-card.p1 .profil-card-pill { background:#6E5836; }
+.profil-card.p2 .profil-card-pill { background:#A0522D; }
+.profil-card.p3 .profil-card-pill { background:#8A6A3A; }
+.profil-card-title { font-size:14px; font-weight:800; line-height:1.28; margin-bottom:4px; }
+.profil-card.p1 .profil-card-title { color:#4A3B22; }
+.profil-card.p2 .profil-card-title { color:#5A3118; }
+.profil-card.p3 .profil-card-title { color:#43320F; }
+.profil-card-sub { font-size:11.5px; line-height:1.5; }
+.profil-card.p1 .profil-card-sub { color:#8a7d64; }
+.profil-card.p2 .profil-card-sub { color:#9a7256; }
+.profil-card.p3 .profil-card-sub { color:#8a7550; }
 .diag-step.profil-grise { opacity:.38; pointer-events:none; }
 /* ── Verrouillage progressif ── */
 .diag-step.step-locked { opacity:.55; pointer-events:none; position:relative; }
@@ -501,6 +466,8 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .dash-timeline-step.done .dash-timeline-dot { background:#e8f5e4; filter:none; opacity:1; box-shadow:0 0 0 2px #4a7c3f; }
 .dash-timeline-step.current .dash-timeline-dot { background:#fdf6e8; filter:none; opacity:1; box-shadow:0 0 0 2px #f5a623; animation:timelinePulse 1.8s infinite; }
+.dash-timeline-step.skipped .dash-timeline-dot { background:#eaf0fa; filter:none; opacity:1; box-shadow:none; border:1.5px dashed #2a5ca8; box-sizing:border-box; }
+.dash-timeline-step.skipped .dash-timeline-label { color:#3a4a6a; }
 @keyframes timelinePulse { 0%,100% { box-shadow:0 0 0 2px #f5a623; } 50% { box-shadow:0 0 0 5px rgba(245,166,35,.3); } }
 .dash-timeline-label { font-size:11px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
 .dash-timeline-label .gl { border-bottom:none !important; cursor:default !important; pointer-events:none; }
@@ -1077,7 +1044,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 }
 .phone-inner { position:absolute; inset:0; pointer-events:none; z-index:280; overflow:hidden; border-radius:var(--screen-radius,34px); }
 .status-bar { background:#2d5a27; color:white; font-size:13px; padding:8px 20px 6px; display:flex; justify-content:space-between; flex-shrink:0; }
-.header { background:#6A9E7E; padding:16px 14px 22px; color:white; flex-shrink:0; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:-4px; }
+.header { background:#527E64; padding:16px 14px 22px; color:white; flex-shrink:0; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-bottom:-4px; }
 .app-name { font-size:26px; font-weight:800; letter-spacing:1px; }
 .app-name .orange { color:#f5a623; }
 .app-name .green { color:#a8d5a2; }
@@ -1351,7 +1318,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .notif-commune-input { width:100%; padding:9px 12px; border:1.5px solid rgba(255,255,255,0.4); border-radius:9px; font-size:13.5px; color:white; background:rgba(255,255,255,0.15); outline:none; font-family:inherit; margin-top:8px; }
 .notif-commune-input::placeholder { color:rgba(255,255,255,0.6); }
 .notif-save-btn { width:100%; padding:10px; background:white; color:#1a3a6e; border:none; border-radius:9px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:8px; }
-.bottom-nav { background:#527E64; display:flex; gap:3px; border:none; padding:5px; margin:0 10px 10px; flex-shrink:0; height:62px; position:relative; z-index:10; border-radius:18px; box-shadow:0 6px 16px rgba(45,90,39,.28); }
+.bottom-nav { background:#527E64; display:flex; gap:3px; border:none; padding:5px; margin:0 16px 10px; flex-shrink:0; height:62px; position:relative; z-index:10; border-radius:18px; box-shadow:0 6px 16px rgba(45,90,39,.28); }
 .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:4px 2px; border:none; background:transparent; border-radius:12px; transition:background 0.2s; }
 .nav-badge-dot {
   position:absolute; top:4px; right:18%;
@@ -1366,6 +1333,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .nav-icon.nav-icon-pulse { animation: navIconPulse .45s cubic-bezier(.34,1.56,.64,1); display:inline-block; }
 .nav-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.68); text-align:center; line-height:1.12; letter-spacing:-0.1px; max-width:100%; padding:0 1px; }
 .nav-item.active .nav-label { color:#2d5a27; }
+.nav-icon-parcours{color:rgba(255,255,255,.72);display:inline-flex;align-items:center;justify-content:center;}
+.nav-item.active .nav-icon-parcours{color:#2d5a27;}
+.nav-icon-parcours svg{display:block;width:20px;height:20px;}
 .nav-dot { display:none; }
 @keyframes barPulse{0%{box-shadow:0 0 0 0 rgba(74,124,63,0.5)}100%{box-shadow:0 0 0 6px rgba(74,124,63,0)}}
 .prog-pulse{animation:barPulse 0.45s ease-out;}
@@ -1627,6 +1597,11 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 .dash-search-result-item:last-child { border-bottom:none; }
 .dash-search-result-item:active { background:#F5F8F4; }
 .dash-search-result-ic { font-size:15px; flex-shrink:0; margin-top:1px; }
+.search-overlay{position:absolute;inset:0;background:#faf8f4;z-index:400;flex-direction:column;border-radius:34px;overflow:hidden;}
+.search-overlay-bar{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #ece4d6;background:#fff;}
+.search-overlay-bar input{flex:1;border:none;background:none;font-size:15px;outline:none;color:#2d3a1e;font-family:inherit;min-width:0;}
+.search-overlay-close{background:none;border:none;font-size:17px;color:#6a5d4c;cursor:pointer;padding:4px 6px;line-height:1;flex-shrink:0;}
+.search-overlay-results{flex:1;overflow-y:auto;margin:0;border-radius:0;box-shadow:none;background:transparent;padding:6px 6px 16px;}
 .dash-search-result-title { font-size:13px; font-weight:700; color:#2d3a1e; line-height:1.4; }
 .dash-search-result-tag { font-size:11px; font-weight:700; color:#7a9a72; text-transform:uppercase; letter-spacing:.4px; margin-top:1px; }
 .dash-search-result-empty { padding:14px 12px; font-size:12.5px; color:#6a5d4c; text-align:center; }
@@ -1715,7 +1690,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     <div class="gl-src" id="gl-src"></div>
   </div>
 
-  <div class="header" style="background:#6A9E7E;padding:18px 14px 24px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:390;">
+  <div class="header" style="background:#527E64;padding:18px 14px 24px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:390;">
     <button id="header-beta-btn" onclick="switchTab('params',null);setTimeout(()=>openPanel('panel-apropos'),350);" aria-label="Version bêta — à propos" title="Version bêta" style="position:absolute;top:17px;left:20px;background:rgba(201,162,58,.22);border:1px solid rgba(201,162,58,.55);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#f0d890;cursor:pointer;backdrop-filter:blur(4px);z-index:2;">BÊTA</button>
     <button id="params-btn" onclick="openParamsScreen()" aria-label="Ouvrir les paramètres" style="position:absolute;top:14px;right:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:background .2s;" title="Paramètres"><span aria-hidden="true">⚙️</span></button>
     <div class="header-arch-logo" style="font-size:1.22em;">
@@ -2096,7 +2071,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
     <!-- ===== MA MAISON ===== -->
     <div class="screen" id="screen-maison">
-      <div class="page-title">🏠 Ma Maison</div>
+      <div class="page-title" style="justify-content:center;position:relative;padding:0 26px;">🏠 Ma Maison<span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span></div>
       <div class="photo-maison-block">
         <button type="button" class="asbtn photo-maison-preview" id="photo-preview" onclick="document.getElementById('photo-input').click()">
           <img id="photo-img" src="" alt="">
@@ -2581,8 +2556,9 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
     <!-- ===== MON DIAGNOSTIC ===== -->
     <div class="screen" id="screen-diag">
-      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;">
-        <span>🔍 Mon Parcours</span>
+      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;padding:0 26px;">
+        <span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span>
+        <span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" style="vertical-align:-3px;"><path d="M4 16c3 0 4-8 8-8s5 8 8 8" stroke="#2d5a27" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="16" r="2.4" fill="#2d5a27"/><circle cx="12" cy="8" r="2.4" fill="#2d5a27"/><circle cx="20" cy="16" r="2.4" fill="#2d5a27"/></svg> Mon Parcours</span>
         <span onclick="toggleParcoursInfo(event)" role="button" tabindex="0" aria-label="À propos de ce parcours — informations et avertissement" title="À propos de ce parcours" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fdf6e8;border:1.5px solid #c9a23a;color:#8a6a1a;font-size:14px;font-weight:700;font-style:italic;cursor:pointer;flex-shrink:0;font-family:Georgia,'Times New Roman',serif;line-height:1;">i</span>
       </div>
       <!-- Bulle d'info (ex-encart jaune), masquée par défaut, ouverte via le « i » du titre -->
@@ -3727,7 +3703,8 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 
     <!-- ===== MON DOSSIER ===== -->
     <div class="screen" id="screen-dossier">
-      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+      <div class="page-title" style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;padding:0 26px;">
+        <span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span>
         <span>📁 Mon Dossier</span>
         <span onclick="toggleInfoBubble('dossier-info-bubble', event)" role="button" tabindex="0" aria-label="À propos de ce dossier — informations et avertissement" title="À propos de ce dossier" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fdf6e8;border:1.5px solid #c9a23a;color:#8a6a1a;font-size:14px;font-weight:700;font-style:italic;cursor:pointer;flex-shrink:0;font-family:Georgia,'Times New Roman',serif;line-height:1;">i</span>
       </div>
@@ -3834,30 +3811,14 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
     <!-- ===== ACCUEIL (ex tableau de bord) ===== -->
     <div class="screen" id="screen-accueil">
 
-      <div class="page-title" style="justify-content:space-between;">
-        <span id="dash-greeting-title" style="font-size:20px;font-weight:800;color:#1a2a0e;">📊 Tableau de bord</span>
-        <span id="dash-search-toggle" onclick="toggleDashSearch()" style="cursor:pointer;font-size:16px;flex-shrink:0;">🔍</span>
+      <div class="page-title" style="justify-content:center;position:relative;padding:0 26px;">
+        <span id="dash-greeting-title" style="font-size:16px;font-weight:700;color:#2d3a1e;">📊 Tableau de bord</span>
+        <span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span>
       </div>
 
-      <!-- RECHERCHE UNIFIÉE — repliée par défaut, se déploie au clic sur
-           la loupe en haut de l'écran. Interroge glossaire + FAQ Cat Nat
-           + étapes du parcours en une seule barre. -->
-      <div class="dash-search-wrap" id="dash-search-wrap" style="display:none;">
-        <span class="dash-search-icon">🔍</span>
-        <input type="text" class="dash-search-input" id="dash-search-input"
-               placeholder="Rechercher un terme, une question, une étape…"
-               oninput="dashSearchUnified(this.value)">
-      </div>
-      <div class="dash-search-results" id="dash-search-results"></div>
 
-      <!-- MESSAGE RASSURANT / ADAPTATIF — change de ton selon l'activité
-           récente et le profil. Sert d'ancre émotionnelle avant tout le
-           reste de l'écran, particulièrement pour les premiers passages. -->
-      <div class="dash-reassurance-banner" id="dash-reassurance-banner"></div>
-
-      <!-- OÙ EN ÊTES-VOUS ? — frise des 5 grandes phases, situe l'assuré -->
+      <!-- TIMELINE DES 5 GRANDES PHASES — adaptée au profil (phases déjà passées en pointillé) -->
       <div class="dash-steps-wrap">
-        <div class="dash-steps-label">Où en êtes-vous&nbsp;?</div>
         <div class="dash-timeline" id="dash-timeline">
           <div class="dash-timeline-step" data-step="constat">
             <div class="dash-timeline-dot">🔍</div>
@@ -3892,103 +3853,90 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
       <!-- DERNIÈRE ACTION EFFECTUÉE — renforcement positif -->
       <div class="dash-last-action" id="dash-last-action" style="display:none;"></div>
 
-      <div class="dash-card" id="dash-profil-card">
-        <div class="dash-card-title" id="dash-main-card-title">Mon profil de situation</div>
-        <div id="dash-profil-empty" style="display:none;">
+      <div id="dash-profil-card">
+        <div id="dash-profil-empty" class="dash-card" style="display:none;">
+          <div class="dash-card-title" id="dash-main-card-title">Mon profil de situation</div>
           <div style="font-size:13px;color:#7a8a6a;margin-bottom:10px;line-height:1.5;text-align:left;">Votre parcours s'adapte à votre situation. Choisissez le profil qui correspond à votre démarche actuelle.</div>
 
           <button type="button" class="asbtn profil-card p1" onclick="dashSelectProfil(1)">
-            <div class="profil-card-bg"></div>
-            <div class="profil-card-top">
-              <div class="profil-card-ic">1</div>
-              <div class="profil-card-body">
-                <div class="profil-card-tag">PROFIL</div>
-                <div class="profil-card-pill">Étapes 1 à 12</div>
-              </div>
+            <div class="profil-card-num">1</div>
+            <div class="profil-card-content">
+              <span class="profil-card-pill">Étapes 1 à 12</span>
+              <div class="profil-card-title">Je viens de constater une fissure</div>
+              <div class="profil-card-sub">Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</div>
             </div>
-            <div class="profil-card-divider"></div>
-            <div class="profil-card-title">Je viens de constater une fissure</div>
-            <div class="profil-card-sub">Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</div>
           </button>
 
           <button type="button" class="asbtn profil-card p2" onclick="dashSelectProfil(2)">
-            <div class="profil-card-bg"></div>
-            <div class="profil-card-top">
-              <div class="profil-card-ic">2</div>
-              <div class="profil-card-body">
-                <div class="profil-card-tag">PROFIL</div>
-                <div class="profil-card-pill">À partir de l'étape 4</div>
-              </div>
+            <div class="profil-card-num">2</div>
+            <div class="profil-card-content">
+              <span class="profil-card-pill">À partir de l'étape 4</span>
+              <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
+              <div class="profil-card-sub">Mon sinistre est déclaré mais ma commune n'est pas encore reconnue. Je prépare mon dossier en attendant.</div>
             </div>
-            <div class="profil-card-divider"></div>
-            <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
-            <div class="profil-card-sub">Mon sinistre est déclaré mais ma commune n'est pas encore reconnue. Je prépare mon dossier en attendant.</div>
           </button>
 
           <button type="button" class="asbtn profil-card p3" onclick="dashSelectProfil(3)">
-            <div class="profil-card-bg"></div>
-            <div class="profil-card-top">
-              <div class="profil-card-ic">3</div>
-              <div class="profil-card-body">
-                <div class="profil-card-tag">PROFIL</div>
-                <div class="profil-card-pill">À partir de l'étape 10</div>
-              </div>
+            <div class="profil-card-num">3</div>
+            <div class="profil-card-content">
+              <span class="profil-card-pill">À partir de l'étape 10</span>
+              <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
+              <div class="profil-card-sub">L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</div>
             </div>
-            <div class="profil-card-divider"></div>
-            <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
-            <div class="profil-card-sub">L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</div>
           </button>
 
-          <button class="quiz-orientation-trigger" onclick="quizScrollToCards()">
-            🤔 <span>Je ne sais pas quel profil choisir — voir les descriptions</span>
-          </button>
         </div>
         <div id="dash-profil-filled" style="display:none;">
-          <!-- 1 · Mon profil (chip autonome : numéro + titre + étape de départ + changer) -->
-          <div style="display:flex;align-items:flex-start;gap:10px;">
-            <div id="dash-profil-icon" style="font-size:22px;flex-shrink:0;line-height:1.3;"></div>
-            <div style="flex:1;">
-              <div id="dash-profil-num" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
-              <div id="dash-profil-title" style="font-size:13.5px;font-weight:800;color:#1a2a0e;line-height:1.35;margin-bottom:3px;"></div>
-              <div id="dash-profil-sub" style="font-size:12.5px;color:#7a8a6a;line-height:1.5;"></div>
-            </div>
-          </div>
-          <span class="dash-profil-pill" id="dash-profil-pill" style="margin-top:8px;display:inline-block;"></span>
-          <button onclick="dashChangerProfil()" style="display:block;width:100%;margin-top:10px;padding:8px 12px;background:#f0ece4;border:none;border-radius:9px;font-size:12.5px;font-weight:700;color:#5a6a52;cursor:pointer;font-family:inherit;">🔄 Changer de profil</button>
 
-          <!-- 2 · À FAIRE MAINTENANT : d'abord la phase administrative (Ma Maison), puis le lancement du parcours -->
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #efeae1;">
-            <div style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">À faire maintenant</div>
-            <!-- a · D'abord : compléter le dossier administratif (Ma Maison) -->
-            <div id="dash-todo-card" style="display:none;margin-bottom:12px;">
-              <div style="font-size:11.5px;font-weight:700;color:#7a8a6a;margin-bottom:6px;">📋 D'abord, complétez votre dossier :</div>
-              <div id="dash-todo-list"></div>
+          <!-- CHIP 1 · Mon profil (numéro + titre + étape de départ + changer) -->
+          <div class="dash-card">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div id="dash-profil-icon" style="font-size:22px;flex-shrink:0;line-height:1.3;"></div>
+              <div style="flex:1;">
+                <div id="dash-profil-num" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
+                <div id="dash-profil-title" style="font-size:13.5px;font-weight:800;color:#1a2a0e;line-height:1.35;margin-bottom:3px;"></div>
+                <div id="dash-profil-sub" style="font-size:12.5px;color:#7a8a6a;line-height:1.5;"></div>
+              </div>
             </div>
-            <!-- b · Transition vers le parcours (seulement s'il reste des tâches administratives) -->
-            <div id="dash-parcours-cue" style="display:none;font-size:11.5px;font-weight:700;color:#2d5a27;margin-bottom:6px;">👇 Puis, débutez votre parcours :</div>
-            <!-- c · Action parcours -->
+            <span class="dash-profil-pill" id="dash-profil-pill" style="margin-top:8px;display:inline-block;"></span>
+            <button onclick="dashChangerProfil()" style="display:block;width:100%;margin-top:10px;padding:8px 12px;background:#f0ece4;border:none;border-radius:9px;font-size:12.5px;font-weight:700;color:#5a6a52;cursor:pointer;font-family:inherit;">🔄 Changer de profil</button>
+          </div>
+
+          <!-- CHIP 2 · À faire maintenant (visible seulement s'il reste des informations à compléter) -->
+          <div class="dash-card" id="dash-todo-card" style="display:none;">
+            <div style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 À faire maintenant</div>
+            <div style="font-size:11.5px;font-weight:700;color:#7a8a6a;margin-bottom:6px;">Avant de débuter votre parcours, complétez les informations ci-dessous.</div>
+            <div id="dash-todo-list"></div>
+          </div>
+
+          <!-- CHIP 3 · Débuter votre parcours + bulle verte -->
+          <div class="dash-card">
+            <div id="dash-parcours-cue" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Débutez votre parcours</div>
             <button class="dash-cockpit" id="dash-cockpit" onclick="dashCockpitAction()" aria-label="Votre prochaine action">
-              <div class="dash-cockpit-label">👉 VOTRE PROCHAINE ÉTAPE</div>
+              <div class="dash-cockpit-label">VOTRE PROCHAINE ÉTAPE</div>
               <div class="dash-cockpit-title" id="dash-cockpit-title">Observation d'une fissure</div>
               <div class="dash-cockpit-sub" id="dash-cockpit-sub">Étape 1 de votre parcours</div>
               <span class="dash-cockpit-cta" id="dash-cockpit-cta">Commencer →</span>
             </button>
           </div>
 
-          <!-- 3 · Avancement (récapitulatif) -->
-          <div style="display:flex;align-items:center;gap:11px;margin-top:14px;padding-top:12px;border-top:1px solid #efeae1;">
-            <svg class="dash-progress-ring" viewBox="0 0 54 54">
-              <circle cx="27" cy="27" r="22" fill="none" stroke="#eee" stroke-width="5"/>
-              <circle id="dash-progress-circle" cx="27" cy="27" r="22" fill="none" stroke="#1a3a6e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138" transform="rotate(-90 27 27)"/>
-            </svg>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:10.5px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Avancement de votre parcours</div>
-              <div style="display:flex;align-items:baseline;gap:8px;">
-                <span class="dash-progress-pct" id="dash-progress-pct">0%</span>
-                <span class="dash-progress-label" id="dash-progress-label" style="font-size:12px;color:#7a8a6a;line-height:1.3;">Aucune étape complétée</span>
+          <!-- CHIP 4 · Avancement de votre parcours -->
+          <div class="dash-card">
+            <div style="display:flex;align-items:center;gap:11px;">
+              <svg class="dash-progress-ring" viewBox="0 0 54 54">
+                <circle cx="27" cy="27" r="22" fill="none" stroke="#eee" stroke-width="5"/>
+                <circle id="dash-progress-circle" cx="27" cy="27" r="22" fill="none" stroke="#1a3a6e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138" transform="rotate(-90 27 27)"/>
+              </svg>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:10.5px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">📈 Avancement de votre parcours</div>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span class="dash-progress-pct" id="dash-progress-pct">0%</span>
+                  <span class="dash-progress-label" id="dash-progress-label" style="font-size:12px;color:#7a8a6a;line-height:1.3;">Aucune étape complétée</span>
+                </div>
               </div>
             </div>
           </div>
+
         </div>
       </div>
 
@@ -4033,15 +3981,10 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </button>
       </div>
 
-      <!-- BOUTON ÉTAPE SUIVANTE — Ma Maison -->
-      <button class="btn-next-tab" onclick="switchTab('maison', document.querySelectorAll('.nav-item')[1])">
-        🏠 Étape suivante — Ma Maison
-      </button>
-
     </div>
 
     <div class="screen" id="screen-catnat">
-      <div class="page-title">📚 Ressources & Régime Cat Nat</div>
+      <div class="page-title" style="justify-content:center;position:relative;padding:0 26px;">📚 Ressources & Régime Cat Nat<span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span></div>
       <div class="catnat-hero">
         <div class="catnat-hero-text">Cet onglet vous présente le fonctionnement du régime des catastrophes naturelles — ce qu'il couvre, comment il s'active, et ce que vous pouvez attendre de votre assureur. Vous y trouverez également les évolutions récentes de la réglementation ainsi que les réponses aux questions les plus fréquentes posées par les assurés.</div>
       </div>
@@ -5219,7 +5162,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         <div class="param-section-title">💬 Aide &amp; support</div>
 
         <!-- Storytelling -->
-        <div class="param-row" style="flex-wrap:wrap;gap:0;">
+        <div class="param-row" style="flex-wrap:wrap;gap:12px;">
           <div class="param-icon">📖</div>
           <div class="param-info">
             <div class="param-label">Guide de démarrage</div>
@@ -5236,7 +5179,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Tutoriel -->
-        <div class="param-row" style="flex-wrap:wrap;gap:0;">
+        <div class="param-row" style="flex-wrap:wrap;gap:12px;">
           <div class="param-icon">🎓</div>
           <div class="param-info">
             <div class="param-label">Tutoriel guidé</div>
@@ -5253,7 +5196,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Popup explicative Cat Nat -->
-        <div class="param-row" style="flex-wrap:wrap;gap:0;">
+        <div class="param-row" style="flex-wrap:wrap;gap:12px;">
           <div class="param-icon">⚖️</div>
           <div class="param-info">
             <div class="param-label">Popup « Le régime Cat Nat »</div>
@@ -5266,7 +5209,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
         </div>
 
         <!-- Popup de consentement Mon Parcours -->
-        <div class="param-row" style="flex-wrap:wrap;gap:0;border-bottom:1px solid #ece8e0;">
+        <div class="param-row" style="flex-wrap:wrap;gap:12px;border-bottom:1px solid #ece8e0;">
           <div class="param-icon">📋</div>
           <div class="param-info">
             <div class="param-label">Popup « Avant de commencer »</div>
@@ -5313,10 +5256,18 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   <nav class="bottom-nav" role="navigation" aria-label="Navigation principale">
     <button class="nav-item active" id="nav-item-accueil" aria-label="Accueil" onclick="switchTab('accueil',this,'nav')"><span class="nav-icon" aria-hidden="true" style="position:relative;">🧭<span class="nav-progress-pop" id="nav-progress-pop"></span></span><span class="nav-label">Accueil</span><div class="nav-dot"></div></button>
     <button class="nav-item" aria-label="Ma Maison" onclick="switchTab('maison',this)"><span class="nav-icon" aria-hidden="true">🏠</span><span class="nav-label">Maison</span><div class="nav-dot"></div></button>
-    <button class="nav-item" aria-label="Mon Parcours" onclick="switchTab('diag',this,'nav')"><span class="nav-icon" aria-hidden="true">🔍</span><span class="nav-label">Parcours</span><div class="nav-dot"></div></button>
+    <button class="nav-item" aria-label="Mon Parcours" onclick="switchTab('diag',this,'nav')"><span class="nav-icon nav-icon-parcours" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 16c3 0 4-8 8-8s5 8 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="16" r="2.3" fill="currentColor"/><circle cx="12" cy="8" r="2.3" fill="currentColor"/><circle cx="20" cy="16" r="2.3" fill="currentColor"/></svg></span><span class="nav-label">Parcours</span><div class="nav-dot"></div></button>
     <button class="nav-item" aria-label="Mon Dossier" onclick="switchTab('dossier',this)"><span class="nav-icon" aria-hidden="true">📁</span><span class="nav-label">Dossier</span><div class="nav-dot"></div></button>
     <button class="nav-item" aria-label="Je m'informe" onclick="switchTab('catnat',this,'nav')"><span class="nav-icon" aria-hidden="true">⚖️</span><span class="nav-label">Infos</span><div class="nav-dot"></div></button>
   </nav>
+  <div id="search-overlay" class="search-overlay" style="display:none;" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()" ontouchend="event.stopPropagation()">
+    <div class="search-overlay-bar">
+      <span style="font-size:16px;flex-shrink:0;">🔍</span>
+      <input id="dash-search-input" type="text" autocomplete="off" placeholder="Rechercher un terme, une question, une étape…" oninput="dashSearchUnified(this.value)">
+      <button onclick="closeSearch()" class="search-overlay-close" aria-label="Fermer la recherche">✕</button>
+    </div>
+    <div id="dash-search-results" class="dash-search-results search-overlay-results"></div>
+  </div>
 </div>
 
 <script>
@@ -5739,20 +5690,24 @@ function quizScrollToCards(){
 }
 
 
-function toggleDashSearch(){
-  const wrap = document.getElementById('dash-search-wrap');
+function openSearch(){
+  const ov = document.getElementById('search-overlay');
+  if(!ov) return;
+  ov.style.display = 'flex';
   const input = document.getElementById('dash-search-input');
-  if(!wrap) return;
-  const isHidden = wrap.style.display === 'none';
-  wrap.style.display = isHidden ? 'block' : 'none';
-  if(isHidden){
-    setTimeout(() => input?.focus(), 100);
-  } else {
-    if(input) input.value = '';
-    const results = document.getElementById('dash-search-results');
-    if(results){ results.classList.remove('visible'); results.innerHTML = ''; }
-  }
+  const results = document.getElementById('dash-search-results');
+  if(input){ input.value = ''; setTimeout(() => input.focus(), 80); }
+  if(results){ results.classList.remove('visible'); results.innerHTML = ''; }
 }
+function closeSearch(){
+  const ov = document.getElementById('search-overlay');
+  if(ov) ov.style.display = 'none';
+  const input = document.getElementById('dash-search-input');
+  if(input) input.value = '';
+  const results = document.getElementById('dash-search-results');
+  if(results){ results.classList.remove('visible'); results.innerHTML = ''; }
+}
+function toggleDashSearch(){ openSearch(); }
 
 let _dashSearchTimer = null;
 function dashSearchUnified(query){
@@ -5845,12 +5800,12 @@ function _runDashSearch(query){
   resultsBox.classList.add('visible');
 }
 function closeAllDashSearchAndGo(){
+  const ov = document.getElementById('search-overlay');
+  if(ov) ov.style.display = 'none';
   const input = document.getElementById('dash-search-input');
   const resultsBox = document.getElementById('dash-search-results');
-  const wrap = document.getElementById('dash-search-wrap');
   if(input) input.value = '';
   if(resultsBox){ resultsBox.classList.remove('visible'); resultsBox.innerHTML = ''; }
-  if(wrap) wrap.style.display = 'none';
 }
 
 const CHECKLIST_JOURJ_ITEMS = [
@@ -8477,7 +8432,7 @@ function shareQRCode(){
   left:auto; right:auto; bottom:auto;
   width:auto;
   height:34px;
-  margin:0 10px 4px;
+  margin:0 16px 4px;
   overflow:hidden;
   border-radius:14px;
   background:#e0f0d8;
@@ -8498,8 +8453,8 @@ function shareQRCode(){
   cursor:default;
   position:absolute;
   bottom:80px;
-  left:10px;
-  right:10px;
+  left:16px;
+  right:16px;
   width:auto;
   background:rgba(72,130,65,.9);
   border-color:transparent;
@@ -9140,10 +9095,18 @@ function toggleSoundParam(cb){
   }
 }
 
+/* Applique l'echelle de texte via zoom sur les 5 ecrans principaux.
+   Les polices de l'app sont en px : un font-size % sur .phone ne cascade pas.
+   Le zoom agrandit le texte ET refait couler le contenu dans la largeur fixe
+   du telephone (pas de debordement horizontal), la bottom nav restant intacte. */
+function applyTextScale(scale){
+  var z = (scale && scale !== 1) ? scale : '';
+  document.querySelectorAll('.screen').forEach(function(s){ s.style.zoom = z; });
+}
 function setTaille(btn, label, scale){
   document.querySelectorAll('.taille-opt').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById('screen-params').closest('.phone').style.fontSize = (scale * 100) + '%';
+  applyTextScale(scale);
   localStorage.setItem('argicare-taille', scale);
   const display = document.getElementById('taille-display');
   if(display) display.textContent = label;
@@ -9220,8 +9183,15 @@ window.addEventListener('load', () => {
   }
   const scale = parseFloat(localStorage.getItem('argicare-taille') || '1');
   if(scale !== 1){
-    const phone = document.querySelector('.phone');
-    if(phone) phone.style.fontSize = (scale * 100) + '%';
+    applyTextScale(scale);
+    // Refleter le choix enregistre dans le panneau et sur la ligne Parametres
+    const tailleMap = {'0.9':'Petite','1':'Normale','1.1':'Grande','1.2':'Très grande'};
+    const tailleLbl = tailleMap[String(scale)];
+    const tailleDisp = document.getElementById('taille-display');
+    if(tailleDisp && tailleLbl) tailleDisp.textContent = tailleLbl;
+    document.querySelectorAll('.taille-opt').forEach(function(b){
+      b.classList.toggle('active', parseFloat(b.getAttribute('data-scale')) === scale);
+    });
   }
   if(localStorage.getItem('argicare-dark') === '1'){
     document.querySelector('.phone')?.classList.add('dark');
@@ -10108,22 +10078,43 @@ function refreshDashboard(){
       indemnisation: [13,13], travaux: [14,14]
     };
     const phaseOrder = ['constat','declaration','expertise','indemnisation','travaux'];
-    const currentStepNum = nextStepIndex || steps.length;
+    // Phase de depart selon le profil : les phases situees avant sont "recommandees"
+    // (deja passees pour ce profil) et s'affichent en pointille, comme dans Mon Parcours.
+    const startPhaseByProfil = { '1':'constat', '2':'declaration', '3':'expertise' };
+    const _tp = localStorage.getItem('argicare-profil');
+    const startPhase = startPhaseByProfil[_tp] || 'constat';
+    const startIdx = phaseOrder.indexOf(startPhase);
+    // Etape active du parcours (position). 999 = parcours termine (toutes les phases faites).
+    const currentStepNum = nextStepIndex || 999;
     let currentPhase = null;
-    phaseOrder.forEach(phase => {
-      const [start, end] = phaseRanges[phase];
+    phaseOrder.forEach((phase, idx) => {
       const el = document.querySelector('.dash-timeline-step[data-step="' + phase + '"]');
       if(!el) return;
-      const phaseDone = completedCount >= end;
-      const phaseCurrent = currentStepNum >= start && currentStepNum <= end && !phaseDone;
-      el.classList.toggle('done', phaseDone);
-      el.classList.toggle('current', phaseCurrent);
-      if(phaseCurrent) currentPhase = phase;
+      el.classList.remove('skipped','done','current');
+      if(idx < startIdx){
+        el.classList.add('skipped');
+        return;
+      }
+      const [start, end] = phaseRanges[phase];
+      // "Fait" (vert) = l'etape active a depasse la phase ; "courant" (ambre) = on y est.
+      // On se base sur l'etape active et non sur completedCount, car certaines etapes
+      // sans champ sont auto-completees et marqueraient a tort la phase de depart "faite".
+      const phaseDone = currentStepNum > end;
+      const phaseCurrent = currentStepNum >= start && currentStepNum <= end;
+      if(phaseDone) el.classList.add('done');
+      else if(phaseCurrent){ el.classList.add('current'); currentPhase = phase; }
     });
+    // Filet de securite : surligner la phase de depart si aucune phase courante trouvee.
+    if(!currentPhase){
+      const startEl = document.querySelector('.dash-timeline-step[data-step="' + startPhase + '"]');
+      if(startEl && !startEl.classList.contains('done')) startEl.classList.add('current');
+    }
     document.querySelectorAll('.dash-timeline-line').forEach((line, i) => {
       const phaseBefore = phaseOrder[i];
       const [, endBefore] = phaseRanges[phaseBefore];
-      const isDone = completedCount >= endBefore;
+      // Ligne verte seulement si la phase precedente fait partie du parcours du profil
+      // (pas une phase "recommandee" en pointille) et que l'etape active l'a depassee.
+      const isDone = (i >= startIdx) && currentStepNum > endBefore;
       const wasDone = line.classList.contains('done');
       line.classList.toggle('done', isDone);
       if(isDone && !wasDone){
@@ -10156,21 +10147,18 @@ function refreshDashboard(){
     keyFields.forEach(f => {
       const el = document.getElementById(f.id);
       if(el && (!el.value || !el.value.trim())){
-        todos.push({icon:'🏠', label:f.label, tab:f.tab});
+        todos.push({icon:'🏠', label:f.label, tab:f.tab, id:f.id});
       }
     });
     // La prochaine étape du parcours est déjà mise en avant par l'action
     // principale (bloc vert) ; le PDF reste accessible depuis la bannière de
     // l'Accueil et l'onglet Mon Dossier : on ne les répète pas ici.
-    const cue = document.getElementById('dash-parcours-cue');
     if(todos.length === 0){
       card.style.display = 'none';
-      if(cue) cue.style.display = 'none';
     } else {
       card.style.display = 'block';
-      if(cue) cue.style.display = 'block';
       list.innerHTML = todos.slice(0, 3).map(t =>
-        '<div class="dash-todo-item" onclick="dashQuickAction(\'' + t.tab + '\')">' +
+        '<div class="dash-todo-item" onclick="dashGoToField(\'' + t.tab + '\',\'' + t.id + '\')">' +
         '<span class="dash-todo-ic">' + t.icon + '</span>' +
         '<span class="dash-todo-text">' + t.label + '</span>' +
         '<span class="dash-todo-arrow">›</span></div>'
@@ -10392,10 +10380,30 @@ function refreshStepLocks(){
 }
 
 function dashChangerProfil(){
-  const emptyBlock = document.getElementById('dash-profil-empty');
-  const filledBlock = document.getElementById('dash-profil-filled');
-  if(emptyBlock) emptyBlock.style.display = 'block';
-  if(filledBlock) filledBlock.style.display = 'none';
+  // L'utilisateur veut re-choisir son profil : on efface le profil courant pour
+  // que les tuiles de selection ET la timeline "Ou en etes-vous" repartent d'un
+  // etat coherent (depart du parcours), au lieu de conserver le surlignage du
+  // profil precedent (ex. Declaration en cours alors que rien n'est selectionne).
+  localStorage.removeItem('argicare-profil');
+  _currentProfil = null;
+  if(typeof refreshStepLocks === 'function') refreshStepLocks();
+  if(typeof refreshDashboard === 'function') refreshDashboard();
+}
+
+// Depuis la liste "A faire maintenant" : rejoint le champ exact mentionne,
+// ouvre sa section accordeon et le surligne (plutot que la section entiere).
+function dashGoToField(tab, fieldId){
+  closeDashboard();
+  const idx = {accueil:0, maison:1, diag:2, dossier:3, catnat:4}[tab] ?? 1;
+  switchTab(tab, document.querySelectorAll('.nav-item')[idx]);
+  setTimeout(() => {
+    const field = document.getElementById(fieldId);
+    if(!field){ if(tab === 'maison') resumeMaison(); return; }
+    const section = field.closest('.section-block');
+    if(section && !section.classList.contains('open')) toggleAccordion(section.id);
+    const group = field.closest('.form-group') || field;
+    scrollAndHighlight(group, 'Commencez ici', group);
+  }, 500);
 }
 
 function dashQuickAction(tab){
