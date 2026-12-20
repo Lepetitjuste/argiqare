@@ -41,15 +41,16 @@
   /* NAV (Apple-slim, blurred) */
   nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:46px;max-width:1020px;margin:0 auto;padding:0 24px}
-  .brand{font-size:19px;font-weight:600;letter-spacing:-.02em}
+  .brand{font-size:24px;font-weight:600;letter-spacing:-.02em}
   .brand b{color:var(--gold);font-weight:600}
   .nav-links{display:flex;gap:30px}
   .nav-links a{font-size:12.5px;color:#444;font-weight:400}
   .nav-links a:hover{color:var(--ink)}
-  .nav-cta{font-size:12.5px;color:var(--green);font-weight:500}
+  .nav-cta{font-size:12.5px;color:#fff;background:var(--green);font-weight:600;padding:7px 15px;border-radius:980px;transition:background .2s,transform .15s}
+  .nav-cta:hover{background:var(--green-d);transform:scale(1.03)}
 
   /* HERO */
-  .hero{text-align:center;padding:70px 0 0;background:var(--white)}
+  .hero{text-align:center;padding:48px 0 0;background:var(--white)}
   .hero h1{font-size:clamp(40px,5.6vw,64px);font-weight:600;letter-spacing:-.03em;line-height:1.06;max-width:16em;margin:0 auto}
   .hero .sub{font-size:clamp(19px,2.4vw,26px);font-weight:400;color:var(--ink2);max-width:24em;margin:18px auto 0;letter-spacing:-.01em}
   .hero .acts{display:flex;gap:26px;justify-content:center;align-items:center;margin-top:28px}
@@ -58,7 +59,7 @@
   .hero-shot::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:120%;height:60px;background:radial-gradient(ellipse at center,rgba(0,0,0,.08),transparent 70%);z-index:-1}
 
   /* generic big section */
-  .sec{text-align:center;padding:96px 0}
+  .sec{text-align:center;padding:60px 0}
   .sec.grey{background:var(--grey)}
   .sec h2{font-size:clamp(30px,4vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:15em;margin:0 auto}
   .sec h2 .m{color:var(--ink2)}
@@ -76,7 +77,7 @@
   .tile img{width:210px;margin:34px auto 0;border-radius:18px 18px 0 0;box-shadow:0 20px 50px -24px rgba(0,0,0,.5)}
 
   /* reassurance row */
-  .reassure{background:var(--white);padding:84px 0;border-top:1px solid var(--line)}
+  .reassure{background:var(--white);padding:54px 0;border-top:1px solid var(--line)}
   .re-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:860px;margin:0 auto;text-align:center}
   .re .ic{font-size:26px;margin-bottom:14px}
   .re h4{font-size:19px;font-weight:600;margin-bottom:6px;letter-spacing:-.01em}
@@ -87,7 +88,7 @@
   .rv.in{opacity:1;transform:none}
 
   /* final CTA */
-  .final{text-align:center;padding:104px 0;background:var(--grey)}
+  .final{text-align:center;padding:64px 0;background:var(--grey)}
   .final h2{font-size:clamp(32px,4.4vw,52px);font-weight:600;letter-spacing:-.03em;max-width:14em;margin:0 auto 10px}
   .final p{font-size:19px;color:var(--ink2);margin-bottom:26px}
 
@@ -102,12 +103,12 @@
     .duo{grid-template-columns:1fr}
     .re-grid{grid-template-columns:1fr;gap:34px}
     .nav-links{display:none}
-    .sec{padding:72px 0}
+    .sec{padding:44px 0}
   }
   @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
   /* CARROUSEL */
-  .carousel-sec{padding:72px 0 100px;background:var(--grey);text-align:center}
-  .c-title{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;margin-bottom:42px}
+  .carousel-sec{padding:50px 0 60px;background:var(--grey);text-align:center}
+  .c-title{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;margin-bottom:28px}
   .carousel{overflow:hidden}
   .track{display:flex;gap:26px;padding:6px 0 26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .track::-webkit-scrollbar{display:none}
@@ -178,6 +179,7 @@
     <h1>L'accompagnement, pas à pas.</h1>
     <p class="sub">ArgiQare est un outil administratif qui vous accompagne dans la gestion de votre dossier, sans valeur juridique. Il vous guide pas à pas, à votre rythme, sans jargon.</p>
     <div class="acts">
+      <a class="pill" href="app.html">Installer ArgiQare</a>
       <a class="link" href="#parcours">Découvrir</a>
     </div>
   </div>
