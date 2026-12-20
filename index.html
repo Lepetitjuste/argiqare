@@ -124,9 +124,9 @@
   .dot.on{background:var(--green);width:22px;border-radius:4px}
   /* TIMELINE ÉDITORIALE */
   .t5{max-width:680px;margin:32px auto 0;position:relative;text-align:left}
-  .t5-curve{position:absolute;left:0;top:22px;bottom:22px;width:40px;height:auto;pointer-events:none;z-index:0}
+  .t5::before{content:"";position:absolute;left:9px;top:30px;bottom:30px;width:2px;background:var(--line)}
   .t5-row{position:relative;display:grid;grid-template-columns:140px 1fr;gap:24px;align-items:center;padding:17px 0 17px 36px}
-  .t5-row::before{content:"";position:absolute;left:3px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold)}
+  .t5-row::before{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold)}
   .t5-no{display:flex;flex-direction:column;align-items:flex-start}
   .t5-pre{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.3;margin-bottom:5px}
   .t5-big{font-size:38px;font-weight:600;color:var(--green);line-height:.9;letter-spacing:-.03em}
@@ -186,7 +186,6 @@
     <h2>Dites-nous où vous en êtes.<br><span class="m">Le reste s'adapte.</span></h2>
     <p class="sub">Choisissez le profil qui vous ressemble. Le parcours s'ouvre exactement là où il faut.</p>
     <div class="t5">
-      <svg class="t5-curve" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true"><path d="M9 8 C 22 58, 22 98, 9 150 C 22 202, 22 242, 9 292" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></svg>
       <div class="t5-row rv">
         <div class="t5-no"><span class="t5-pre">Étape</span><span class="t5-big">1</span></div>
         <div class="t5-body"><h3>Je viens de constater une fissure</h3><p>Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</p></div>
