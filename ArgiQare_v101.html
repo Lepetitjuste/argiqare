@@ -608,7 +608,7 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .privacy-shield {
   position:absolute; inset:0; z-index:9999;
-  background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%);
+  background:#527E64;
   backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:12px; opacity:0; pointer-events:none;
@@ -1957,7 +1957,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="story-center">
         <div class="story-step-label">Pour qui ?</div>
         <div class="story-title">Vous êtes propriétaire d'une maison<br>située dans une zone <em style="color:#f5a623;">argileuse</em></div>
-        <div class="story-body">Fissures sur les murs, portes qui coincent, carrelage qui se soulève… ArgiQare vous aide à comprendre si le Retrait-Gonflement des Argiles (RGA) est susceptible d'en être la cause.</div>
+        <div class="story-body">Fissures, portes qui coincent, carrelage qui se soulève… Vous constatez des dégâts sans encore savoir s'ils sont liés au Retrait-Gonflement des Argiles (RGA). ArgiQare vous accompagne pas à pas pour comprendre le phénomène, anticiper vos démarches et rassembler les bonnes pièces. Seul un professionnel pourra établir, au final, si le RGA en est bien la cause.</div>
       </div>
       <div style="position:absolute;bottom:28px;left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;">
         <div style="display:flex;align-items:center;width:100%;gap:10px;">
@@ -5144,7 +5144,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
     <div id="screen-params" style="position:absolute;inset:0;z-index:400;background:white;display:none;flex-direction:column;overflow:hidden;">
       <!-- HEADER FIXE — ne scroll jamais -->
-      <div style="background:linear-gradient(160deg,#1a3a6e 0%,#2d5a27 100%);padding:14px 16px 18px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;align-items:center;gap:10px;position:relative;margin-bottom:4px;flex-shrink:0;">
+      <div style="background:#527E64;padding:14px 16px 18px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;align-items:center;gap:10px;position:relative;margin-bottom:4px;flex-shrink:0;">
         <button onclick="closeParamsScreen()" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:5px 12px;font-size:13.5px;font-weight:700;color:white;cursor:pointer;font-family:inherit;backdrop-filter:blur(4px);">‹ Retour</button>
         <div style="font-size:16px;font-weight:900;color:white;flex:1;text-align:center;letter-spacing:-.2px;">⚙️ Paramètres</div>
         <div style="width:68px;"></div>
@@ -9358,6 +9358,7 @@ function demarrerTutoriel(){
     return;
   }
   document.getElementById('story-overlay').classList.add('hidden');
+  _onboardingFlow = false; // l'utilisateur choisit le tutoriel : on sort proprement du flux d'onboarding
   tutoStep = 0;
   window._tutoActif = true;
   document.querySelector('.phone').dataset.tuto = '1';
