@@ -47,6 +47,9 @@
   }, true);
   document.addEventListener('DOMContentLoaded', function(){ window.__argiReady = true; });
   window.addEventListener('load', function(){ window.__argiReady = true; });
+  // Flux de premiere ouverture (story -> ecran compte). Declares ici (global)
+  // car openStory, authClose et le routage sont dans des blocs <script> distincts.
+  var _onboardingFlow = false, _onboardingSignedIn = false;
 </script>
 
 <!-- ══ PWA ══ -->
@@ -1677,6 +1680,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
     </div>
     <button type="button" class="asbtn auth-skip" onclick="authClose()">Plus tard — continuer sans compte</button>
+    <div style="font-size:11.5px;color:rgba(255,255,255,.5);text-align:center;margin-top:12px;line-height:1.5;">💡 Vous pourrez créer un compte à tout moment<br>depuis Paramètres pour synchroniser vos données.</div>
   </div>
 
   <!-- Barre utilisateur connecté (affichée dans le header quand session active) -->
@@ -5325,12 +5329,13 @@ window.addEventListener('load', () => {
     // La connexion (synchronisation) est différée : elle reste accessible
     // à tout moment depuis Paramètres, mais ne bloque plus l'entrée.
     const routeAfterConsent = (isSignedIn) => {
-      const alreadySeen = localStorage.getItem('argicare-story-seen');
-      if (!alreadySeen) {
-        setTimeout(() => {
-          openStory();
-          localStorage.setItem('argicare-story-seen', '1');
-        }, 600);
+      _onboardingSignedIn = !!isSignedIn;
+      const seen = localStorage.getItem('argicare-story-seen') === '1';
+      const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
+      // Rejouer la story a la 1re ouverture de l'app installee, meme si deja vue au navigateur
+      if (!seen || (standalone && !seenInstalled)) {
+        setTimeout(() => { openStory(true); }, 600);
       } else {
         launchSplash();
       }
@@ -5456,6 +5461,11 @@ function authOpen() {
 function authClose() {
   const a = document.getElementById('screen-auth');
   if(a) a.style.display = 'none';
+  if(_onboardingFlow){
+    // En premiere ouverture : l'ecran compte etait la derniere etape → on entre dans l'app
+    _onboardingFlow = false;
+    setTimeout(()=>{ if(typeof openDashboard === 'function') openDashboard(); }, 200);
+  }
 }
 // Conservé pour compatibilité (anciens appels) : se comporte comme authClose
 function authSkip() { authClose(); }
@@ -5476,6 +5486,7 @@ function authOnSignedIn(session) {
   document.getElementById('auth-user-email').textContent = email;
   if(bar) bar.classList.add('visible');
   showToast('🔒 Connecté : ' + email);
+  if(_onboardingFlow){ _onboardingFlow = false; setTimeout(()=>{ if(typeof openDashboard === 'function') openDashboard(); }, 200); }
 }
 
 function authOnSignedOut() {
@@ -8991,9 +9002,13 @@ function rgpdAccept(){
   // Connexion différée : on entre directement dans l'app après consentement.
   // (La synchronisation reste proposée dans Paramètres.)
   const startFlow = () => {
-    const seen = localStorage.getItem('argicare-story-seen');
-    if(!seen){
-      setTimeout(() => { openStory(); localStorage.setItem('argicare-story-seen','1'); }, 400);
+    // Consentement donne a l'instant = nouvel utilisateur (non connecte).
+    _onboardingSignedIn = false;
+    const seen = localStorage.getItem('argicare-story-seen') === '1';
+    const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
+    if(!seen || (standalone && !seenInstalled)){
+      setTimeout(() => { openStory(true); }, 400);
     } else {
       launchSplash();
     }
@@ -10760,6 +10775,28 @@ const _isInstalled = window.matchMedia('(display-mode: standalone)').matches || 
 // En mode installe : plein ecran (on retire la maquette telephone). Couvre iOS
 // ou le media-query display-mode peut ne pas s'appliquer de maniere fiable.
 if(_isInstalled){ document.documentElement.classList.add('pwa-standalone'); }
+
+// ── Suivi des installations (telechargements) ──
+// Journalise une installation une seule fois par appareil (Supabase table app_installs).
+// On loggue au 1er lancement en mode installe (fiable) et sur l'evenement appinstalled.
+var _installLogged = false;
+function logInstallOnce(){
+  try{
+    if(_installLogged || localStorage.getItem('argicare-install-logged') === '1') return;
+    if(typeof _supabase === 'undefined' || !_supabase) return;
+    _installLogged = true;
+    _supabase.from('app_installs').insert({
+      platform: (navigator.platform || null),
+      user_agent: (navigator.userAgent || '').slice(0, 300)
+    }).then(function(res){
+      if(res && res.error){ _installLogged = false; }
+      else { localStorage.setItem('argicare-install-logged', '1'); }
+    }, function(){ _installLogged = false; });
+  }catch(e){}
+}
+window.addEventListener('appinstalled', logInstallOnce);
+if(_isInstalled){ setTimeout(logInstallOnce, 1500); }
+
 const _installDismissed = localStorage.getItem('argicare-pwa-dismissed');
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault(); _pwaPrompt = e;
@@ -10857,8 +10894,12 @@ function showUpdateBanner(waitingWorker){
 
 let storyCurrent = 0;
 const STORY_TOTAL = 4;
-function openStory(){
-  if(localStorage.getItem('argicare-story-disabled') === '1'){
+// Flux de premiere ouverture : la story est suivie de l'ecran compte (optionnel).
+// _onboardingFlow / _onboardingSignedIn sont declares globalement en tete de page.
+function _isStandaloneMode(){ return window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone; }
+function openStory(onboarding){
+  _onboardingFlow = !!onboarding;
+  if(!onboarding && localStorage.getItem('argicare-story-disabled') === '1'){
     showToast('📖 Guide désactivé — activez-le dans Paramètres › Aide');
     return;
   }
@@ -10866,10 +10907,17 @@ function openStory(){
   storyRefresh();
   document.getElementById('story-overlay').classList.remove('hidden');
   localStorage.setItem('argicare-story-seen', '1');
+  if(_isStandaloneMode()) localStorage.setItem('argicare-story-seen-installed', '1');
 }
 function closeStory(){
   document.getElementById('story-overlay').classList.add('hidden');
-  setTimeout(()=>{ openDashboard(); }, 250);
+  if(_onboardingFlow && !_onboardingSignedIn){
+    // Premiere ouverture : proposer la creation de compte (optionnel, non bloquant)
+    setTimeout(()=>{ if(typeof authOpen === 'function'){ authOpen(); } else { _onboardingFlow = false; openDashboard(); } }, 250);
+  } else {
+    _onboardingFlow = false;
+    setTimeout(()=>{ openDashboard(); }, 250);
+  }
 }
 function storyNext(){
   if(storyCurrent < STORY_TOTAL - 1){ storyCurrent++; storyRefresh(); }
