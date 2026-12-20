@@ -44,8 +44,8 @@
   .brand{font-size:24px;font-weight:600;letter-spacing:-.02em}
   .brand b{color:var(--gold);font-weight:600}
   .nav-links{display:flex;gap:30px}
-  .nav-links a{font-size:12.5px;color:#444;font-weight:400}
-  .nav-links a:hover{color:var(--ink)}
+  .nav-links a{font-size:14.5px;color:var(--green);font-weight:500}
+  .nav-links a:hover{color:var(--green-d)}
   .nav-cta{font-size:12.5px;color:#fff;background:var(--green);font-weight:600;padding:7px 15px;border-radius:980px;transition:background .2s,transform .15s}
   .nav-cta:hover{background:var(--green-d);transform:scale(1.03)}
 
@@ -124,7 +124,7 @@
   .dot.on{background:var(--green);width:22px;border-radius:4px}
   /* TIMELINE ÉDITORIALE */
   .t5{max-width:680px;margin:32px auto 0;position:relative;text-align:left}
-  .t5::before{content:"";position:absolute;left:9px;top:26px;bottom:26px;width:1px;background:var(--grey2)}
+  .t5-curve{position:absolute;left:0;top:22px;bottom:22px;width:40px;height:auto;pointer-events:none;z-index:0}
   .t5-row{position:relative;display:grid;grid-template-columns:140px 1fr;gap:24px;align-items:center;padding:17px 0 17px 36px}
   .t5-row::before{content:"";position:absolute;left:3px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold)}
   .t5-no{display:flex;flex-direction:column;align-items:flex-start}
@@ -177,11 +177,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>L'accompagnement, pas à pas.</h1>
-    <p class="sub">ArgiQare est un outil administratif qui vous accompagne dans la gestion de votre dossier, sans valeur juridique. Il vous guide pas à pas, à votre rythme, sans jargon.</p>
-    <div class="acts">
-      <a class="pill" href="app.html">Installer ArgiQare</a>
-      <a class="link" href="#parcours">Découvrir</a>
-    </div>
+    <p class="sub">ArgiQare est un outil administratif qui n'a pas de valeur juridique, mais qui vous accompagne dans la gestion de votre dossier. Il vous guide pas à pas et à votre rythme, dans un langage accessible.</p>
   </div>
 </header>
 
@@ -190,6 +186,7 @@
     <h2>Dites-nous où vous en êtes.<br><span class="m">Le reste s'adapte.</span></h2>
     <p class="sub">Choisissez le profil qui vous ressemble. Le parcours s'ouvre exactement là où il faut.</p>
     <div class="t5">
+      <svg class="t5-curve" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true"><path d="M9 8 C 22 58, 22 98, 9 150 C 22 202, 22 242, 9 292" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></svg>
       <div class="t5-row rv">
         <div class="t5-no"><span class="t5-pre">Étape</span><span class="t5-big">1</span></div>
         <div class="t5-body"><h3>Je viens de constater une fissure</h3><p>Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</p></div>
@@ -282,14 +279,6 @@
       <div class="re rv"><div class="ic">🔒</div><h4>Privé</h4><p>Vos informations et vos photos restent sur votre appareil, sous votre contrôle.</p></div>
       <div class="re rv"><div class="ic">✦</div><h4>À votre rythme</h4><p>Vous avancez quand vous voulez et reprenez où vous en étiez. Rien ne presse.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <h2>Prêt à y voir clair ?</h2>
-    <p>Commencez quand vous êtes prêt, à votre rythme.</p>
-    <a class="pill" href="app.html">Installer l'application</a>
   </div>
 </section>
 
