@@ -7179,8 +7179,8 @@ function generatePDF(opts){
   const doc=new jsPDF({unit:'mm',format:'a4'});
   const photoDataUrl=localStorage.getItem('argicare-photo-maison')||null;
   const W=210,H=297;
-  const VD=[45,90,39],VL=[235,245,232],OR=[201,162,58],OR2=[245,166,35],
-        WT=[255,255,255],BK=[30,30,30],GY=[100,105,95],LN=[220,216,210],BG=[250,248,244],BL=[26,58,110],CR=[244,241,234],RD=[150,60,50];
+  const VD=[45,90,39],VL=[235,245,232],OR=[201,162,58],OR2=[201,162,58],
+        WT=[255,255,255],BK=[30,30,30],GY=[100,105,95],LN=[220,216,210],BG=[250,248,244],BL=[82,126,100],CR=[244,241,234],RD=[150,60,50];
   const SB=12, ML=SB+6, MR=12, CW=W-ML-MR;
   const COVER=(typeof COVER_STYLE!=='undefined')?COVER_STYLE:4;   // page de garde : style latéral (4) retenu — mettre 4 par 3 pour le certificat
 

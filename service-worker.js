@@ -9,7 +9,7 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.1.47'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.1.48'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
 // Ressources locales indispensables (doivent être mises en cache)
