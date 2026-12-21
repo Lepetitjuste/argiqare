@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════
 //  ArgiQare — Service Worker
-//  Cache offline-first pour une expérience fluide
+//  Cache réseau-d'abord : le réseau prime, le cache est un secours
 //
 //  ⚠️ RÈGLE D'OR : à chaque mise en ligne d'une nouvelle version
 //  de ArgiQare_v101.html, OBLIGATOIREMENT incrémenter APP_VERSION
@@ -9,7 +9,7 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.1.49'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.1.50'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
 // Ressources locales indispensables (doivent être mises en cache)
@@ -62,51 +62,29 @@ self.addEventListener('activate', event => {
   );
 });
 
-// ── FETCH : stratégie réseau-prioritaire pour le HTML principal,
-//    cache-prioritaire pour le reste (libs externes, manifest...) ──
+// ── FETCH : stratégie RÉSEAU D'ABORD pour tout.
+//    Le réseau prime (contenu toujours frais) ; le cache n'est
+//    qu'un secours si une ressource n'est pas joignable. L'app
+//    ne promet plus de fonctionnement hors-ligne.
 self.addEventListener('fetch', event => {
-  const url = event.request.url;
-  const isMainDocument = event.request.destination === 'document';
-
-  if (isMainDocument) {
-    // Pour le fichier HTML principal : toujours essayer le réseau
-    // EN PREMIER, pour détecter une nouvelle version dès que possible.
-    // Le cache ne sert que de filet de secours hors-ligne.
-    event.respondWith(
-      fetch(event.request)
-        .then(networkResponse => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request)
+      .then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200 &&
+            (networkResponse.type === 'basic' || networkResponse.type === 'cors')) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then(cache => {
             cache.put(event.request, responseToCache);
           });
-          return networkResponse;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
-  // Pour le reste (ressources statiques, libs CDN) : cache-first classique
-  event.respondWith(
-    caches.match(event.request)
-      .then(cachedResponse => {
-        if (cachedResponse) return cachedResponse;
-        return fetch(event.request)
-          .then(networkResponse => {
-            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-              const responseToCache = networkResponse.clone();
-              caches.open(CACHE_NAME).then(cache => {
-                cache.put(event.request, responseToCache);
-              });
-            }
-            return networkResponse;
-          })
-          .catch(() => {
-            if (event.request.destination === 'document') {
-              return caches.match('./app.html');
-            }
-          });
+        }
+        return networkResponse;
       })
+      .catch(() => caches.match(event.request).then(cached => {
+        if (cached) return cached;
+        if (event.request.destination === 'document') return caches.match('./app.html');
+        return undefined;
+      }))
   );
 });
 

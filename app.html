@@ -3,7 +3,7 @@
   ArgiQare — Application web progressive (PWA)
   Guide RGA & Catastrophes Naturelles
 
-  © 2026 Adil QSIYER — Tous droits réservés.
+  © 2026 Adil Qsiyer, entrepreneur individuel — Tous droits réservés.
 
   Ce fichier et l'ensemble de son contenu (code source HTML/CSS/JS,
   textes, structure du parcours utilisateur, glossaire, charte
@@ -79,6 +79,12 @@
 // ── Configuration Supabase ──
 // Remplace ces deux valeurs par celles de ton projet Supabase
 // Settings → API → Project URL et anon/public key
+/* Source unique de la version affichée dans l'app (le numéro interne du Service Worker reste séparé) */
+const APP_VERSION_FULL = 'bêta 1.1 — décembre 2026';
+document.addEventListener('DOMContentLoaded', function(){
+  var v = document.getElementById('app-version-line');
+  if (v) v.textContent = 'ArgiQare — ' + APP_VERSION_FULL + ' · © 2026 Adil Qsiyer';
+});
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
 const _supabase = (typeof supabase !== 'undefined')
@@ -290,13 +296,13 @@ select:focus-visible, textarea:focus-visible,
 button, .nav-item, .diag-step-header, .section-header,
 .catnat-tab, .disclaimer-popup-btn, .btn-save, .btn-next-tab,
 .btn-pdf-mini, .profil-card, .va-card, .triage-btn,
-.scan-doc-btn, .acc-loi-header, .cn-faq-q, .param-row,
+.acc-loi-header, .cn-faq-q, .param-row,
 .glossaire-item, .diag-check-item, .face-photo-box,
 .upload-add-btn, .story-nav-btn, .tuto-next-btn {
   -webkit-tap-highlight-color: transparent;
 }
 .btn-save:active, .btn-next-tab:active, .btn-pdf-mini:active,
-.scan-doc-btn:active, .disclaimer-popup-btn:active {
+.disclaimer-popup-btn:active {
   transform: scale(.97);
   opacity: .9;
   transition: transform .08s, opacity .08s;
@@ -359,9 +365,6 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 #georisques-result.visible {
   animation: fadeIn .25s ease both;
-}
-#scan-result-banner[style*="block"] {
-  animation: scaleIn .2s cubic-bezier(.4,0,.2,1) both;
 }
 .acteur-card {
   animation: fadeIn .18s both;
@@ -1761,7 +1764,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <strong>Base légale :</strong> consentement de l'utilisateur (art. 6.1.a RGPD)<br>
         <strong>Durée :</strong> jusqu'à réinitialisation de l'application ou suppression du compte<br>
         <strong>Sous-traitant :</strong> Supabase Inc. (hébergement UE) — uniquement en cas de création de compte<br>
-        <strong>Responsable :</strong> ArgiQare — contact via Paramètres › Support
+        <strong>Responsable de traitement :</strong> Adil Qsiyer, entrepreneur individuel (ArgiQare) — contact via Paramètres › Support
       </div>
       <div class="rgpd-consent-btns">
         <button class="rgpd-btn-refuse" onclick="rgpdRefuse()">Refuser et quitter</button>
@@ -2230,35 +2233,38 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
             <div class="rga-divider"></div>
 
-            <!-- 2. Nature du sol -->
-            <div class="rga-section-title">🪨 Nature du sol argileux</div>
+            <!-- 2. Nature du sol — information générale -->
+            <div style="background:#eef3f8;border:1px solid #c9d6e8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#38506e;line-height:1.55;text-align:left;">
+              ℹ️ Les éléments ci-dessous expliquent le retrait-gonflement des argiles de façon <strong>générale</strong>. Seuls votre <strong>niveau d'aléa</strong> et votre <strong>commune</strong> (ci-dessus) proviennent des données Géorisques de votre adresse. Les caractéristiques exactes de votre terrain (nature précise du sol, profondeur) relèvent d'une étude géotechnique.
+            </div>
+            <div class="rga-section-title">🪨 Les sols argileux et le RGA</div>
             <div class="rga-info-cell-full">
-              <div class="rga-info-label">Type de formation géologique dominante</div>
-              <div class="rga-info-value">Formations argilo-limoneuses à fort potentiel de retrait-gonflement</div>
+              <div class="rga-info-label">De quoi s'agit-il</div>
+              <div class="rga-info-value">Les formations argilo-limoneuses gonflent avec l'humidité et se rétractent en séchant. En se déformant, elles sollicitent les fondations des maisons.</div>
             </div>
             <div class="rga-info-grid">
               <div class="rga-info-cell">
-                <div class="rga-info-label">Teneur en argile</div>
-                <div class="rga-info-value warning">Élevée (&gt; 30 %)</div>
+                <div class="rga-info-label">Ce qui augmente la sensibilité</div>
+                <div class="rga-info-value">Une forte teneur en argile</div>
               </div>
               <div class="rga-info-cell">
-                <div class="rga-info-label">Sensibilité au retrait</div>
-                <div class="rga-info-value warning">Forte</div>
+                <div class="rga-info-label">Zone de sol concernée</div>
+                <div class="rga-info-value">Les premiers mètres sous la surface</div>
               </div>
               <div class="rga-info-cell">
-                <div class="rga-info-label">Profondeur critique</div>
-                <div class="rga-info-value">0 – 3 m</div>
+                <div class="rga-info-label">Mécanisme</div>
+                <div class="rga-info-value">Gonflement puis retrait selon l'humidité</div>
               </div>
               <div class="rga-info-cell">
-                <div class="rga-info-label">Variation volumique</div>
-                <div class="rga-info-value warning">Importante</div>
+                <div class="rga-info-label">Saison critique</div>
+                <div class="rga-info-value">Sécheresses prolongées</div>
               </div>
             </div>
 
             <div class="rga-divider"></div>
 
             <!-- 3. Contexte climatique -->
-            <div class="rga-section-title">🌡️ Contexte climatique & exposition</div>
+            <div class="rga-section-title">🌡️ Le climat et le RGA (contexte national)</div>
             <div class="rga-info-grid">
               <div class="rga-info-cell">
                 <div class="rga-info-label">Épisodes de sécheresse</div>
@@ -2374,7 +2380,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">⚠️</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Votre niveau d'exposition est élevé</strong> dans cette zone. Cela ne veut pas dire que votre maison va forcément être endommagée — mais il vaut mieux surveiller et documenter tout signe inhabituel.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Reportez-vous à votre niveau d'exposition indiqué plus haut.</strong> Un niveau élevé ne signifie pas que votre maison sera forcément endommagée — mais il vaut mieux surveiller et documenter tout signe inhabituel.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">💡</span>
@@ -2400,29 +2406,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <button type="button" class="asbtn section-header" onclick="toggleAccordion('acc-2')"><div class="section-num">2</div>Mon contrat d'assurance<span class="accordion-arrow">›</span></button>
         <div class="section-body">
         
-        <!-- ── SCAN ATTESTATION IA — MASQUÉ EN BETA ──
-             L'appel à l'API Anthropic ne peut pas se faire en sécurité depuis
-             le navigateur (clé exposée + CORS). À réactiver une fois le proxy
-             serveur en place (edge function Supabase) en retirant display:none. -->
-        <div style="display:none;background:linear-gradient(135deg,#e8f0fe,#dce8fe);border-radius:12px;padding:12px 14px;margin-bottom:14px;border-left:3px solid #2a5ca8;">
-          <div style="font-size:13px;font-weight:800;color:#1a3a6e;margin-bottom:4px;">📷 Importez votre attestation d'assurance</div>
-          <div style="font-size:12.5px;color:#2a4a7a;line-height:1.6;margin-bottom:10px;text-align:left;">Prenez en photo ou importez votre attestation d'assurance. ArgiQare détecte automatiquement vos informations et pré-remplit les champs ci-dessous.</div>
-          <button class="scan-doc-btn" onclick="document.getElementById('scan-input').click()">
-            <span class="scan-icon">📸</span>
-            <span>Scanner mon attestation d'assurance</span>
-          </button>
-          <input type="file" id="scan-input" accept="image/*,.pdf" style="display:none" onchange="scanDocument(this)">
-          <div class="scan-loading" id="scan-loading">
-            <div style="font-size:18px;margin-bottom:6px;">⏳</div>
-            <div>Analyse en cours — ArgiQare lit votre attestation…</div>
-          </div>
-          <div class="scan-result-banner" id="scan-result-banner">
-            <div class="scan-result-title">✅ Informations détectées — vérifiez et validez</div>
-            <div id="scan-result-list"></div>
-            <button onclick="applyScanResult()" style="width:100%;margin-top:10px;padding:9px;background:#2d5a27;color:white;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">✅ Appliquer ces informations</button>
-          </div>
-        </div>
-        <!-- ── FIN SCAN ATTESTATION ── -->
 <div class="form-group"><label class="form-label">Type de contrat</label><button type="button" class="form-later-btn" onclick="markLater('m_typecontrat')">📌 Compléter plus tard</button><input class="form-input" id="m_typecontrat" onblur="checkLaterCount()" type="text"></div>
         <div class="form-group"><label class="form-label">Numéro du contrat</label><button type="button" class="form-later-btn" onclick="markLater('m_numcontrat')">📌 Compléter plus tard</button><input class="form-input" id="m_numcontrat" onblur="checkLaterCount()" type="text"></div>
         <div class="form-group"><label class="form-label">Date d'effet</label><button type="button" class="form-later-btn" onclick="markLater('m_dateeffet')">📌 Compléter plus tard</button><input class="form-input" id="m_dateeffet" onblur="checkLaterCount()" type="date"></div>
@@ -3081,7 +3064,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
           </div>
           <div class="step-feedback" id="fb-step2">
-            <span>✅</span><span id="fb-step2-txt">Étape 6 renseignée — bien noté !</span>
+            <span>✅</span><span id="fb-step2-txt">Étape 5 renseignée — bien noté !</span>
           </div>
         </div>
       </div>
@@ -3259,6 +3242,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
       </div>
 
+      <!-- FEEDBACK MI-PARCOURS -->
+      <div class="step-feedback mid" id="fb-mid" style="margin:8px 0;">
+        <span>🎯</span><span>Vous êtes à mi-chemin ! Les étapes suivantes concernent la description des désordres et les documents à rassembler pour l'expert.</span>
+      </div>
+
       <!-- ÉTAPE 9 — DESCRIPTION DES DÉSORDRES -->
       <div class="diag-step" id="step-9b">
         <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-9b')" style="cursor:pointer;">
@@ -3324,7 +3312,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <input type="file" id="upload-input-photos-desordres" accept="image/*" style="display:none" onchange="diagUpload('photos-desordres',this)">
         </div>
           <div class="step-feedback" id="fb-step7">
-            <span>✅</span><span id="fb-step7-txt">Étape 9 renseignée — documentation des désordres enregistrée.</span>
+            <span>✅</span><span id="fb-step7-txt">Étape 8 renseignée — documentation des désordres enregistrée.</span>
           </div>
         </div>
       </div>
@@ -3674,7 +3662,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <input type="file" id="upload-input-proposition-indemnisation" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('proposition-indemnisation',this)">
         </div>
           <div class="step-feedback" id="fb-step13">
-            <span>✅</span><span id="fb-step13-txt">Étape 13 renseignée — proposition d'indemnisation enregistrée.</span>
+            <span>✅</span><span id="fb-step13-txt">Étape 11 renseignée — proposition d'indemnisation enregistrée.</span>
           </div>
         </div>
       </div>
@@ -3720,11 +3708,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
 
         </div>
-      </div>
-
-      <!-- FEEDBACK MI-PARCOURS -->
-      <div class="step-feedback mid" id="fb-mid" style="margin:8px 0;">
-        <span>🎯</span><span>Vous êtes à mi-chemin ! Les étapes suivantes concernent les documents à rassembler pour l'expert.</span>
       </div>
 
       <!-- FEEDBACK FIN DE PARCOURS -->
@@ -4600,7 +4583,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="pwa-banner-icon">🏠</div>
       <div class="pwa-banner-text">
         <div class="pwa-banner-title">Installer ArgiQare sur votre téléphone</div>
-        <div class="pwa-banner-sub">Fonctionne hors ligne · Données sauvegardées localement · Gratuit</div>
+        <div class="pwa-banner-sub">Accès rapide depuis l'écran d'accueil · Données sur votre appareil · Gratuit</div>
       </div>
     </div>
     <div class="pwa-banner-btns">
@@ -4615,11 +4598,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div style="font-size:15px;font-weight:800;color:#1a2a0e;">Installer ArgiQare</div>
       <button onclick="dismissPWABanner()" style="background:none;border:none;font-size:18px;color:#9a8a72;cursor:pointer;">✕</button>
     </div>
-    <div style="font-size:11px;color:#7a8a6a;line-height:1.5;margin-bottom:4px;">Ajoutez ArgiQare à votre écran d'accueil pour l'utiliser comme une vraie app, même sans connexion.</div>
+    <div style="font-size:11px;color:#7a8a6a;line-height:1.5;margin-bottom:4px;">Ajoutez ArgiQare à votre écran d'accueil pour l'ouvrir en un geste, comme une vraie app.</div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">1</div><div class="pwa-ios-label">Appuyez sur <strong>⬆ Partager</strong> en bas de Safari</div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">2</div><div class="pwa-ios-label">Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong></div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">3</div><div class="pwa-ios-label">Appuyez sur <strong>Ajouter</strong> — ArgiQare apparaît comme une app</div></div>
-    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Fonctionne sans réseau · ✓ Vos données restent sur votre téléphone · ✓ Gratuit, sans compte</div>
+    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos données restent sur votre téléphone · ✓ Gratuit, sans compte</div>
   </div>
 
     <!-- ═══ PANNEAUX GLISSANTS ═══ -->
@@ -4940,15 +4923,15 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="param-panel-body">
 
         <div style="font-size:12.5px;color:#6a5d4c;text-align:center;margin-bottom:14px;line-height:1.6;">
-          Version 1.0.1 — Entrée en vigueur : Juin 2025<br>
-          Dernière mise à jour : Juin 2025
+          Version bêta 1.1 — Entrée en vigueur : décembre 2026<br>
+          Dernière mise à jour : décembre 2026
         </div>
 
         <!-- ART 1 -->
         <div class="cgu-article">
           <div class="cgu-article-title">Article 1 — Présentation de l'application</div>
           <div class="cgu-article-body">
-            ArgiQare est une application web progressive (PWA) gratuite conçue et développée par Adil H., expert en risques naturels et droit des assurances IARD, ci-après désigné « l'Éditeur ».<br><br>
+            ArgiQare est une application web progressive (PWA) gratuite conçue et développée par Adil Qsiyer, entrepreneur individuel, spécialiste des risques naturels et du droit des assurances IARD, ci-après désigné « l'Éditeur ».<br><br>
             ArgiQare a pour objet d'accompagner les propriétaires de biens immobiliers dans la compréhension du phénomène de Retrait-Gonflement des Argiles (RGA) et du régime des catastrophes naturelles (Cat Nat), et de les aider à pré-constituer un dossier en vue d'une éventuelle démarche auprès de leur assureur ou d'un expert.<br><br>
             L'application est accessible à l'adresse : <strong>www.argiqare.fr</strong> (ou tout autre domaine communiqué par l'Éditeur).
           </div>
@@ -5005,6 +4988,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-title">Article 5 — Données personnelles et RGPD</div>
           <div class="cgu-article-body">
             Le traitement des données personnelles collectées par ArgiQare est régi par la Politique de Confidentialité accessible depuis Paramètres › Politique de confidentialité, conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et aux recommandations de la CNIL (délibération n° 2024-061 du 18 juillet 2024).<br><br>
+            Le responsable du traitement des données est Adil Qsiyer, entrepreneur individuel, éditeur d'ArgiQare.<br><br>
             Par défaut, les données saisies par l'utilisateur sont stockées sur son appareil (localStorage). Si l'utilisateur choisit de créer un compte (connexion par e-mail), son adresse e-mail et les données de son dossier sont également hébergées de manière sécurisée par Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
           </div>
         </div>
@@ -5014,7 +4998,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-title">Article 6 — Propriété intellectuelle</div>
           <div class="cgu-article-body">
             L'ensemble des éléments constituant ArgiQare — notamment le code source, les textes pédagogiques, le glossaire, la charte graphique, l'architecture applicative et les contenus éditoriaux — est protégé par le droit d'auteur en vertu des articles L111-1 et suivants du Code de la propriété intellectuelle français.<br><br>
-            © 2026 ArgiQare — Adil.Q — Tous droits réservés.<br><br>
+            © 2026 ArgiQare — Adil Qsiyer — Tous droits réservés.<br><br>
             Toute reproduction, représentation, modification, publication ou adaptation de tout ou partie de l'application, par quelque procédé que ce soit, est interdite sans l'autorisation écrite préalable de l'Éditeur.<br><br>
             Les marques, logos et dénominations éventuellement reproduits dans l'application appartiennent à leurs propriétaires respectifs (BRGM, CCR, MRN, CEREMA, DGPR). Leur reproduction ne vaut pas autorisation de les utiliser.
           </div>
@@ -5025,7 +5009,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-title">Article 7 — Disponibilité du service</div>
           <div class="cgu-article-body">
             L'Éditeur s'efforce d'assurer la disponibilité de l'application mais ne garantit pas un accès ininterrompu. L'application peut être suspendue pour maintenance, mise à jour ou en cas de force majeure.<br><br>
-            L'application fonctionnant en mode hors-ligne (PWA) après la première installation, les interruptions de service du serveur d'hébergement n'affectent pas l'usage local de l'application par l'utilisateur.
+            L'application nécessite une connexion internet pour être chargée et mise à jour. Une version récemment consultée peut rester temporairement accessible depuis le cache du navigateur, sans que l'Éditeur ne garantisse un fonctionnement hors connexion.
           </div>
         </div>
 
@@ -5059,7 +5043,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="margin-top:16px;padding:10px 12px;background:#F5F8F4;border-radius:10px;font-size:12.5px;color:#574a3a;text-align:center;line-height:1.7;">
           En utilisant ArgiQare, vous reconnaissez avoir lu,<br>compris et accepté les présentes CGU.<br><br>
-          © 2026 ArgiQare — Adil.Q — Tous droits réservés
+          © 2026 ArgiQare — Adil Qsiyer — Tous droits réservés
         </div>
 
       </div>
@@ -5087,7 +5071,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.6;">
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">✍️ Conception & expertise métier</div>
-            <div style="color:#4a5a3a;">Conçu par un expert en risques naturels et droit des assurances (IARD), spécialisé dans le régime Cat Nat et la politique de prévention des risques naturels en France.</div>
+            <div style="color:#4a5a3a;">Conçu par Adil Qsiyer, entrepreneur individuel, spécialiste des risques naturels et du droit des assurances (IARD), du régime Cat Nat et de la politique de prévention des risques naturels en France.</div>
           </div>
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">🎯 Objectif</div>
@@ -5287,7 +5271,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="font-size:12.5px;color:#b0a090;text-align:center;margin-top:6px;line-height:1.5;">Cette action effacera toutes vos informations enregistrées.</div>
       </div>
 
-      <div class="app-version">ArgiQare v1.0.1 — © 2026 Adil.Q</div>
+      <div class="app-version" id="app-version-line">ArgiQare — bêta 1.1 — décembre 2026 · © 2026 Adil Qsiyer</div>
       </div><!-- fin contenu scrollable -->
     </div>
   <nav class="bottom-nav" role="navigation" aria-label="Navigation principale">
@@ -5582,7 +5566,7 @@ function showCloudBadge(ok) {
     if (hdr) { hdr.style.position = 'relative'; hdr.appendChild(b); }
   }
   b.textContent = ok ? '☁️' : '📵';
-  b.title = ok ? 'Synchronisé dans le cloud' : 'Hors ligne — sauvegarde locale uniquement';
+  b.title = ok ? 'Synchronisé dans le cloud' : 'Non synchronisé — sauvegarde locale uniquement';
   b.style.opacity = '0.8';
   setTimeout(() => { b.style.opacity = '0.3'; }, 2500);
 }
@@ -8381,14 +8365,6 @@ function shareQRCode(){
 .form-later-btn { position:absolute; right:0; top:0; font-size:11.5px; font-weight:700; color:#c89000; background:none; border:none; cursor:pointer; padding:2px 0; font-family:inherit; white-space:nowrap; }
 .form-input.later { border-color:#f5a623 !important; background:#fffbf0 !important; }
 .later-counter { background:#f5a623; color:white; font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:20px; margin:8px 0 4px; display:none; cursor:pointer; }
-.scan-doc-btn { width:100%; padding:12px 16px; background:linear-gradient(135deg,#1a3a6e,#2a5ca8); color:white; border:none; border-radius:12px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px; }
-.scan-result-banner { background:#e8f5e4; border:1.5px solid #a8d5a2; border-radius:12px; padding:12px 14px; margin-bottom:12px; display:none; }
-.scan-result-title { font-size:13px; font-weight:800; color:#2d5a27; margin-bottom:6px; }
-.scan-result-item { font-size:12.5px; padding:3px 0; border-bottom:1px solid rgba(45,90,39,.1); display:flex; justify-content:space-between; }
-.scan-result-item:last-child { border-bottom:none; }
-.scan-result-key { color:#5a7a52; }
-.scan-result-val { font-weight:700; color:#1a2a0e; }
-.scan-loading { text-align:center; padding:12px; font-size:13px; color:#5a7a52; display:none; }
 .btn-next-tab:hover { opacity:.9; }
 .tuto-overlay { position:absolute; inset:0; z-index:549; pointer-events:none; }
 .tuto-overlay.hidden { display:none !important; pointer-events:none; }
@@ -9005,7 +8981,7 @@ function rgpdAccept(){
   localStorage.setItem('argicare-rgpd-consent', JSON.stringify({
     accepted: true,
     date: new Date().toISOString(),
-    version: '1.0.1',
+    version: '1.1',
     base_legale: 'consentement art.6.1.a RGPD',
     finalites: ['profil','commune','parcours','documents']
   }));
@@ -9723,87 +9699,6 @@ function resetTuto(){
   showToast('🎓 Tutoriel réinitialisé — disponible depuis le guide de démarrage');
 }
 
-let scanResultData = {};
-async function scanDocument(input){
-  // Désactivé en Beta : l'appel à l'API Anthropic ne peut pas se faire en sécurité
-  // depuis le navigateur. À réactiver via un proxy serveur (edge function Supabase).
-  return;
-  if(!input.files.length) return;
-  const file = input.files[0];
-  const loading = document.getElementById('scan-loading');
-  const banner = document.getElementById('scan-result-banner');
-  if(loading) loading.style.display = 'block';
-  if(banner) banner.style.display = 'none';
-
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    const b64 = e.target.result.split(',')[1];
-    const mediaType = file.type.includes('pdf') ? 'application/pdf' : (file.type || 'image/jpeg');
-    try {
-      const resp = await fetch('https://api.anthropic.com/v1/messages', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
-          model:'claude-sonnet-4-6',
-          max_tokens:1000,
-          system:'Tu es un assistant spécialisé en assurance habitation française. Analyse le document fourni et extrais les informations du contrat. Réponds UNIQUEMENT en JSON valide avec ces clés (valeur null si non trouvée) : {"assureur":"","type_contrat":"","num_contrat":"","date_effet":"","franchise":"","nom":"","prenom":""}. Formate la date en JJ/MM/AAAA. Ne mets aucun texte avant ou après le JSON.',
-          messages:[{
-            role:'user',
-            content:[
-              mediaType === 'application/pdf'
-                ? {type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}
-                : {type:'image',source:{type:'base64',media_type:mediaType,data:b64}},
-              {type:'text',text:'Extrais les informations du contrat d\'assurance habitation de ce document.'}
-            ]
-          }]
-        })
-      });
-      const data = await resp.json();
-      const txt = data.content?.find(c=>c.type==='text')?.text || '{}';
-      const clean = txt.replace(/```json|```/g,'').trim();
-      scanResultData = JSON.parse(clean);
-      showScanResult();
-    } catch(err) {
-      showToast('❌ Impossible de lire ce document — essayez une photo plus nette');
-    } finally {
-      if(loading) loading.style.display = 'none';
-    }
-  };
-  reader.readAsDataURL(file);
-}
-function showScanResult(){
-  const list = document.getElementById('scan-result-list');
-  const banner = document.getElementById('scan-result-banner');
-  if(!list || !banner) return;
-  const labels = {
-    assureur:'Assureur', type_contrat:'Type de contrat',
-    num_contrat:'N° contrat', date_effet:"Date d'effet",
-    franchise:'Franchise', nom:'Nom', prenom:'Prénom'
-  };
-  list.innerHTML = Object.entries(scanResultData)
-    .filter(([,v])=>v)
-    .map(([k,v])=>`<div class="scan-result-item"><span class="scan-result-key">${labels[k]||k}</span><span class="scan-result-val">${v}</span></div>`)
-    .join('');
-  banner.style.display = 'block';
-}
-function applyScanResult(){
-  const map = {
-    assureur:'m_assureur', type_contrat:'m_typecontrat',
-    num_contrat:'m_numcontrat', date_effet:'m_dateeffet',
-    nom:'m_nom', prenom:'m_prenom'
-  };
-  Object.entries(map).forEach(([src,dest])=>{
-    if(scanResultData[src]){
-      const el = document.getElementById(dest);
-      if(el){ el.value = scanResultData[src]; el.classList.remove('later'); el.placeholder=''; }
-      laterFields.delete(dest);
-    }
-  });
-  localStorage.setItem('argicare-later-fields', JSON.stringify([...laterFields]));
-  checkLaterCount();
-  document.getElementById('scan-result-banner').style.display = 'none';
-  showToast('✅ Informations appliquées — vérifiez et complétez si nécessaire');
-}
 const laterFields = new Set(JSON.parse(localStorage.getItem('argicare-later-fields') || '[]'));
 function markLater(id){
   const el = document.getElementById(id);
