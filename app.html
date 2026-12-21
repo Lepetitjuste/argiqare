@@ -9469,9 +9469,9 @@ function loadDiag(){
       triState[key] = choice;
       const item = document.getElementById('tri-' + stepId + '-' + itemN);
       if(item){
-        item.querySelectorAll('.tri-btn').forEach(b => b.classList.remove('active'));
+        item.querySelectorAll('.tri-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
         const btn = item.querySelector('.tri-btn.' + choice);
-        if(btn) btn.classList.add('active');
+        if(btn){ btn.classList.add('active'); btn.setAttribute('aria-pressed','true'); }
         const detail = document.getElementById('tri-' + stepId + '-' + itemN + '-detail');
         if(detail) detail.classList.toggle('open', choice === 'yes');
       }
@@ -10465,7 +10465,7 @@ function triSelect(stepId, itemN, choice){
 
   const item = document.getElementById('tri-' + stepId + '-' + itemN);
   if(!item) return;
-  item.querySelectorAll('.tri-btn').forEach(b => b.classList.remove('active'));
+  item.querySelectorAll('.tri-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
 
   if(prevChoice === choice){
     delete triState[key];
@@ -10478,7 +10478,7 @@ function triSelect(stepId, itemN, choice){
 
   triState[key] = choice;
   const btn = item.querySelector('.tri-btn.' + choice);
-  if(btn) btn.classList.add('active');
+  if(btn){ btn.classList.add('active'); btn.setAttribute('aria-pressed','true'); }
 
   const detail = document.getElementById('tri-' + stepId + '-' + itemN + '-detail');
   if(detail){
@@ -10856,6 +10856,123 @@ function storyRefresh(){
   const skip = document.getElementById('story-skip-btn');
   if(skip) skip.style.display = storyCurrent === STORY_TOTAL - 1 ? 'none' : 'block';
 }
+</script>
+<script>
+/* ── Accessibilite (RGAA) : ameliorations transverses, non destructives ── */
+(function(){
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  var MODAL_SEL = '#rgpd-consent-overlay, #story-overlay, #disclaimer-overlay, #catnat-overlay, #satisfaction-overlay, #checklist-overlay, #share-overlay, #dossier-preview-overlay, .quiz-overlay, .search-overlay, .param-panel';
+  var activeModal = null, lastFocus = null;
+
+  function enhanceTristate(){
+    document.querySelectorAll('.tri-item').forEach(function(item){
+      var label = item.querySelector('.tri-label');
+      var group = item.querySelector('.tri-btns');
+      if(!group) return;
+      group.setAttribute('role','group');
+      if(label){
+        var q = (label.textContent||'').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').trim();
+        if(q) group.setAttribute('aria-label', q);
+      }
+      group.querySelectorAll('.tri-btn').forEach(function(btn){
+        if(!btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed','false');
+        var ic = btn.querySelector('.tri-btn-icon');
+        if(ic) ic.setAttribute('aria-hidden','true');
+      });
+    });
+    syncTristatePressed();
+  }
+  function syncTristatePressed(){
+    document.querySelectorAll('.tri-btn').forEach(function(btn){
+      btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
+    });
+  }
+  window.__syncTristatePressed = syncTristatePressed;
+
+  function enhanceSeverityIcons(){
+    var map = { '🔴':'Risque élevé', '🟠':'Risque modéré', '🟡':'Risque mineur' };
+    document.querySelectorAll('.rga-consequence-icon').forEach(function(el){
+      var t = (el.textContent||'').trim();
+      if(map[t]){ el.setAttribute('role','img'); el.setAttribute('aria-label', map[t]); }
+    });
+  }
+
+  function isVisible(el){
+    if(!el || el.classList.contains('hidden')) return false;
+    var cs = getComputedStyle(el);
+    if(cs.display==='none' || cs.visibility==='hidden') return false;
+    return (el.offsetWidth>0 || el.offsetHeight>0 || el.getClientRects().length>0);
+  }
+  function focusables(m){
+    return Array.prototype.filter.call(m.querySelectorAll(FOCUSABLE), function(el){
+      return el.offsetWidth>0 || el.offsetHeight>0 || el===document.activeElement;
+    });
+  }
+  function findClose(m){
+    var b = m.querySelector('[data-close], .param-panel-back, .search-overlay-close');
+    if(b) return b;
+    return Array.prototype.find.call(m.querySelectorAll('button, .asbtn, [role="button"]'), function(x){
+      var s = (x.getAttribute('onclick')||'') + ' ' + (x.className||'');
+      if(/close|hidden|closePanel|retour|fermer/i.test(s)) return true;
+      var t = (x.textContent||'').trim();
+      return t==='×' || t==='✕' || t==='✖';
+    }) || null;
+  }
+  function onOpen(m){
+    if(activeModal===m) return;
+    lastFocus = document.activeElement;
+    activeModal = m;
+    if(!m.hasAttribute('tabindex')) m.setAttribute('tabindex','-1');
+    var f = focusables(m);
+    var target = f[0] || m;
+    setTimeout(function(){ try{ target.focus(); }catch(e){} }, 40);
+  }
+  function onClose(m){
+    if(activeModal!==m) return;
+    activeModal = null;
+    var t = lastFocus; lastFocus = null;
+    if(t && document.contains(t)){ try{ t.focus(); }catch(e){} }
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(!activeModal) return;
+    if(e.key==='Escape'){
+      var btn = findClose(activeModal);
+      if(btn){ e.preventDefault(); btn.click(); }
+      return;
+    }
+    if(e.key==='Tab'){
+      var f = focusables(activeModal); if(!f.length) return;
+      var first=f[0], last=f[f.length-1];
+      if(!activeModal.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+      else if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  function initModalA11y(){
+    document.querySelectorAll(MODAL_SEL).forEach(function(m){
+      if(!m.getAttribute('role')) m.setAttribute('role','dialog');
+      if(!m.hasAttribute('aria-modal')) m.setAttribute('aria-modal','true');
+      if(!m.hasAttribute('tabindex')) m.setAttribute('tabindex','-1');
+      m.__a11yVis = isVisible(m);
+      new MutationObserver(function(){
+        var now = isVisible(m);
+        if(now === m.__a11yVis) return;
+        m.__a11yVis = now;
+        if(now) onOpen(m); else onClose(m);
+      }).observe(m, {attributes:true, attributeFilter:['class','style']});
+    });
+  }
+
+  function run(){
+    try{ enhanceTristate(); }catch(e){}
+    try{ enhanceSeverityIcons(); }catch(e){}
+    try{ initModalA11y(); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
 </script>
 </body>
 </html>
