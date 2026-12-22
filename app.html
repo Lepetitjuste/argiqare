@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function(){
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
 // Version du texte de consentement. L'augmenter fait redemander l'accord a tout le monde.
-const RGPD_VERSION = '1.2';
+const RGPD_VERSION = '1.3';
 function consentementLu(){
   try { return JSON.parse(localStorage.getItem('argicare-rgpd-consent') || 'null'); } catch(e){ return null; }
 }
@@ -173,17 +173,17 @@ select:focus-visible, textarea:focus-visible,
 .auth-logo { font-family:Georgia,serif; font-size:34px; font-weight:300;
   color:rgba(255,255,255,.88); letter-spacing:2px; margin-bottom:6px; }
 .auth-logo b { font-weight:700; color:#D9B654; }
-.auth-tagline { font-size:12.5px; color:rgba(255,255,255,.5); text-align:center;
+.auth-tagline { font-size:13.5px; color:rgba(255,255,255,.8); text-align:center;
   margin-bottom:28px; line-height:1.55; }
 .auth-card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
   backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   border-radius:20px; padding:22px 20px; width:100%; }
 .auth-title { font-size:15px; font-weight:800; color:white; margin-bottom:6px; }
-.auth-sub { font-size:12.5px; color:rgba(255,255,255,.5); line-height:1.6; margin-bottom:18px; }
+.auth-sub { font-size:13.5px; color:rgba(255,255,255,.85); line-height:1.6; margin-bottom:18px; }
 .auth-input { width:100%; padding:12px 14px; border:1.5px solid rgba(255,255,255,.18);
   border-radius:12px; font-size:14.5px; font-family:inherit; outline:none;
   background:rgba(255,255,255,.1); color:white; transition:border-color .2s, background .2s; }
-.auth-input::placeholder { color:rgba(255,255,255,.3); }
+.auth-input::placeholder { color:rgba(255,255,255,.6); letter-spacing:normal; }
 .auth-input:focus { border-color:#C9A23A; background:rgba(255,255,255,.15); }
 .auth-btn { width:100%; padding:13px; background:linear-gradient(135deg,#C9A23A,#D9B654);
   color:#1a0800; border:none; border-radius:12px; font-size:14.5px; font-weight:800;
@@ -191,28 +191,15 @@ select:focus-visible, textarea:focus-visible,
   display:flex; align-items:center; justify-content:center; gap:8px; }
 .auth-btn:hover { opacity:.9; }
 .auth-btn:disabled { opacity:.5; cursor:not-allowed; }
-.auth-msg { font-size:12.5px; text-align:center; margin-top:12px; line-height:1.6; }
+.auth-msg { font-size:13.5px; text-align:center; margin-top:12px; line-height:1.6; }
 .auth-msg.success { color:#a8d8a8; }
-.auth-msg.error   { color:#f0a0a0; }
+.auth-msg.error   { color:#ffc9c0; }
 .auth-divider { height:1px; background:linear-gradient(90deg,transparent,rgba(201,162,58,.5),transparent);
   margin:18px 0; }
-.auth-skip { font-size:14.5px; font-weight:700; color:#fff; text-align:center; cursor:pointer;
-  margin-top:18px; padding:12px 16px; border:1.5px solid rgba(255,255,255,.35);
-  border-radius:12px; transition:background .15s, border-color .15s;
-  background:rgba(255,255,255,.06); }
-.auth-skip:hover { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.6); }
-.auth-close { position:absolute; top:14px; right:14px; width:40px; height:40px; border-radius:50%;
-  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:#fff;
-  font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; }
-.auth-close:hover { background:rgba(255,255,255,.22); }
-.auth-user-bar { position:absolute; top:0; left:0; right:0; z-index:10;
-  background:rgba(45,90,39,.92); backdrop-filter:blur(8px);
-  padding:8px 14px; display:none; align-items:center; gap:8px; }
-.auth-user-bar.visible { display:flex; }
-.auth-user-email { flex:1; font-size:12.5px; color:rgba(255,255,255,.8); overflow:hidden;
-  text-overflow:ellipsis; white-space:nowrap; }
-.auth-logout-btn { font-size:11.5px; font-weight:700; color:#C9A23A; background:none;
-  border:none; cursor:pointer; font-family:inherit; white-space:nowrap; }
+.auth-lien { flex:1; min-height:44px; font-size:13px; font-weight:700; color:#fff; font-family:inherit; cursor:pointer;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.3); border-radius:10px; }
+.auth-lien:disabled { opacity:.5; }
+
 #rga-map img { max-width:none !important; max-height:none !important; width:auto !important; height:auto !important; }
 #rga-map { z-index:0 !important; position:relative !important; }
 #rga-map * { box-sizing:content-box; }
@@ -1955,31 +1942,26 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
   <!-- ══ AUTH — Connexion par magic link Supabase ══ -->
   <div id="screen-auth" style="display:none;" role="dialog" aria-modal="true" aria-label="Connexion">
-    <button class="auth-close" onclick="authClose()" aria-label="Fermer">✕</button>
     <div class="auth-logo">argi<b>Q</b>are</div>
-    <div class="auth-tagline">Synchronisez votre dossier<br>pour le retrouver sur tous vos appareils</div>
+    <div class="auth-tagline">Votre adresse e-mail ouvre votre dossier,<br>sur tous vos appareils</div>
     <div class="auth-card">
-      <div class="auth-title">Connexion sécurisée</div>
-      <div class="auth-sub">Entrez votre adresse e-mail — nous vous envoyons un lien de connexion instantané, sans mot de passe. C'est optionnel : votre dossier fonctionne très bien sans compte.</div>
-      <input class="auth-input" id="auth-email" type="email" placeholder="votre@email.fr" autocomplete="email">
-      <button class="auth-btn" id="auth-send-btn" onclick="authSendMagicLink()">
-        <span id="auth-btn-txt">✉️ Recevoir mon lien de connexion</span>
-      </button>
-      <div class="auth-msg" id="auth-msg"></div>
-      <div class="auth-divider"></div>
-      <div style="font-size:12.5px;color:rgba(255,255,255,.55);text-align:center;line-height:1.6;">
-        🔒 Vos données restent privées.<br>Connexion par simple lien e-mail, sans mot de passe.
+      <div class="auth-title">Connexion</div>
+      <div id="auth-etape-mail">
+        <label class="auth-sub" for="auth-email" style="display:block;">Entrez votre adresse e-mail. Nous vous envoyons un code de connexion : pas de mot de passe à retenir.</label>
+        <input class="auth-input" id="auth-email" type="email" inputmode="email" placeholder="votre@email.fr" autocomplete="email">
+        <button class="auth-btn" id="auth-send-btn" onclick="authEnvoyerCode()"><span id="auth-btn-txt">Recevoir mon code</span></button>
       </div>
+      <div id="auth-etape-code" style="display:none;">
+        <label class="auth-sub" for="auth-code" style="display:block;">Entrez le code envoyé à <b id="auth-code-mail" style="color:#fff;overflow-wrap:anywhere;"></b>. Pensez à regarder dans les courriers indésirables.</label>
+        <input class="auth-input" id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Code reçu" style="text-align:center;font-size:20px;letter-spacing:4px;">
+        <button class="auth-btn" id="auth-code-btn" onclick="authVerifierCode()"><span id="auth-code-txt">Ouvrir mon dossier</span></button>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button type="button" class="auth-lien" id="auth-renvoi" onclick="authEnvoyerCode()">Renvoyer un code</button>
+          <button type="button" class="auth-lien" onclick="authChangerMail()">Changer d'adresse</button>
+        </div>
+      </div>
+      <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
     </div>
-    <button type="button" class="asbtn auth-skip" onclick="authClose()">Plus tard — continuer sans compte</button>
-    <div style="font-size:11.5px;color:rgba(255,255,255,.5);text-align:center;margin-top:12px;line-height:1.5;">💡 Vous pourrez créer un compte à tout moment<br>depuis Paramètres pour retrouver votre dossier ailleurs.</div>
-  </div>
-
-  <!-- Barre utilisateur connecté (affichée dans le header quand session active) -->
-  <div class="auth-user-bar" id="auth-user-bar">
-    <span style="font-size:15px;">🔒</span>
-    <span class="auth-user-email" id="auth-user-email">—</span>
-    <button class="auth-logout-btn" onclick="authLogout()">Déconnexion</button>
   </div>
   <!-- ══ FIN AUTH ══ -->
   <div id="app-splash">
@@ -2028,32 +2010,30 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="rgpd-consent-logo">🔒</div>
       <div class="rgpd-consent-title">Vos données personnelles</div>
       <div class="rgpd-consent-text">
-        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> L'ancien indiquait que, sans compte, rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs. Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
-        ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs, même sans compte</strong>. Ils sont hébergés par Supabase, dans l'Union européenne.<br><br>
+        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> Votre adresse e-mail est maintenant nécessaire pour ouvrir votre dossier.<span id="rgpd-maj-11"> L'ancien texte indiquait aussi que rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs.</span> Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
+        ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs</strong>, hébergés par Supabase dans l'Union européenne. Votre <strong>adresse e-mail</strong> sert à vous connecter et à retrouver votre dossier sur un autre appareil.<br><br>
         <strong>Ce qui est copié :</strong> vos réponses, vos dates et tout ce que vous écrivez dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, numéro de contrat).<br>
-        <strong>Ce qui reste sur votre appareil :</strong> vos photos et vos documents.<br><br>
-        <strong>Sans compte</strong>, cette copie est liée à cet appareil : si vous le perdez ou videz votre navigateur, vous ne pourrez pas la récupérer. <strong>Avec un compte e-mail</strong> (facultatif), vous retrouvez votre dossier sur un autre appareil.<br><br>
+        <strong>Ce qui reste sur cet appareil :</strong> vos photos, vos documents et les coordonnées saisies dans Paramètres. Ils ne vous suivent pas sur un autre appareil.<br><br>
         Conformément au RGPD et aux recommandations de la CNIL (délibération n° 2024-061), vous pouvez à tout moment :
       </div>
       <ul class="rgpd-consent-list">
-        <li>✅ Consulter les données stockées (Paramètres → Mes informations)</li>
-        <li>✅ Exporter vos données (Paramètres → Exporter)</li>
-        <li>✅ Supprimer toutes vos données, y compris sur nos serveurs (Paramètres → Réinitialiser)</li>
-        <li>✅ Consulter notre politique de confidentialité (Paramètres → RGPD)</li>
+        <li>✅ Obtenir une copie de vos données (Paramètres → Exporter mes données)</li>
+        <li>✅ Supprimer votre dossier et votre compte, y compris sur nos serveurs (Paramètres → Réinitialiser mes données)</li>
+        <li>✅ Consulter notre politique de confidentialité (Paramètres → Politique de confidentialité)</li>
       </ul>
       <div class="rgpd-consent-purpose">
         <div class="rgpd-consent-purpose-title">Données collectées et finalités</div>
-        <div class="rgpd-consent-purpose-row"><span>👤 Profil</span><span>Pré-remplissage de votre dossier sinistre</span></div>
+        <div class="rgpd-consent-purpose-row"><span>👤 Profil</span><span>Adapter le parcours à votre situation</span></div>
         <div class="rgpd-consent-purpose-row"><span>🏘️ Commune</span><span>Affichage dans l'application, sur cet appareil seulement</span></div>
         <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution et sauvegarde de votre dossier RGA</span></div>
         <div class="rgpd-consent-purpose-row"><span>📎 Photos, documents</span><span>Sur votre appareil seulement, pour le PDF</span></div>
-        <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion sans mot de passe et synchronisation (uniquement si compte créé)</span></div>
+        <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion, et avertissement avant suppression du dossier</span></div>
         <div class="rgpd-consent-purpose-row"><span>📲 Installation</span><span>Compter les installations (type d'appareil et de navigateur)</span></div>
       </div>
       <div class="rgpd-consent-base">
         <strong>Base légale :</strong> consentement de l'utilisateur (art. 6.1.a RGPD)<br>
-        <strong>Durée :</strong> jusqu'à ce que vous effaciez votre dossier (Paramètres → Réinitialiser). Sans compte, la copie sur nos serveurs est supprimée automatiquement 5 ans après votre dernière modification<br>
-        <strong>Sous-traitant :</strong> Supabase Inc. (hébergement dans l'Union européenne)<br>
+        <strong>Durée :</strong> jusqu'à ce que vous effaciez votre dossier, et au plus 5 ans après votre dernière utilisation. Vous êtes prévenu par e-mail 30 jours avant<br>
+        <strong>Sous-traitants :</strong> Supabase Inc. (hébergement dans l'Union européenne) et Brevo (envoi des e-mails)<br>
         <strong>Responsable de traitement :</strong> Adil Qsiyer, entrepreneur individuel (ArgiQare) — contact via Paramètres › Support
       </div>
       <div class="rgpd-consent-btns">
@@ -2061,7 +2041,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <button class="rgpd-btn-accept" onclick="rgpdAccept()">J'accepte et je continue →</button>
       </div>
       <div class="rgpd-consent-footer">
-        En acceptant, vous consentez à l'enregistrement de votre dossier sur cet appareil et à sa sauvegarde sur nos serveurs.<br>
+        En acceptant, vous consentez à l'enregistrement de votre dossier sur cet appareil, à sa sauvegarde sur nos serveurs et à l'utilisation de votre adresse e-mail pour vous connecter.<br>
         Vous pouvez retirer votre consentement à tout moment via les Paramètres.<br>
         <span style="text-decoration:underline;cursor:pointer;color:#2d5a27;" onclick="document.getElementById('rgpd-consent-overlay').classList.add('hidden');switchTab('params',null);setTimeout(()=>openPanel('panel-cgu'),400);">Consulter les CGU</span> · <span style="text-decoration:underline;cursor:pointer;color:#2d5a27;" onclick="document.getElementById('rgpd-consent-overlay').classList.add('hidden');switchTab('params',null);setTimeout(()=>openPanel('panel-rgpd'),400);">Politique de confidentialité</span>
       </div>
@@ -4845,7 +4825,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="pwa-banner-icon">🏠</div>
       <div class="pwa-banner-text">
         <div class="pwa-banner-title">Installer ArgiQare sur votre téléphone</div>
-        <div class="pwa-banner-sub">Accès rapide depuis l'écran d'accueil · Sans compte · Gratuit</div>
+        <div class="pwa-banner-sub">Accès rapide depuis l'écran d'accueil · Gratuit</div>
       </div>
     </div>
     <div class="pwa-banner-btns">
@@ -4864,7 +4844,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="pwa-ios-step"><div class="pwa-ios-num">1</div><div class="pwa-ios-label">Appuyez sur <strong>⬆ Partager</strong> en bas de Safari</div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">2</div><div class="pwa-ios-label">Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong></div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">3</div><div class="pwa-ios-label">Appuyez sur <strong>Ajouter</strong> — ArgiQare apparaît comme une app</div></div>
-    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos photos restent sur votre téléphone · ✓ Gratuit, sans compte</div>
+    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos photos restent sur votre téléphone · ✓ Gratuit</div>
   </div>
 
     <!-- ═══ PANNEAUX GLISSANTS ═══ -->
@@ -5152,16 +5132,16 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             Votre dossier est enregistré sur votre appareil. Vos <strong>photos et documents y restent</strong> : ils ne sont jamais envoyés à ArgiQare.
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
-            <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">☁️ Copie sur nos serveurs, même sans compte</div>
-            Vos réponses, vos dates et les textes saisis dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, e-mail, numéro de contrat) sont copiés automatiquement sur nos serveurs, hébergés par <strong>Supabase</strong> dans l'Union européenne.<br><br><strong>Sans compte</strong>, cette copie est rattachée à un identifiant technique propre à cet appareil. Si vous perdez l'appareil ou videz votre navigateur, vous ne pourrez plus la récupérer ni l'effacer vous-même : effacez votre dossier avant.<br><br><strong>Avec un compte</strong> (facultatif, par lien e-mail), votre adresse e-mail est aussi conservée et vous retrouvez votre dossier sur vos autres appareils.<br><br><strong>Durée :</strong> la copie est gardée jusqu'à ce que vous l'effaciez. Sans compte, elle est supprimée automatiquement 5 ans après votre dernière modification. Cette durée correspond au délai de prescription des sinistres sécheresse (article L114-1 du Code des assurances). Avec un compte, elle est gardée tant que vous ne l'effacez pas.
+            <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">💾 Copie sur nos serveurs</div>
+            Vos réponses, vos dates et les textes saisis dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, e-mail, numéro de contrat) sont copiés automatiquement sur nos serveurs, hébergés par <strong>Supabase</strong> dans l'Union européenne.<br><br>Votre <strong>adresse e-mail</strong> est conservée avec votre dossier. Elle sert à vous connecter par un code à usage unique, à retrouver votre dossier sur un autre appareil et à vous prévenir avant sa suppression. Elle ne sert pas à vous envoyer de publicité.<br><br><strong>Durée :</strong> la copie et l'adresse sont gardées jusqu'à ce que vous les effaciez, et au plus 5 ans après votre dernière utilisation. Vous êtes prévenu par e-mail 30 jours avant. Cette durée correspond au délai de prescription des sinistres sécheresse (article L114-1 du Code des assurances).
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">🔒 Aucune transmission commerciale</div>
-            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Notre hébergeur Supabase les conserve pour notre compte, en qualité de sous-traitant au sens de l'article 28 du RGPD.<br><br>Quand vous demandez l'exposition de votre terrain, l'adresse saisie est envoyée aux services publics de localisation (data.gouv.fr, Géoplateforme) et sa position à Géorisques. Lors de l'installation, nous enregistrons aussi le type d'appareil et de navigateur, pour compter les installations.
+            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Deux sous-traitants au sens de l'article 28 du RGPD interviennent pour nous : Supabase, qui héberge les dossiers, et Brevo, qui envoie les e-mails de connexion et reçoit pour cela votre adresse.<br><br>Quand vous demandez l'exposition de votre terrain, l'adresse saisie est envoyée aux services publics de localisation (data.gouv.fr, Géoplateforme) et sa position à Géorisques. Lors de l'installation, nous enregistrons aussi le type d'appareil et de navigateur, pour compter les installations.
           </div>
           <div style="background:#fdf6e8;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#8a6000;margin-bottom:4px;">🗑️ Droit à l'effacement</div>
-            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Cette action supprime aussi la copie de votre dossier sur nos serveurs, avec ou sans compte. Elle demande une connexion internet. Vous pouvez aussi demander la suppression de votre compte via le support.
+            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Cette action supprime aussi la copie de votre dossier et votre compte, adresse e-mail comprise, sur nos serveurs. Elle demande une connexion internet.
           </div>
           <div style="background:#f0ece4;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#5a4a30;margin-bottom:4px;">📋 Vos droits RGPD</div>
@@ -5251,7 +5231,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-body">
             Le traitement des données personnelles collectées par ArgiQare est régi par la Politique de Confidentialité accessible depuis Paramètres › Politique de confidentialité, conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et aux recommandations de la CNIL (délibération n° 2024-061 du 18 juillet 2024).<br><br>
             Le responsable du traitement des données est Adil Qsiyer, entrepreneur individuel, éditeur d'ArgiQare.<br><br>
-            Les données saisies par l'utilisateur sont enregistrées sur son appareil et copiées automatiquement, avec ou sans compte, chez Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Les photos et documents restent sur l'appareil. Si l'utilisateur crée un compte (facultatif), son adresse e-mail est également conservée. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
+            Les données saisies par l'utilisateur sont enregistrées sur son appareil et copiées automatiquement chez Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Les photos et documents restent sur l'appareil. L'adresse e-mail, nécessaire à la connexion, est également conservée. Les e-mails de connexion sont envoyés par Brevo, également sous-traitant. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
           </div>
         </div>
 
@@ -5406,15 +5386,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
       <!-- CONTENU SCROLLABLE — limité sous le header -->
       <div style="flex:1;overflow-y:auto;">
-      <!-- SYNCHRONISATION -->
-      <div class="param-section">
-        <div class="param-section-title">☁️ Synchronisation</div>
-        <button type="button" class="asbtn param-row" onclick="authOpen()"><div class="param-icon">🔗</div><div class="param-info"><div class="param-label">Se connecter / synchroniser</div><div class="param-sub">Retrouvez votre dossier sur tous vos appareils (optionnel)</div></div><div class="param-arrow">›</div></button>
-      </div>
-
       <!-- MON PROFIL -->
       <div class="param-section">
         <div class="param-section-title">👤 Mon profil</div>
+        <button type="button" class="asbtn param-row" onclick="authLogout()"><div class="param-icon">✉️</div><div class="param-info"><div class="param-label">Se déconnecter</div><div class="param-sub" id="compte-email" style="overflow-wrap:anywhere;"></div></div><div class="param-arrow">›</div></button>
         <button type="button" class="asbtn param-row" onclick="openPanel('panel-profil')"><div class="param-icon">👤</div><div class="param-info"><div class="param-label">Mes informations</div><div class="param-sub">Nom, prénom, coordonnées</div></div><div class="param-arrow">›</div></button>
         <button type="button" class="asbtn param-row" onclick="openPanel('panel-commune')"><div class="param-icon">🏘️</div><div class="param-info"><div class="param-label">Ma commune</div><div id="commune-display" class="param-sub">Non renseignée</div></div><div class="param-arrow">›</div></button>
       </div>
@@ -5570,22 +5545,27 @@ window.addEventListener('load', () => {
 
   if(!consentementValide()){
     const majEl = document.getElementById('rgpd-maj');
-    if(majEl && consentementLu()) majEl.style.display = 'block';
+    const anc = consentementLu();
+    if(majEl && anc){
+      majEl.style.display = 'block';
+      if(anc.version === '1.2') document.getElementById('rgpd-maj-11').style.display = 'none';
+    }
     setTimeout(() => {
       document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
     }, 700);
   } else {
-    // Consentement déjà donné → on entre DIRECTEMENT dans l'app.
-    // La connexion (synchronisation) est différée : elle reste accessible
-    // à tout moment depuis Paramètres, mais ne bloque plus l'entrée.
-    const routeAfterConsent = (isSignedIn) => {
-      _onboardingSignedIn = !!isSignedIn;
+    // Consentement deja donne : guide si jamais vu, connexion si besoin, sinon l'app.
+    const routeAfterConsent = () => {
+      _onboardingSignedIn = compteConnecte();
+      authAfficherCompte();
       const seen = localStorage.getItem('argicare-story-seen') === '1';
       const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
       const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
       // Rejouer la story a la 1re ouverture de l'app installee, meme si deja vue au navigateur
       if (!seen || (standalone && !seenInstalled)) {
         setTimeout(() => { openStory(true); }, 600);
+      } else if (!_onboardingSignedIn) {
+        authOpen();
       } else {
         launchSplash();
       }
@@ -5635,87 +5615,104 @@ async function authInit() {
   return false;
 }
 
-async function authSendMagicLink() {
-  const email = document.getElementById('auth-email').value.trim();
-  if (!email || !email.includes('@')) {
-    document.getElementById('auth-email').style.borderColor = '#c04030';
-    document.getElementById('auth-msg').className = 'auth-msg error';
-    document.getElementById('auth-msg').textContent = 'Adresse e-mail invalide.';
+// Vrai si un compte e-mail est connecte sur cet appareil. Lu dans le stockage local :
+// une panne de reseau ne doit pas fermer la porte a quelqu'un deja connecte.
+const _CLE_SESSION = 'sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token';
+function sessionLocale(){
+  try { return JSON.parse(localStorage.getItem(_CLE_SESSION) || 'null'); } catch(e){ return null; }
+}
+function compteConnecte(){
+  const u = sessionLocale()?.user;
+  return !!(u && !u.is_anonymous);
+}
+
+function authMessage(type, txt){
+  const m = document.getElementById('auth-msg');
+  m.className = 'auth-msg ' + type;
+  m.textContent = txt;
+}
+function _authErreur(error){
+  const t = ((error && (error.code || '')) + ' ' + (error && error.message || '')).toLowerCase();
+  if(t.includes('expired') || t.includes('invalid')) return 'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
+  if(t.includes('rate') || t.includes('security purposes')) return 'Trop de demandes. Patientez quelques minutes avant de réessayer.';
+  if(t.includes('fetch') || t.includes('network')) return 'Pas de connexion internet. Vérifiez votre réseau puis réessayez.';
+  return 'L\'envoi n\'a pas fonctionné. Réessayez dans quelques minutes.';
+}
+let _authMinuteur = null;
+async function authEnvoyerCode() {
+  const champ = document.getElementById('auth-email');
+  const email = champ.value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    champ.style.borderColor = '#ffc9c0';
+    authMessage('error', 'Cette adresse e-mail semble incomplète.');
+    champ.focus();
     return;
   }
-
-  const btn = document.getElementById('auth-send-btn');
-  const txt = document.getElementById('auth-btn-txt');
-  btn.disabled = true;
-  txt.textContent = '⏳ Envoi en cours…';
-  document.getElementById('auth-msg').textContent = '';
-
-  if (!_supabase) {
-    // Fallback sans SDK : fetch direct
-    try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
-        method: 'POST',
-        headers: { 'apikey': SUPABASE_ANON, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, create_user: true })
-      });
-      if (res.ok) {
-        authShowSent(email);
-      } else {
-        const err = await res.json();
-        authShowError(err.msg || err.error_description || 'Réessayez.');
-        btn.disabled = false; txt.textContent = '✉️ Recevoir mon lien de connexion';
-      }
-    } catch(e) {
-      authShowError('Problème réseau. Vérifiez votre connexion.');
-      btn.disabled = false; txt.textContent = '✉️ Recevoir mon lien de connexion';
-    }
-    return;
-  }
-
-  const { error } = await _supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.href }
-  });
-
-  if (error) {
-    authShowError(error.message || 'Réessayez.');
-    btn.disabled = false;
-    txt.textContent = '✉️ Recevoir mon lien de connexion';
-  } else {
-    authShowSent(email);
-  }
+  champ.style.borderColor = '';
+  const btn = document.getElementById('auth-send-btn'), txt = document.getElementById('auth-btn-txt');
+  btn.disabled = true; txt.textContent = 'Envoi en cours…';
+  authMessage('', '');
+  let error = null;
+  try {
+    if(!_initSupabase()) throw new Error('network');
+    ({ error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
+  } catch(e){ error = e; }
+  btn.disabled = false; txt.textContent = 'Recevoir mon code';
+  if (error) { authMessage('error', _authErreur(error)); return; }
+  document.getElementById('auth-code-mail').textContent = email;
+  document.getElementById('auth-etape-mail').style.display = 'none';
+  document.getElementById('auth-etape-code').style.display = 'block';
+  document.getElementById('auth-code').value = '';
+  document.getElementById('auth-code').focus();
+  authMessage('success', 'Code envoyé.');
+  // Delai entre deux envois : 60 secondes
+  const rv = document.getElementById('auth-renvoi');
+  let s = 60; clearInterval(_authMinuteur); rv.disabled = true;
+  const maj = () => { rv.textContent = s > 0 ? 'Renvoyer (' + s + ' s)' : 'Renvoyer un code'; if(s-- <= 0){ rv.disabled = false; clearInterval(_authMinuteur); } };
+  maj(); _authMinuteur = setInterval(maj, 1000);
 }
-
-function authShowSent(email) {
-  document.getElementById('auth-msg').className = 'auth-msg success';
-  document.getElementById('auth-msg').innerHTML =
-    '📧 Lien envoyé à <b>' + email + '</b><br>' +
-    'Consultez votre boîte mail et cliquez sur le lien pour vous connecter.';
-  document.getElementById('auth-send-btn').disabled = false;
-  document.getElementById('auth-btn-txt').textContent = '✉️ Renvoyer le lien';
+function authChangerMail(){
+  document.getElementById('auth-etape-code').style.display = 'none';
+  document.getElementById('auth-etape-mail').style.display = 'block';
+  authMessage('', '');
+  document.getElementById('auth-email').focus();
 }
-
-function authShowError(msg) {
-  document.getElementById('auth-msg').className = 'auth-msg error';
-  document.getElementById('auth-msg').textContent = '⚠️ ' + msg;
+async function authVerifierCode(){
+  const code = document.getElementById('auth-code').value.replace(/\D/g, '');
+  if(code.length < 6){ authMessage('error', 'Le code est incomplet.'); return; }
+  const btn = document.getElementById('auth-code-btn'), txt = document.getElementById('auth-code-txt');
+  btn.disabled = true; txt.textContent = 'Vérification…';
+  const ancienne = sessionLocale();
+  let error = null, session = null;
+  try {
+    const r = await _supabase.auth.verifyOtp({ email: document.getElementById('auth-code-mail').textContent, token: code, type: 'email' });
+    error = r.error; session = r.data && r.data.session;
+  } catch(e){ error = e; }
+  btn.disabled = false; txt.textContent = 'Ouvrir mon dossier';
+  if(error || !session){ authMessage('error', _authErreur(error || {message:'invalid'})); return; }
+  authOnSignedIn(session);
+  // Ancienne copie d'avant la connexion par e-mail : supprimee une fois le dossier passe dans le compte.
+  if(ancienne?.user?.is_anonymous) _supprimerAncienneCopie(ancienne, session.user.id);
 }
+async function _supprimerAncienneCopie(s, uid){
+  try {
+    for(let i = 0; i < 60 && _lireSync().sid !== 'user-' + uid; i++) await new Promise(f => setTimeout(f, 500));
+    if(_lireSync().sid !== 'user-' + uid) return;
+    await fetch(`${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent('user-' + s.user.id)}`,
+      { method: 'DELETE', headers: { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + s.access_token } });
+  } catch(e){} // a defaut, elle sera purgee automatiquement
+}
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  if(e.target.id === 'auth-email') authEnvoyerCode();
+  if(e.target.id === 'auth-code') authVerifierCode();
+});
 
-// Ouvrir l'écran de connexion à la demande (depuis Paramètres)
 function authOpen() {
   const ps = document.getElementById('screen-params');
   if(ps && ps.style.display !== 'none' && typeof closeParamsScreen === 'function') closeParamsScreen();
-  const a = document.getElementById('screen-auth');
-  if(a){ a.style.display = 'flex'; }
-  const msg = document.getElementById('auth-msg'); if(msg){ msg.textContent=''; }
-}
-// Fermer l'écran de connexion sans se connecter → retour à l'app
-function authClose() {
-  const a = document.getElementById('screen-auth');
-  if(a) a.style.display = 'none';
-  if(_onboardingFlow){
-    // En premiere ouverture : l'ecran compte etait la derniere etape → on entre dans l'app
-    _finOnboarding();
-  }
+  document.getElementById('screen-auth').style.display = 'flex';
+  authChangerMail();
 }
 // Fin de la premiere ouverture : tutoriel s'il a ete demande, sinon accueil
 let _tutoApresCompte = false;
@@ -5724,50 +5721,50 @@ function _finOnboarding(){
   _onboardingFlow = false; _tutoApresCompte = false;
   setTimeout(()=>{ if(tuto) demarrerTutoriel(); else openDashboard(); }, 200);
 }
-// Conservé pour compatibilité (anciens appels) : se comporte comme authClose
-function authSkip() { authClose(); }
 
 async function authLogout() {
-  if (_supabase) await _supabase.auth.signOut();
-  document.getElementById('auth-user-bar').classList.remove('visible');
-  showToast('Déconnecté — vos données restent sur cet appareil');
+  if(localStorage.getItem('argicare-dirty')) await synchroniser();
+  if(!confirm(localStorage.getItem('argicare-dirty')
+    ? 'Vos dernières modifications ne sont pas encore sauvegardées en ligne. Elles restent sur cet appareil. Se déconnecter quand même ?'
+    : 'Se déconnecter ? Votre dossier et vos photos restent enregistrés sur cet appareil.')) return;
+  try { await _supabase.auth.signOut({ scope: 'local' }); } catch(e){}
+  localStorage.removeItem(_CLE_SESSION);
+  location.reload();
 }
 
 function authOnSignedIn(session) {
-  // Session anonyme technique (sync par appareil) : aucune UI de compte.
-  if (session?.user?.is_anonymous) return;
-  const email = session.user?.email || '';
-  const authScreen = document.getElementById('screen-auth');
-  if(authScreen) authScreen.style.display = 'none';
-  const bar = document.getElementById('auth-user-bar');
-  document.getElementById('auth-user-email').textContent = email;
-  if(bar) bar.classList.add('visible');
-  showToast('🔒 Connecté : ' + email);
-  if(_onboardingFlow) _finOnboarding();
+  // Ancienne session technique, sans adresse e-mail : ce n'est pas un compte.
+  if (!session?.user || session.user.is_anonymous) return;
+  const ecran = document.getElementById('screen-auth');
+  const depuisEcran = ecran.style.display !== 'none';
+  ecran.style.display = 'none';
+  _onboardingSignedIn = true;
+  authAfficherCompte();
+  if(depuisEcran){
+    showToast('Connecté : ' + session.user.email);
+    if(_onboardingFlow) _finOnboarding();
+  }
   setTimeout(synchroniser, 0); // hors du rappel Supabase, qui bloquerait sinon
+}
+function authAfficherCompte(){
+  const el = document.getElementById('compte-email');
+  if(el) el.textContent = sessionLocale()?.user?.email || '';
 }
 
 function authOnSignedOut() {
-  document.getElementById('auth-user-bar').classList.remove('visible');
+  if(!_syncStop && consentementValide() && !compteConnecte() && !_onboardingFlow) authOpen();
 }
 
 // ══════════════════════════════════════════════════
 //  SUPABASE — Synchronisation cloud ArgiQare
 // ══════════════════════════════════════════════════
 
-// Garantit une session Supabase : réutilise une session existante (compte e-mail),
-// sinon crée une session ANONYME. C'est son jeton (auth.uid()) qui permet à la RLS
-// de n'autoriser chaque appareil qu'à son propre dossier.
+// Session du compte e-mail. Aucune session n'est creee automatiquement.
 async function ensureSession() {
   if (!_supabase || !consentementValide()) return null;
   try {
-    let { data: { session } } = await _supabase.auth.getSession();
-    if (!session) {
-      const { data, error } = await _supabase.auth.signInAnonymously();
-      if (error) return null;
-      session = data.session;
-    }
-    return session;
+    const { data: { session } } = await _supabase.auth.getSession();
+    return session && !session.user?.is_anonymous ? session : null;
   } catch (e) { return null; }
 }
 
@@ -5819,13 +5816,13 @@ function _empreinte(d){
     ? Object.keys(o).sort().map(k => [k, tri(o[k])]) : o;
   return JSON.stringify([d.tristate || {}, d.diagcb || [], d.fields || {}, d.fissure_date || ''].map(tri));
 }
-function _marquerSync(sid, at){ localStorage.setItem('argicare-sync', JSON.stringify({sid: sid, at: at})); }
+function _marquerSync(sid, at){ localStorage.setItem('argicare-compte', sid); localStorage.setItem('argicare-sync', JSON.stringify({sid: sid, at: at})); }
 function _lireSync(){ try { return JSON.parse(localStorage.getItem('argicare-sync') || 'null') || {}; } catch(e){ return {}; } }
 function _marquerModifie(){ localStorage.setItem('argicare-dirty', Date.now() + '-' + Math.random()); }
 
 // Un seul envoi a la fois ; une demande recue pendant un envoi en relance un autre.
 async function synchroniser(){
-  if(!consentementValide() || _syncStop || _syncChoix) return;
+  if(!consentementValide() || !compteConnecte() || _syncStop || _syncChoix) return;
   if(_syncEnCours){ _syncRelance = true; return; }
   _syncEnCours = true;
   try {
@@ -5844,7 +5841,9 @@ async function _passeSync(){
 
   const modif = localStorage.getItem('argicare-dirty');
   const connu = _lireSync().sid === sid;
-  if(connu && !modif) return;
+  // Ouvrir l'app compte comme une utilisation : on rafraichit la date une fois par mois.
+  const agee = Date.now() - new Date(_lireSync().at || 0).getTime() > 30 * 864e5;
+  if(connu && !modif && !agee) return;
   const d = dossierLocal();
   if(!connu && !dossierRempli(d)) return;
   const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?on_conflict=session_id&select=updated_at`, {
@@ -5867,6 +5866,12 @@ async function _comparerServeur(session, sid){
   const row = (await res.json())[0];
   const local = dossierLocal(), sync = _lireSync();
   const connu = sync.sid === sid, modif = !!localStorage.getItem('argicare-dirty');
+  // Appareil deja utilise par un autre compte : ne jamais melanger deux dossiers.
+  const proprio = localStorage.getItem('argicare-compte');
+  if(proprio && proprio !== sid && (dossierRempli(local) || localStorage.getItem('argicare-photo-maison'))){
+    _demanderDossier(row, sid, true);
+    return false;
+  }
   if(row && !(connu && row.updated_at === sync.at)){
     const plein = dossierRempli(local);
     if((connu && !modif) || (!connu && !plein)){
@@ -5874,7 +5879,7 @@ async function _comparerServeur(session, sid){
       return false;
     }
     // Compte e-mail utilise sur deux appareils : on demande au lieu de choisir.
-    if(!session.user.is_anonymous && dossierRempli(row) && _empreinte(row) !== _empreinte(local)){
+    if(dossierRempli(row) && _empreinte(row) !== _empreinte(local)){
       _demanderDossier(row, sid);
       return false;
     }
@@ -5884,12 +5889,14 @@ async function _comparerServeur(session, sid){
 }
 
 function _restaurerDossier(row, sid, recharger){
-  if(row.profil)   localStorage.setItem('argicare-profil', String(row.profil));
-  if(row.tristate) localStorage.setItem('argicare-tristate', JSON.stringify(row.tristate));
-  if(row.diagcb)   localStorage.setItem('argicare-diagcb', JSON.stringify(row.diagcb));
-  if(row.fields)   localStorage.setItem('argicare-fields', JSON.stringify(row.fields));
-  localStorage.setItem('argicare-fissure-date', row.fissure_date || '');
-  if(row.mode_maison) localStorage.setItem('argicare-mode-maison', row.mode_maison);
+  const p = (k, v) => v ? localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)) : localStorage.removeItem(k);
+  row = row || {};
+  p('argicare-profil', row.profil ? String(row.profil) : (recharger ? null : localStorage.getItem('argicare-profil')));
+  p('argicare-tristate', row.tristate);
+  p('argicare-diagcb', row.diagcb);
+  p('argicare-fields', row.fields);
+  p('argicare-fissure-date', row.fissure_date);
+  p('argicare-mode-maison', row.mode_maison);
   localStorage.removeItem('argicare-dirty');
   _marquerSync(sid, row.updated_at);
   _syncOkPour = sid;
@@ -5902,9 +5909,12 @@ function _restaurerDossier(row, sid, recharger){
   showCloudBadge(true);
 }
 
-function _demanderDossier(row, sid){
+function _demanderDossier(row, sid, autreCompte){
   _syncChoix = true;
-  const quand = new Date(row.updated_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  const quand = row ? new Date(row.updated_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}) : '';
+  const texte = autreCompte
+    ? 'Cet appareil contient le dossier d\'une autre adresse e-mail. Si vous ouvrez le dossier de votre compte, celui-ci et ses photos seront retirés de cet appareil. Si vous gardez celui de cet appareil, il sera copié dans votre compte' + (row ? ' et remplacera votre dossier du ' + quand : '') + '.'
+    : 'Votre compte contient déjà un dossier, enregistré le ' + quand + '. Il est différent de celui de cet appareil. Celui que vous ne gardez pas sera remplacé.';
   const o = document.createElement('div');
   o.id = 'choix-dossier';
   o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Choisir le dossier à garder');
@@ -5912,7 +5922,7 @@ function _demanderDossier(row, sid){
   o.innerHTML = `
     <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:310px;text-align:center;">
       <div style="font-size:16px;font-weight:800;color:#1a2a0e;margin-bottom:8px;">Quel dossier garder ?</div>
-      <div style="font-size:13.5px;color:#574a3a;line-height:1.6;margin-bottom:16px;">Votre compte contient déjà un dossier, enregistré le ${quand}. Il est différent de celui de cet appareil. Celui que vous ne gardez pas sera remplacé.</div>
+      <div style="font-size:13.5px;color:#574a3a;line-height:1.6;margin-bottom:16px;">${texte}</div>
       <button data-c="compte" style="width:100%;min-height:44px;padding:12px;background:#2d5a27;color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Garder celui du compte</button>
       <button data-c="appareil" style="width:100%;min-height:44px;margin-top:10px;padding:12px;background:white;color:#2d5a27;border:1.5px solid #2d5a27;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Garder celui de cet appareil</button>
     </div>`;
@@ -5921,8 +5931,10 @@ function _demanderDossier(row, sid){
     const b = e.target.closest('[data-c]');
     if(!b) return;
     o.remove(); _syncChoix = false;
-    if(b.dataset.c === 'compte'){ _restaurerDossier(row, sid, true); return; }
-    _marquerSync(sid, row.updated_at); _marquerModifie(); _syncOkPour = sid;
+    if(b.dataset.c === 'compte'){
+      if(autreCompte){ localStorage.removeItem('argicare-photo-maison'); localStorage.removeItem('argicare-infos'); }
+      _restaurerDossier(row, sid, true); return; }
+    _marquerSync(sid, row ? row.updated_at : null); _marquerModifie(); _syncOkPour = sid;
     synchroniser();
   });
   document.querySelector('.phone').appendChild(o);
@@ -5937,10 +5949,11 @@ async function effacerServeur(){
     if(!_initSupabase()) throw new Error('sdk');
     const { data: { session } } = await _supabase.auth.getSession();
     if(!session){ if(jeton) throw new Error('session'); return true; }
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent('user-' + session.user.id)}`,
-      { method: 'DELETE', headers: await getAuthHeaders() });
+    // Supprime le dossier et le compte, adresse e-mail comprise.
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/supprimer_mon_compte`,
+      { method: 'POST', headers: await getAuthHeaders(), body: '{}' });
     if(!res.ok) throw new Error('suppression ' + res.status);
-    try { await _supabase.auth.signOut(); } catch(e){}
+    try { await _supabase.auth.signOut({ scope: 'local' }); } catch(e){}
     return true;
   } catch(e){
     if(!jeton) return true; // aucune session : rien n'a jamais ete envoye
@@ -5950,19 +5963,13 @@ async function effacerServeur(){
 }
 window.addEventListener('online', () => synchroniser());
 
+// Pas d'icone nuage : on ne parle de la sauvegarde que si elle echoue, une seule fois.
+let _syncEchecDit = false;
 function showCloudBadge(ok) {
-  let b = document.getElementById('cloud-badge');
-  if (!b) {
-    b = document.createElement('span');
-    b.id = 'cloud-badge';
-    b.style.cssText = 'position:absolute;top:8px;right:44px;font-size:14.5px;opacity:.8;pointer-events:none;transition:opacity .5s;z-index:10;';
-    const hdr = document.querySelector('.header');
-    if (hdr) { hdr.style.position = 'relative'; hdr.appendChild(b); }
-  }
-  b.textContent = ok ? '☁️' : '📵';
-  b.title = ok ? 'Synchronisé dans le cloud' : 'Non synchronisé — sauvegarde locale uniquement';
-  b.style.opacity = '0.8';
-  setTimeout(() => { b.style.opacity = '0.3'; }, 2500);
+  if(ok){ _syncEchecDit = false; return; }
+  if(_syncEchecDit) return;
+  _syncEchecDit = true;
+  showToast('Sauvegarde en ligne en attente. Votre saisie est gardée sur cet appareil.');
 }
 
 function launchSplash(){
@@ -9111,16 +9118,16 @@ function rgpdAccept(){
   }));
   document.getElementById('rgpd-consent-overlay').classList.add('hidden');
 
-  // Connexion différée : on entre directement dans l'app après consentement.
-  // (La synchronisation reste proposée dans Paramètres.)
   const startFlow = () => {
-    // Consentement donne a l'instant = nouvel utilisateur (non connecte).
-    _onboardingSignedIn = false;
+    _onboardingSignedIn = compteConnecte();
+    authAfficherCompte();
     const seen = localStorage.getItem('argicare-story-seen') === '1';
     const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
     const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
     if(!seen || (standalone && !seenInstalled)){
       setTimeout(() => { openStory(true); }, 400);
+    } else if(!_onboardingSignedIn){
+      authOpen();
     } else {
       launchSplash();
     }
@@ -9165,7 +9172,7 @@ function rgpdRetry(){
   location.reload();
 }
 function rgpdWithdraw(){
-  if(confirm('Effacer votre dossier ? Il sera supprimé de cet appareil et de nos serveurs. Cette action est irréversible.')){
+  if(confirm('Effacer votre dossier et votre compte ? Ils seront supprimés de cet appareil et de nos serveurs. Cette action est irréversible.')){
     reinitialiserDonnees();
   }
 }
@@ -9321,7 +9328,7 @@ function confirmerReinit(){
     <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:300px;text-align:center;">
       <div style="font-size:32px;margin-bottom:8px;">⚠️</div>
       <div style="font-size:15px;font-weight:800;color:#c04030;margin-bottom:8px;">Réinitialiser mes données ?</div>
-      <div style="font-size:13px;color:#574a3a;line-height:1.6;margin-bottom:16px;">Cette action est irréversible. Toutes vos informations, votre parcours et vos données seront effacés.</div>
+      <div style="font-size:13px;color:#574a3a;line-height:1.6;margin-bottom:16px;">Cette action est irréversible. Votre dossier et votre compte seront supprimés de cet appareil et de nos serveurs.</div>
       <div style="display:flex;gap:8px;">
         <button onclick="this.closest('[style*=inset]').remove()" style="flex:1;padding:10px;background:#f0ece4;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">Annuler</button>
         <button onclick="reinitialiserDonnees()" style="flex:1;padding:10px;background:#c04030;color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">Effacer tout</button>
@@ -9476,7 +9483,7 @@ function demarrerTutoriel(){
     return;
   }
   if(_onboardingFlow && !_onboardingSignedIn){
-    // Premiere ouverture : ecran compte (optionnel) d'abord, tutoriel ensuite
+    // Premiere ouverture : connexion d'abord, tutoriel ensuite
     _tutoApresCompte = true;
     closeStory();
     return;
@@ -10952,7 +10959,7 @@ function showUpdateBanner(waitingWorker){
 
 let storyCurrent = 0;
 const STORY_TOTAL = 4;
-// Flux de premiere ouverture : la story est suivie de l'ecran compte (optionnel).
+// Flux de premiere ouverture : la story est suivie de la connexion.
 // _onboardingFlow / _onboardingSignedIn sont declares globalement en tete de page.
 function _isStandaloneMode(){ return window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone; }
 function openStory(onboarding){
@@ -10970,7 +10977,7 @@ function openStory(onboarding){
 function closeStory(){
   document.getElementById('story-overlay').classList.add('hidden');
   if(_onboardingFlow && !_onboardingSignedIn){
-    // Premiere ouverture : proposer la creation de compte (optionnel, non bloquant)
+    // Premiere ouverture : connexion par e-mail
     setTimeout(()=>{ if(typeof authOpen === 'function'){ authOpen(); } else { _onboardingFlow = false; openDashboard(); } }, 250);
   } else {
     _onboardingFlow = false;
