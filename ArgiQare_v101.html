@@ -75,6 +75,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://api-adresse.data.gouv.fr">
 <link rel="dns-prefetch" href="https://georisques.gouv.fr">
+<link rel="dns-prefetch" href="https://data.geopf.fr">
 <link rel="dns-prefetch" href="https://unpkg.com">
 <!-- Libs chargées à la demande (PDF, QR, recherche) : differees pour ne pas bloquer le premier rendu -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2184,13 +2185,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
               <div class="rga-alea-pill rga-alea-fort" id="rga-alea-pill">
                 <span id="rga-alea-icon">⚠️</span>
-                <span id="rga-alea-text">Aléa Fort</span>
+                <span id="rga-alea-text">—</span>
               </div>
             </div>
             <div class="rga-alea-bar-wrap">
               <div style="font-size:11.5px;color:rgba(255,255,255,0.75);">Niveau d'exposition au retrait-gonflement des argiles</div>
               <div class="rga-alea-bar-track">
-                <div class="rga-alea-bar-fill" id="rga-alea-bar" style="width:85%;"></div>
+                <div class="rga-alea-bar-fill" id="rga-alea-bar" style="width:0%;"></div>
               </div>
               <div class="rga-alea-bar-label">
                 <span>Nul</span><span>Faible</span><span>Moyen</span><span>Fort</span>
@@ -2209,15 +2210,15 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div id="rga-map" style="width:100%;height:200px;border-radius:10px;overflow:hidden;border:1.5px solid #c8e0c4;margin-bottom:4px;background:#f0ece4;display:flex;align-items:center;justify-content:center;">
               <div style="font-size:13px;color:#6a5d4c;text-align:center;">Carte disponible après import</div>
             </div>
-            <div style="font-size:11.5px;color:#6a5d4c;text-align:center;margin-bottom:8px;">© Géorisques — géorisques.gouv.fr</div>
+            <div style="font-size:11.5px;color:#6a5d4c;text-align:center;margin-bottom:8px;">Fond de carte © les contributeurs OpenStreetMap</div>
             <button id="rga-georisques-link" onclick="openGeorisquesMap()" style="display:none;width:100%;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #1a3a6e;border-radius:10px;color:#1a3a6e;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;">
-              🔗 Voir ma parcelle sur Géorisques (carte officielle)
+              🔗 Voir la fiche officielle de mon adresse sur Géorisques
             </button>
 
             <!-- Bandeau échéance carte 2026 -->
             <div style="background:linear-gradient(135deg,#fff3e0,#ffe8c8);border:1.5px solid #e8b860;border-radius:10px;padding:11px 13px;margin-bottom:10px;">
               <div style="font-size:13px;font-weight:800;color:#9a5800;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📅 Nouvelle carte RGA — applicable au 1er juillet 2026</div>
-              <div style="font-size:12.5px;color:#7a4a00;line-height:1.6;text-align:left;">Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, entre en vigueur le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. Le niveau affiché ci-dessus reflète cette mise à jour lorsqu'elle est disponible.</div>
+              <div style="font-size:12.5px;color:#7a4a00;line-height:1.6;text-align:left;">Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, est applicable depuis le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. En cas d'écart, la fiche officielle Géorisques de votre adresse fait référence.</div>
             </div>
 
             <!-- 1. Identification de la zone -->
@@ -2232,24 +2233,24 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 <div class="rga-info-value" id="rga-cp">—</div>
               </div>
               <div class="rga-info-cell">
-                <div class="rga-info-label">Niveau d'aléa RGA</div>
-                <div class="rga-info-value warning" id="rga-alea-cell">Fort</div>
+                <div class="rga-info-label">Niveau d'exposition RGA</div>
+                <div class="rga-info-value warning" id="rga-alea-cell">—</div>
               </div>
               <div class="rga-info-cell">
                 <div class="rga-info-label">Source</div>
-                <div class="rga-info-value">Géorisques (géorisques.gouv.fr)</div>
+                <div class="rga-info-value" id="rga-source">—</div>
               </div>
             </div>
             <div class="rga-info-cell-full">
-              <div class="rga-info-label">Couche cartographique</div>
-              <div class="rga-info-value">Carte de l'aléa retrait-gonflement des argiles — géorisques.gouv.fr (mise à jour 2026)</div>
+              <div class="rga-info-label">Donnée interrogée</div>
+              <div class="rga-info-value">Exposition au retrait-gonflement des argiles, au point exact de l'adresse</div>
             </div>
 
             <div class="rga-divider"></div>
 
             <!-- 2. Nature du sol — information générale -->
             <div style="background:#eef3f8;border:1px solid #c9d6e8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#38506e;line-height:1.55;text-align:left;">
-              ℹ️ Les éléments ci-dessous expliquent le retrait-gonflement des argiles de façon <strong>générale</strong>. Seuls votre <strong>niveau d'aléa</strong> et votre <strong>commune</strong> (ci-dessus) proviennent des données Géorisques de votre adresse. Les caractéristiques exactes de votre terrain (nature précise du sol, profondeur) relèvent d'une étude géotechnique.
+              ℹ️ Les éléments ci-dessous expliquent le retrait-gonflement des argiles de façon <strong>générale</strong>. Seul le <strong>niveau d'exposition</strong> affiché plus haut vient de Géorisques ; la commune vient du service d'adresses de l'État. Les caractéristiques exactes de votre terrain (nature précise du sol, profondeur) relèvent d'une étude géotechnique.
             </div>
             <div class="rga-section-title">🪨 Les sols argileux et le RGA</div>
             <div class="rga-info-cell-full">
@@ -2408,7 +2409,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <!-- Pied de fiche -->
           <div class="rga-footer">
             <div class="rga-footer-date" id="rga-import-date">—</div>
-            <button type="button" class="asbtn rga-footer-link" onclick="showToast('Redirection vers géorisques.gouv.fr')">
+            <button type="button" class="asbtn rga-footer-link" onclick="openGeorisquesMap()">
               🔗 Fiche complète géorisques.gouv.fr
             </button>
           </div>
@@ -6722,204 +6723,153 @@ function loadLeaflet(){
 let _rgaMap = null;
 let _lastGeoCoords = null;
 
+/* Fiche Géorisques de l'adresse (page officielle), sinon page d'accueil du service */
 function openGeorisquesMap(){
-  if(_lastGeoCoords){
-    const { lat, lng } = _lastGeoCoords;
-    const url = `https://www.georisques.gouv.fr/cartes-interactives#/?zoom=16&lat=${lat}&lng=${lng}&couches=ALEARG`;
-    window.open(url, '_blank', 'noopener');
-  } else {
-    window.open('https://www.georisques.gouv.fr/cartes-interactives', '_blank', 'noopener');
-  }
+  const base = 'https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi';
+  const g = _lastGeoCoords;
+  if(!g){ window.open(base, '_blank', 'noopener'); return; }
+  const p = new URLSearchParams({
+    'form-adresse':'true', isCadastre:'false', city:g.commune, type:'adresse', typeForm:'adresse',
+    codeInsee:g.insee, lon:g.lng, lat:g.lat, go_back:'/', propertiesType:g.type,
+    adresse:g.label, longitude:g.lng, latitude:g.lat, commune:g.commune
+  });
+  window.open(base + '/detail/SEC?' + p.toString().replace(/\+/g,'%20'), '_blank', 'noopener');
 }
 
-async function loadGeorisques(){
-  const voie = document.getElementById('m_voie').value.trim();
-  const cp   = document.getElementById('m_cp').value.trim();
-  const ville= document.getElementById('m_ville').value.trim();
-  const bien = document.getElementById('m_bien').value.trim();
-  const addrRaw = bien || [voie, cp, ville].filter(Boolean).join(' ');
+async function _geoFetch(url){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 12000);
+  try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(t); }
+}
 
-  if(!addrRaw){ showToast('⚠️ Renseignez votre adresse dans Ma Maison avant d\'importer'); return; }
+/* Géocodage. Renvoie null si l'adresse n'est pas trouvée ; lève une erreur si le service ne répond pas. */
+async function _geocodeAdresse(q){
+  let reponse = false;
+  for(const base of ['https://api-adresse.data.gouv.fr/search/', 'https://data.geopf.fr/geocodage/search']){
+    try {
+      const r = await _geoFetch(base + '?q=' + encodeURIComponent(q) + '&limit=1');
+      if(!r.ok) continue;
+      const f = (await r.json()).features?.[0];
+      reponse = true;
+      if(!f || (f.properties.score || 0) < 0.5) continue;
+      const [lng, lat] = f.geometry.coordinates;
+      const p = f.properties;
+      return { lat, lng, commune:p.city || '', cp:p.postcode || '', insee:p.citycode || '', label:p.label, type:p.type };
+    } catch(e){ /* service suivant */ }
+  }
+  if(!reponse) throw new Error('geocodage indisponible');
+  return null;
+}
 
-  showToast('🔍 Géocodage en cours…');
-
+/* Exposition RGA au point exact. Renvoie 'faible' | 'moyen' | 'fort' | 'aucune',
+   ou null si Géorisques ne répond pas ou répond dans un format inconnu.
+   REGLE : ne jamais deviner un niveau (ni par departement, ni par commune). */
+async function _expositionRGA(lng, lat){
   try {
-    let lat, lng, commune, codePost, codeINSEE, addrLabel;
-    let geocodeOk = false;
+    const r = await _geoFetch(`https://georisques.gouv.fr/api/v1/rga?latlon=${lng},${lat}`);
+    if(!r.ok) return null;
+    const txt = (await r.text()).trim();
+    if(!txt) return 'aucune';
+    const d = JSON.parse(txt);
+    if(d === null || Object.keys(d).length === 0) return 'aucune';
+    return ({ '1':'faible', '2':'moyen', '3':'fort' })[String(d.codeExposition)] || null;
+  } catch(e){ return null; }
+}
 
-    try {
-      const banResp = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(addrRaw)}&limit=1`);
-      if(banResp.ok){
-        const banData = await banResp.json();
-        const feature = banData.features?.[0];
-        if(feature){
-          [lng, lat] = feature.geometry.coordinates;
-          const props = feature.properties;
-          commune  = props.city || props.municipality || ville || '—';
-          codePost = props.postcode || cp || '—';
-          codeINSEE= props.citycode || '';
-          addrLabel= props.label || addrRaw;
-          geocodeOk = true;
-        }
-      }
-    } catch(banErr){
-      /* mode local silencieux */
-    }
+const RGA_NIVEAUX = {
+  fort:   { txt:'Exposition forte',   cell:'Forte',   cls:'rga-alea-fort',   icon:'⚠️', bar:'100%', color:'#c0440a',
+            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>forte</strong> au retrait-gonflement des argiles." },
+  moyen:  { txt:'Exposition moyenne', cell:'Moyenne', cls:'rga-alea-moyen',  icon:'⚡', bar:'66%',  color:'#8a6200',
+            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>moyenne</strong> au retrait-gonflement des argiles." },
+  faible: { txt:'Exposition faible',  cell:'Faible',  cls:'rga-alea-faible', icon:'ℹ️', bar:'33%',  color:'#2d7a27',
+            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>faible</strong>. Des désordres restent possibles : surveillez l'apparition de fissures." },
+  aucune: { txt:'Non cartographié',   cell:'Aucune exposition cartographiée', cls:'rga-alea-nul', icon:'ℹ️', bar:'0%', color:'#574a3a',
+            desc:"Géorisques ne renvoie <strong>aucune exposition cartographiée</strong> à cette adresse." },
+  indispo:{ txt:'Niveau indisponible', cell:'Indisponible', cls:'rga-alea-nul', icon:'❔', bar:'0%', color:'#574a3a',
+            desc:"Géorisques n'a pas répondu : <strong>aucun niveau n'est affiché</strong>. Consultez la fiche officielle de votre adresse avec le bouton ci-dessous." }
+};
 
-    if(!geocodeOk){
-      commune = ville || '—';
-      codePost = cp || '—';
-      codeINSEE = '';
-      addrLabel = addrRaw;
-      const dept = (cp || '75').substring(0,2);
-      const centroides = {
-        '33':[44.84,-0.58],'17':[45.75,-0.63],'31':[43.60,1.44],'16':[45.65,0.16],
-        '47':[44.20,0.62],'24':[45.18,0.72],'34':[43.61,3.88],'30':[43.84,4.36],
-        '75':[48.86,2.35],'77':[48.84,2.95],'78':[48.80,2.13],'91':[48.53,2.24],
-        '92':[48.82,2.25],'93':[48.91,2.48],'94':[48.78,2.46],'95':[49.04,2.10],
-        '69':[45.76,4.83],'13':[43.30,5.37],'59':[50.63,3.06],'44':[47.22,-1.55],
-        '67':[48.58,7.75],'06':[43.70,7.27],'35':[48.11,-1.68],'38':[45.19,5.72]
-      };
-      const cc = centroides[dept] || [46.6,2.4]; // centre France par défaut
-      lat = cc[0]; lng = cc[1];
-      showToast('ℹ️ Géolocalisation approximative (service adresse indisponible)');
-    }
+let _geoEnCours = false;
+async function loadGeorisques(){
+  if(_geoEnCours) return;
+  const v = id => document.getElementById(id).value.trim();
+  const q = v('m_bien') || [v('m_voie'), v('m_cp'), v('m_ville')].filter(Boolean).join(' ');
+  if(!q){ showToast("⚠️ Renseignez votre adresse dans Ma Maison avant d'importer"); return; }
 
-    let aleaCode = null;
-    if(codeINSEE){
-      try {
-        const geoResp = await fetch(
-          `https://georisques.gouv.fr/api/v1/gaspar/alea?code_insee=${codeINSEE}&alea=Argiles`
-        );
-        if(geoResp.ok){
-          const geoData = await geoResp.json();
-          aleaCode = geoData?.data?.[0]?.alea_libelle || null;
-        }
-      } catch(e){ aleaCode = null; }
-    }
+  const fiche = document.getElementById('georisques-result');
+  fiche.classList.remove('visible'); // ne jamais laisser la fiche d'une adresse precedente
+  _lastGeoCoords = null;
+  _geoEnCours = true;
+  showToast('🔍 Recherche de votre adresse…');
+  try {
+    let g;
+    try { g = await _geocodeAdresse(q); }
+    catch(e){ showToast("❌ Service d'adresses injoignable — réessayez plus tard"); return; }
+    if(!g){ showToast('⚠️ Adresse introuvable — vérifiez le numéro, la rue et le code postal'); return; }
+    if(g.type === 'municipality'){ showToast('⚠️ Précisez le numéro et la rue : le niveau dépend de l\'emplacement exact'); return; }
 
-    if(!aleaCode){
-      const dept = codePost.substring(0,2);
-      const fortsRGA=['17','16','47','24','87','23','37','41','45','28','36','79','86','85','44','49','72','53','11','81','82','31','32','12','46','33','34','30'];
-      const moyensRGA=['75','77','78','91','92','93','94','95','76','27','60','02','59','62','80','69','38','26','07'];
-      aleaCode = fortsRGA.includes(dept) ? 'Fort' : moyensRGA.includes(dept) ? 'Moyen à fort' : 'Faible à moyen';
-    }
+    const code = await _expositionRGA(g.lng, g.lat);
+    const n = RGA_NIVEAUX[code || 'indispo'];
+    const set = (id, t) => { document.getElementById(id).textContent = t; };
 
-    const aleaNorm = aleaCode.toLowerCase();
-    let alea, aleaClass, aleaIcon, barWidth, aleaDesc, aleaColor;
-    if(aleaNorm.includes('fort') && !aleaNorm.includes('moyen')){
-      alea='Fort'; aleaClass='rga-alea-fort'; aleaIcon='⚠️'; barWidth='90%';
-      aleaColor='#c0440a';
-      aleaDesc='Votre bien est situé en zone d\'aléa <strong>fort</strong>. Le sol argileux présent dans ce secteur est très sensible aux variations d\'humidité. En cas de sécheresse prolongée, le risque de fissuration est élevé.';
-    } else if(aleaNorm.includes('moyen') || aleaNorm.includes('fort')){
-      alea='Moyen à fort'; aleaClass='rga-alea-moyen'; aleaIcon='⚡'; barWidth='60%';
-      aleaColor='#b08010';
-      aleaDesc='Votre bien est situé en zone d\'aléa <strong>moyen à fort</strong>. Le terrain présente une sensibilité significative au retrait-gonflement des argiles. Une vigilance particulière est recommandée.';
-    } else {
-      alea='Faible à moyen'; aleaClass='rga-alea-faible'; aleaIcon='ℹ️'; barWidth='30%';
-      aleaColor='#2d7a27';
-      aleaDesc='Votre bien est en zone d\'aléa <strong>faible à moyen</strong>. Le risque existe mais est moins prononcé. Restez attentif à l\'apparition de fissures après une période de sécheresse.';
-    }
-
-    document.getElementById('georisques-addr').textContent = addrLabel;
-    document.getElementById('rga-commune').textContent = commune;
-    document.getElementById('rga-cp').textContent = codePost;
-    const pill = document.getElementById('rga-alea-pill');
-    pill.className = 'rga-alea-pill ' + aleaClass;
-    document.getElementById('rga-alea-icon').textContent = aleaIcon;
-    document.getElementById('rga-alea-text').textContent = 'Aléa ' + alea;
-    document.getElementById('rga-alea-bar').style.width = barWidth;
-    document.getElementById('rga-alea-cell').textContent = alea;
-    document.getElementById('rga-alea-cell').className = 'rga-info-value';
-    document.getElementById('rga-alea-cell').style.color = aleaColor;
-    document.getElementById('rga-alea-cell').style.fontWeight = '800';
-
-    const descEl = document.getElementById('rga-alea-desc');
-    if(descEl) descEl.innerHTML = aleaDesc;
-
+    set('georisques-addr', g.label);
+    set('rga-commune', g.commune || '—');
+    set('rga-cp', g.cp || '—');
+    document.getElementById('rga-alea-pill').className = 'rga-alea-pill ' + n.cls;
+    set('rga-alea-icon', n.icon);
+    set('rga-alea-text', n.txt);
+    document.getElementById('rga-alea-bar').style.width = n.bar;
+    const cell = document.getElementById('rga-alea-cell');
+    cell.className = 'rga-info-value';
+    cell.style.color = n.color;
+    cell.style.fontWeight = '800';
+    cell.textContent = n.cell;
+    set('rga-source', code ? 'Géorisques (géorisques.gouv.fr)' : 'Aucune donnée reçue');
+    document.getElementById('rga-alea-desc').innerHTML = n.desc +
+      (code && g.type !== 'housenumber' ? ' <strong>Numéro non reconnu :</strong> le niveau est celui de la rue, pas de votre maison.' : '');
     const now = new Date();
-    document.getElementById('rga-import-date').textContent =
-      'Importé le ' + now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    set('rga-import-date', (code ? 'Importé le ' : 'Tentative du ') + now.toLocaleDateString('fr-FR') + ' à ' +
+      now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
 
-    document.getElementById('georisques-result').classList.add('visible');
-
-    _lastGeoCoords = { lat, lng, label: addrLabel };
-    const geoLinkBtn = document.getElementById('rga-georisques-link');
-    if(geoLinkBtn) geoLinkBtn.style.display = 'flex';
-    const mapEl = document.getElementById('rga-map');
-    if(mapEl){
-      mapEl.style.display = 'flex';
-      mapEl.innerHTML = '<div style="font-size:13px;color:#7a9a72;text-align:center;">🗺️ Chargement de la carte…</div>';
-    }
-    try {
-      await loadLeaflet();
-      if(mapEl && window.L){
-        mapEl.innerHTML = '';
-        mapEl.style.display = 'block';
-        if(_rgaMap){ _rgaMap.remove(); _rgaMap = null; }
-        setTimeout(()=>{
-          try {
-            _rgaMap = L.map('rga-map', { zoomControl:true, attributionControl:false }).setView([lat, lng], geocodeOk ? 15 : 11);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              maxZoom:19, opacity:0.9,
-              crossOrigin: true
-            }).addTo(_rgaMap);
-            try {
-              const wmsLayer = L.tileLayer.wms('https://geoservices.brgm.fr/risques', {
-                layers: 'RGA_2026', format: 'image/png', transparent: true,
-                opacity: 0.55, version: '1.3.0'
-              });
-              wmsLayer.on('tileerror', () => {
-                L.tileLayer.wms('https://geoservices.brgm.fr/risques', {
-                  layers: 'ALEA_ARGILES', format: 'image/png', transparent: true,
-                  opacity: 0.55, version: '1.3.0'
-                }).addTo(_rgaMap);
-              });
-              wmsLayer.addTo(_rgaMap);
-            } catch(wmsErr){ /* couche BRGM indisponible, silencieux */ }
-            const icon = L.divIcon({
-              html: `<div style="background:${aleaColor};width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.4);"></div>`,
-              iconSize:[18,18], iconAnchor:[9,9], className:''
-            });
-            L.marker([lat, lng], {icon})
-              .addTo(_rgaMap)
-              .bindPopup(`<b>Votre bien</b><br>${addrLabel}<br><span style="color:${aleaColor};font-weight:700;">Aléa RGA : ${alea}</span>`)
-              .openPopup();
-            setTimeout(()=>_rgaMap.invalidateSize(), 200);
-          } catch(mapInitErr){
-            /* carte non initialisée, fallback silencieux */
-            showMapFallback(lat, lng, alea, aleaColor);
-          }
-        }, 200);
-      } else {
-        showMapFallback(lat, lng, alea, aleaColor);
-      }
-    } catch(leafletErr){
-      /* Leaflet indisponible, fallback silencieux */
-      showMapFallback(lat, lng, alea, aleaColor);
-    }
-
-    showToast('✅ Données RGA importées');
-
+    _lastGeoCoords = g;
+    document.getElementById('rga-georisques-link').style.display = 'flex';
+    fiche.classList.add('visible');
+    showToast(code ? '✅ Données Géorisques importées' : '⚠️ Géorisques ne répond pas — aucun niveau affiché');
+    await _afficherCarteRGA(g, n);
   } catch(err){
-    /* erreur géorisques gérée silencieusement */
     showToast('❌ Une erreur est survenue — réessayez');
+  } finally { _geoEnCours = false; }
+}
+
+async function _afficherCarteRGA(g, n){
+  const mapEl = document.getElementById('rga-map');
+  if(!mapEl) return;
+  if(_rgaMap){ _rgaMap.remove(); _rgaMap = null; }
+  mapEl.style.display = 'flex';
+  mapEl.innerHTML = '<div style="font-size:13px;color:#5a7a52;text-align:center;">🗺️ Chargement de la carte…</div>';
+  try {
+    await loadLeaflet();
+    if(!window.L) throw new Error('Leaflet absent');
+    mapEl.innerHTML = '';
+    mapEl.style.display = 'block';
+    _rgaMap = L.map('rga-map', { zoomControl:true, attributionControl:false }).setView([g.lat, g.lng], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, crossOrigin:true }).addTo(_rgaMap);
+    const icon = L.divIcon({
+      html:`<div style="background:${n.color};width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.4);"></div>`,
+      iconSize:[18,18], iconAnchor:[9,9], className:''
+    });
+    const pop = document.createElement('div');
+    pop.innerHTML = '<b>Votre bien</b><br><span></span><br><b></b>';
+    pop.children[2].textContent = g.label;
+    pop.lastChild.textContent = n.txt;
+    L.marker([g.lat, g.lng], { icon }).addTo(_rgaMap).bindPopup(pop).openPopup();
+    setTimeout(() => { if(_rgaMap) _rgaMap.invalidateSize(); }, 250);
+  } catch(e){
+    mapEl.style.display = 'flex';
+    mapEl.innerHTML = '<div style="font-size:13px;color:#6a5d4c;text-align:center;padding:0 20px;">Carte indisponible pour le moment.</div>';
   }
 }
 
-function showMapFallback(lat, lng, alea, aleaColor){
-  const m = document.getElementById('rga-map');
-  if(!m) return;
-  m.style.display = 'block';
-  const z = 12;
-  const staticUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=${z}&size=320x200&markers=${lat},${lng},red-pushpin`;
-  m.innerHTML = `
-    <div style="position:relative;width:100%;height:200px;border-radius:10px;overflow:hidden;">
-      <img src="${staticUrl}" alt="Carte de localisation" style="width:100%;height:100%;object-fit:cover;"
-           onerror="this.parentNode.innerHTML='<div style=\\'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;background:#eef4ee;\\'><div style=\\'font-size:28px;\\'>📍</div><div style=\\'font-size:13px;color:#5a7a52;text-align:center;padding:0 20px;\\'>Votre bien — Aléa RGA <b style=\\'color:${aleaColor}\\'>${alea}</b><br><span style=\\'font-size:11.5px;color:#6a5d4c;\\'>Carte interactive disponible en ligne sur argiqare.fr</span></div></div>'">
-      <div style="position:absolute;bottom:6px;left:6px;background:rgba(255,255,255,.9);border-radius:6px;padding:3px 8px;font-size:11.5px;color:${aleaColor};font-weight:700;">📍 Aléa ${alea}</div>
-    </div>`;
-}
 function toggleCheck(item, event){if(event) event.stopPropagation();const cb=item.querySelector('input[type="checkbox"]');cb.checked=!cb.checked;item.classList.toggle('checked',cb.checked);updateProgress();
   if(cb.checked){
     item.style.animation='none'; void item.offsetWidth;
