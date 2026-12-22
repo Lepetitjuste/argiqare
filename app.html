@@ -2044,7 +2044,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="rgpd-consent-purpose">
         <div class="rgpd-consent-purpose-title">Données collectées et finalités</div>
         <div class="rgpd-consent-purpose-row"><span>👤 Profil</span><span>Pré-remplissage de votre dossier sinistre</span></div>
-        <div class="rgpd-consent-purpose-row"><span>🏘️ Commune</span><span>Alerte arrêtés Cat Nat</span></div>
+        <div class="rgpd-consent-purpose-row"><span>🏘️ Commune</span><span>Affichage dans l'application, sur cet appareil seulement</span></div>
         <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution et sauvegarde de votre dossier RGA</span></div>
         <div class="rgpd-consent-purpose-row"><span>📎 Photos, documents</span><span>Sur votre appareil seulement, pour le PDF</span></div>
         <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion sans mot de passe et synchronisation (uniquement si compte créé)</span></div>
@@ -5028,7 +5028,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="param-panel hidden" id="panel-commune">
       <div class="param-panel-header">
         <button class="param-panel-back" onclick="closePanel('panel-commune')">‹ Retour</button>
-        <div class="param-panel-title">Ma commune surveillée</div>
+        <div class="param-panel-title">Ma commune</div>
       </div>
       <div class="param-panel-body">
         <div style="font-size:13px;color:#4a5a3a;line-height:1.7;margin-bottom:12px;padding:10px 12px;background:#e8f5e4;border-radius:10px;">
@@ -5046,7 +5046,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </a>
         <div style="font-size:11px;color:#9a8a72;line-height:1.5;margin-bottom:14px;padding:0 2px;">L'email du JO reprend le sommaire complet du jour (tous sujets confondus), pas uniquement les arrêtés Cat Nat.</div>
         <div class="param-field-group">
-          <div class="param-field-label">Commune à surveiller</div>
+          <div class="param-field-label">Commune</div>
           <input class="param-field-input" id="commune-input" type="text" placeholder="Ex : Bordeaux, Lyon, Toulouse…">
         </div>
         <div class="param-field-group">
@@ -5416,13 +5416,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="param-section">
         <div class="param-section-title">👤 Mon profil</div>
         <button type="button" class="asbtn param-row" onclick="openPanel('panel-profil')"><div class="param-icon">👤</div><div class="param-info"><div class="param-label">Mes informations</div><div class="param-sub">Nom, prénom, coordonnées</div></div><div class="param-arrow">›</div></button>
-        <button type="button" class="asbtn param-row" onclick="openPanel('panel-commune')"><div class="param-icon">🏘️</div><div class="param-info"><div class="param-label">Ma commune surveillée</div><div id="commune-display" class="param-sub">Non renseignée</div></div><div class="param-arrow">›</div></button>
-      </div>
-
-      <!-- ALERTES -->
-      <div class="param-section">
-        <div class="param-section-title">🔔 Alertes Cat Nat</div>
-        <div class="param-row"><div class="param-icon">📅</div><div class="param-info"><div class="param-label">Rappel délai de déclaration</div><div class="param-sub">Rappel à J+25 après l'arrêté</div></div><label class="param-toggle"><input type="checkbox" checked><div class="param-toggle-slider"></div></label></div>
+        <button type="button" class="asbtn param-row" onclick="openPanel('panel-commune')"><div class="param-icon">🏘️</div><div class="param-info"><div class="param-label">Ma commune</div><div id="commune-display" class="param-sub">Non renseignée</div></div><div class="param-arrow">›</div></button>
       </div>
 
       <!-- AFFICHAGE -->
