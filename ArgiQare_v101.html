@@ -70,12 +70,18 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr">
 <!-- ══ /PWA ══ -->
+<!-- Connexions anticipées vers les hôtes externes (libs différées + API) -->
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://api-adresse.data.gouv.fr">
+<link rel="dns-prefetch" href="https://georisques.gouv.fr">
+<link rel="dns-prefetch" href="https://unpkg.com">
 <!-- Libs chargées à la demande (PDF, QR, recherche) : differees pour ne pas bloquer le premier rendu -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
 <!-- ══ SUPABASE ══ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ── Configuration Supabase ──
 // Remplace ces deux valeurs par celles de ton projet Supabase
@@ -88,9 +94,16 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
-const _supabase = (typeof supabase !== 'undefined')
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
-  : null;
+// SDK Supabase differe : on cree le client (aucun appel reseau) une fois le
+// script charge. L'initialisation d'auth reste declenchee apres consentement RGPD.
+let _supabase = null;
+function _initSupabase(){
+  if(!_supabase && typeof supabase !== 'undefined'){
+    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  }
+  return _supabase;
+}
+document.addEventListener('DOMContentLoaded', _initSupabase);
 </script>
 <style>
 .phone img { max-width:100% !important; }
@@ -5358,7 +5371,8 @@ window.addEventListener('load', () => {
 // SUPABASE_URL et SUPABASE_ANON sont déclarés dans le script d'initialisation CDN
 
 async function authInit() {
-  if (!_supabase) return; // SDK non chargé (hors ligne)
+  _initSupabase();
+  if (!_supabase) return; // SDK non chargé (pas encore disponible)
 
   // Écouter les changements de session (retour magic link, expiration…)
   _supabase.auth.onAuthStateChange(async (event, session) => {
