@@ -1162,6 +1162,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .rga-fiche-header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
 .rga-fiche-title { font-size:14.5px; font-weight:800; color:white; letter-spacing:0.3px; }
 .rga-fiche-addr { font-size:12.5px; color:rgba(255,255,255,0.75); margin-top:2px; }
+.rga-info-btn { width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.rga-info-btn span { width:22px; height:22px; border-radius:50%; border:1.5px solid #8a6200; color:#8a6200; background:#fdf6e8; font:italic 700 14px/19px Georgia,serif; text-align:center; }
+.rga-info-btn[aria-expanded="true"] span { background:#8a6200; color:#fff; }
 .rga-alea-pill { display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:13px; font-weight:800; flex-shrink:0; }
 .rga-alea-fort { background:#fde8d8; color:#c0440a; }
 .rga-alea-moyen { background:#fef6d8; color:#b08010; }
@@ -2211,18 +2214,14 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <div style="font-size:13px;color:#6a5d4c;text-align:center;">Carte disponible après import</div>
             </div>
             <div style="font-size:11.5px;color:#6a5d4c;text-align:center;margin-bottom:8px;">Fond de carte © les contributeurs OpenStreetMap</div>
-            <button id="rga-georisques-link" onclick="openGeorisquesMap()" style="display:none;width:100%;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #1a3a6e;border-radius:10px;color:#1a3a6e;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;">
-              🔗 Voir la fiche officielle de mon adresse sur Géorisques
-            </button>
-
-            <!-- Bandeau échéance carte 2026 -->
-            <div style="background:linear-gradient(135deg,#fff3e0,#ffe8c8);border:1.5px solid #e8b860;border-radius:10px;padding:11px 13px;margin-bottom:10px;">
-              <div style="font-size:13px;font-weight:800;color:#9a5800;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📅 Nouvelle carte RGA — applicable au 1er juillet 2026</div>
-              <div style="font-size:12.5px;color:#7a4a00;line-height:1.6;text-align:left;">Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, est applicable depuis le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. En cas d'écart, la fiche officielle Géorisques de votre adresse fait référence.</div>
-            </div>
-
             <!-- 1. Identification de la zone -->
-            <div class="rga-section-title">📍 Identification de la zone</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <div class="rga-section-title" style="margin-bottom:0;">📍 Identification de la zone</div>
+              <button type="button" class="asbtn rga-info-btn" id="rga-info-btn" aria-expanded="false" aria-controls="rga-info-2026" aria-label="Information sur la nouvelle carte RGA 2026" onclick="toggleRgaInfo()"><span aria-hidden="true">i</span></button>
+            </div>
+            <div id="rga-info-2026" hidden style="background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:11px 13px;margin-bottom:10px;font-size:13px;color:#6a4a00;line-height:1.6;text-align:left;">
+              <strong>Nouvelle carte RGA, applicable depuis le 1er juillet 2026</strong><br>Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, est applicable depuis le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. En cas d'écart, la fiche officielle Géorisques de votre adresse fait référence.
+            </div>
             <div class="rga-info-grid">
               <div class="rga-info-cell">
                 <div class="rga-info-label">Commune</div>
@@ -2245,6 +2244,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <div class="rga-info-label">Donnée interrogée</div>
               <div class="rga-info-value">Exposition au retrait-gonflement des argiles, au point exact de l'adresse</div>
             </div>
+
+            <button id="rga-georisques-link" onclick="openGeorisquesMap()" style="display:none;width:100%;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #1a3a6e;border-radius:10px;color:#1a3a6e;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;">
+              🔗 Voir la fiche officielle de mon adresse sur Géorisques
+            </button>
 
             <div class="rga-divider"></div>
 
@@ -6723,6 +6726,11 @@ function loadLeaflet(){
 let _rgaMap = null;
 let _lastGeoCoords = null;
 
+function toggleRgaInfo(){
+  const p = document.getElementById('rga-info-2026');
+  p.hidden = !p.hidden;
+  document.getElementById('rga-info-btn').setAttribute('aria-expanded', String(!p.hidden));
+}
 /* Fiche Géorisques de l'adresse (page officielle), sinon page d'accueil du service */
 function openGeorisquesMap(){
   const base = 'https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi';
