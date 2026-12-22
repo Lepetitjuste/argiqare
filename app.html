@@ -2183,7 +2183,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="rga-fiche-header">
             <div class="rga-fiche-header-top">
               <div>
-                <div class="rga-fiche-title">🗺️ Fiche Aléa RGA</div>
+                <div class="rga-fiche-title">🗺️ Fiche risque RGA</div>
                 <div class="rga-fiche-addr" id="georisques-addr"></div>
               </div>
               <div class="rga-alea-pill rga-alea-fort" id="rga-alea-pill">
@@ -2192,12 +2192,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="rga-alea-bar-wrap">
-              <div style="font-size:11.5px;color:rgba(255,255,255,0.75);">Niveau d'exposition au retrait-gonflement des argiles</div>
+              <div style="font-size:11.5px;color:rgba(255,255,255,0.75);">Niveau de risque de retrait-gonflement des argiles</div>
               <div class="rga-alea-bar-track">
                 <div class="rga-alea-bar-fill" id="rga-alea-bar" style="width:0%;"></div>
               </div>
               <div class="rga-alea-bar-label">
-                <span>Nul</span><span>Faible</span><span>Moyen</span><span>Fort</span>
+                <span style="flex:1;text-align:center;">Faible</span><span style="flex:1;text-align:center;">Modéré</span><span style="flex:1;text-align:center;">Important</span>
               </div>
             </div>
             <!-- Description simplifiée -->
@@ -2220,7 +2220,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <button type="button" class="asbtn rga-info-btn" id="rga-info-btn" aria-expanded="false" aria-controls="rga-info-2026" aria-label="Information sur la nouvelle carte RGA 2026" onclick="toggleRgaInfo()"><span aria-hidden="true">i</span></button>
             </div>
             <div id="rga-info-2026" hidden style="background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:11px 13px;margin-bottom:10px;font-size:13px;color:#6a4a00;line-height:1.6;text-align:left;">
-              <strong>Nouvelle carte RGA, applicable depuis le 1er juillet 2026</strong><br>Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, est applicable depuis le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. En cas d'écart, la fiche officielle Géorisques de votre adresse fait référence.
+              <strong>Nouvelle carte RGA, applicable depuis le 1er juillet 2026</strong><br>Une nouvelle carte d'exposition au retrait-gonflement des argiles, plus précise et intégrant le changement climatique, est applicable depuis le <strong>1er juillet 2026</strong> (arrêté du 9 janvier 2026). Elle élargit les zones d'exposition moyenne et forte, qui couvrent désormais environ <strong>55 % du territoire</strong>. Le niveau de risque affiché dans cette fiche s'appuie sur cette carte. En cas d'écart, la fiche officielle Géorisques de votre adresse fait référence.
             </div>
             <div class="rga-info-grid">
               <div class="rga-info-cell">
@@ -2232,7 +2232,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 <div class="rga-info-value" id="rga-cp">—</div>
               </div>
               <div class="rga-info-cell">
-                <div class="rga-info-label">Niveau d'exposition RGA</div>
+                <div class="rga-info-label">Niveau de risque RGA</div>
                 <div class="rga-info-value warning" id="rga-alea-cell">—</div>
               </div>
               <div class="rga-info-cell">
@@ -2241,8 +2241,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="rga-info-cell-full">
-              <div class="rga-info-label">Donnée interrogée</div>
-              <div class="rga-info-value">Exposition au retrait-gonflement des argiles, au point exact de l'adresse</div>
+              <div class="rga-info-label">Carte utilisée</div>
+              <div class="rga-info-value">Carte d'exposition au retrait-gonflement des argiles 2026, au point exact de l'adresse</div>
             </div>
 
             <button id="rga-georisques-link" onclick="openGeorisquesMap()" style="display:none;width:100%;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;border:1.5px solid #1a3a6e;border-radius:10px;color:#1a3a6e;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;">
@@ -2253,7 +2253,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
             <!-- 2. Nature du sol — information générale -->
             <div style="background:#eef3f8;border:1px solid #c9d6e8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#38506e;line-height:1.55;text-align:left;">
-              ℹ️ Les éléments ci-dessous expliquent le retrait-gonflement des argiles de façon <strong>générale</strong>. Seul le <strong>niveau d'exposition</strong> affiché plus haut vient de Géorisques ; la commune vient du service d'adresses de l'État. Les caractéristiques exactes de votre terrain (nature précise du sol, profondeur) relèvent d'une étude géotechnique.
+              ℹ️ Les éléments ci-dessous expliquent le retrait-gonflement des argiles de façon <strong>générale</strong>. Seul le <strong>niveau de risque</strong> affiché plus haut vient de Géorisques ; la commune vient du service d'adresses de l'État. Les caractéristiques exactes de votre terrain (nature précise du sol, profondeur) relèvent d'une étude géotechnique.
             </div>
             <div class="rga-section-title">🪨 Les sols argileux et le RGA</div>
             <div class="rga-info-cell-full">
@@ -2398,7 +2398,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">⚠️</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Reportez-vous à votre niveau d'exposition indiqué plus haut.</strong> Un niveau élevé ne signifie pas que votre maison sera forcément endommagée — mais il vaut mieux surveiller et documenter tout signe inhabituel.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Reportez-vous à votre niveau de risque indiqué plus haut.</strong> Un niveau important ne signifie pas que votre maison sera forcément endommagée — mais il vaut mieux surveiller et documenter tout signe inhabituel.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">💡</span>
@@ -6785,12 +6785,12 @@ async function _expositionRGA(lng, lat){
 }
 
 const RGA_NIVEAUX = {
-  fort:   { txt:'Exposition forte',   cell:'Forte',   cls:'rga-alea-fort',   icon:'⚠️', bar:'100%', color:'#c0440a',
-            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>forte</strong> au retrait-gonflement des argiles." },
-  moyen:  { txt:'Exposition moyenne', cell:'Moyenne', cls:'rga-alea-moyen',  icon:'⚡', bar:'66%',  color:'#8a6200',
-            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>moyenne</strong> au retrait-gonflement des argiles." },
-  faible: { txt:'Exposition faible',  cell:'Faible',  cls:'rga-alea-faible', icon:'ℹ️', bar:'33%',  color:'#2d7a27',
-            desc:"D'après Géorisques, votre adresse est en zone d'exposition <strong>faible</strong>. Des désordres restent possibles : surveillez l'apparition de fissures." },
+  fort:   { txt:'Risque important', cell:'Important',   cls:'rga-alea-fort',   icon:'⚠️', bar:'100%', color:'#c0440a',
+            desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>important</strong> (« exposition forte » sur la carte réglementaire)." },
+  moyen:  { txt:'Risque modéré', cell:'Modéré', cls:'rga-alea-moyen',  icon:'⚡', bar:'66%',  color:'#8a6200',
+            desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>modéré</strong> (« exposition moyenne » sur la carte réglementaire)." },
+  faible: { txt:'Risque faible', cell:'Faible',  cls:'rga-alea-faible', icon:'ℹ️', bar:'33%',  color:'#2d7a27',
+            desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>faible</strong> (« exposition faible » sur la carte réglementaire). Des désordres restent possibles : surveillez l'apparition de fissures." },
   aucune: { txt:'Non cartographié',   cell:'Aucune exposition cartographiée', cls:'rga-alea-nul', icon:'ℹ️', bar:'0%', color:'#574a3a',
             desc:"Géorisques ne renvoie <strong>aucune exposition cartographiée</strong> à cette adresse." },
   indispo:{ txt:'Niveau indisponible', cell:'Indisponible', cls:'rga-alea-nul', icon:'❔', bar:'0%', color:'#574a3a',
