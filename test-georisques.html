@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test import Géorisques — ArgiQare</title>
+<style>
+  body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f4;color:#223022;margin:0;padding:18px;line-height:1.5;}
+  h1{font-size:19px;color:#2d5a27;margin:0 0 4px;}
+  .sub{font-size:13px;color:#6a5d4c;margin-bottom:16px;}
+  .card{background:#fff;border:1px solid #e3dfd7;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .addr{font-weight:700;color:#2d5a27;font-size:14.5px;margin-bottom:8px;}
+  .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-bottom:4px;}
+  .k{color:#8a8072;min-width:170px;}
+  .v{color:#223022;font-weight:600;word-break:break-word;}
+  .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-weight:800;font-size:12.5px;}
+  .fort{background:#fbe4da;color:#c0440a;} .moyen{background:#fbeecd;color:#9a6a00;} .faible{background:#e3f2dd;color:#2d7a27;}
+  .err{color:#c0392b;font-weight:700;}
+  .ok{color:#2d7a27;} .warn{color:#b07000;}
+  pre{background:#f5f2ec;border-radius:8px;padding:8px;font-size:11px;overflow:auto;max-height:160px;margin:6px 0 0;white-space:pre-wrap;}
+  .verdict{background:#fff;border:2px solid #c9a23a;border-radius:12px;padding:14px 16px;margin:4px 0 16px;font-size:13.5px;}
+  button{background:#2d5a27;color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+  code{background:#eee;padding:1px 5px;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body>
+<h1>Test de l'import Géorisques — ArgiQare</h1>
+<div class="sub">Rejoue la chaîne de l'app : <b>BAN</b> (api-adresse.data.gouv.fr) pour géocoder, puis <b>Géorisques GASPAR</b> (georisques.gouv.fr) pour l'aléa Argiles. Si les valeurs diffèrent selon l'adresse, l'import est réel.</div>
+<button id="go">Lancer le test sur 5 adresses</button>
+<div class="verdict" id="verdict" style="display:none"></div>
+<div id="out"></div>
+
+<script>
+const ADDRESSES = [
+  "55 rue du Faubourg Saint-Honoré 75008 Paris",
+  "1 Place de la Comédie 34000 Montpellier",
+  "Place des Terreaux 69001 Lyon",
+  "10 rue de la République 68100 Mulhouse",
+  "2 rue Victor Hugo 33000 Bordeaux"
+];
+
+function normalize(libelle){
+  const n = String(libelle || "").toLowerCase();
+  if(n.indexOf("fort") !== -1 && n.indexOf("moyen") === -1) return {label:"Fort", cls:"fort"};
+  if(n.indexOf("moyen") !== -1 || n.indexOf("fort") !== -1) return {label:"Moyen à fort", cls:"moyen"};
+  if(n.indexOf("faible") !== -1 || n.indexOf("nul") !== -1) return {label:"Faible à moyen", cls:"faible"};
+  return {label: libelle || "(aucune valeur)", cls:"faible"};
+}
+
+async function geocode(q){
+  const r = await fetch("https://api-adresse.data.gouv.fr/search/?q=" + encodeURIComponent(q) + "&limit=1");
+  if(!r.ok) throw new Error("BAN HTTP " + r.status);
+  const d = await r.json();
+  const f = d.features && d.features[0];
+  if(!f) throw new Error("BAN : adresse introuvable");
+  return {
+    insee: f.properties.citycode, city: f.properties.city, cp: f.properties.postcode,
+    label: f.properties.label, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1]
+  };
+}
+
+async function alea(insee){
+  const url = "https://georisques.gouv.fr/api/v1/gaspar/alea?code_insee=" + insee + "&alea=Argiles";
+  const r = await fetch(url);
+  if(!r.ok) throw new Error("Géorisques HTTP " + r.status);
+  const d = await r.json();
+  const row = d && d.data && d.data[0];
+  return { libelle: row ? (row.alea_libelle || null) : null, raw: d };
+}
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+async function run(){
+  const out = document.getElementById("out"); out.innerHTML = "";
+  const vEl = document.getElementById("verdict"); vEl.style.display = "none";
+  const seen = new Set(); let realCount = 0, total = 0;
+
+  for(const q of ADDRESSES){
+    total++;
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = '<div class="addr">' + esc(q) + '</div><div class="warn">Chargement…</div>';
+    out.appendChild(card);
+    try {
+      const g = await geocode(q);
+      let libelle = null, raw = null, aleaErr = null;
+      if(g.insee){
+        try { const a = await alea(g.insee); libelle = a.libelle; raw = a.raw; }
+        catch(e){ aleaErr = e.message; }
+      }
+      const norm = normalize(libelle);
+      if(libelle){ realCount++; seen.add(libelle); }
+
+      let aleaCell;
+      if(libelle) aleaCell = '<span class="v ok">' + esc(libelle) + '</span>';
+      else if(aleaErr) aleaCell = '<span class="v err">ERREUR : ' + esc(aleaErr) + '</span>';
+      else aleaCell = '<span class="v warn">aucune valeur renvoyée (repli par département dans l app)</span>';
+
+      card.innerHTML =
+        '<div class="addr">' + esc(q) + '</div>' +
+        '<div class="row"><span class="k">BAN — Commune / INSEE</span><span class="v">' + esc(g.city || "—") + ' / ' + esc(g.insee || "—") + '</span></div>' +
+        '<div class="row"><span class="k">BAN — Coordonnées</span><span class="v">' + g.lat.toFixed(5) + ', ' + g.lng.toFixed(5) + '</span></div>' +
+        '<div class="row"><span class="k">Géorisques — alea_libelle brut</span>' + aleaCell + '</div>' +
+        '<div class="row"><span class="k">Niveau affiché par l app</span><span class="pill ' + norm.cls + '">' + esc(norm.label) + '</span></div>' +
+        '<details><summary style="font-size:12px;color:#8a8072;cursor:pointer;">réponse Géorisques brute</summary><pre>' + (raw ? esc(JSON.stringify(raw).slice(0,1800)) : "—") + '</pre></details>';
+    } catch(e){
+      card.innerHTML = '<div class="addr">' + esc(q) + '</div><div class="err">Échec : ' + esc(e.message) + '</div>' +
+        '<div style="font-size:12px;color:#8a8072;margin-top:6px;">Si c\'est « Failed to fetch », c\'est souvent un blocage CORS quand la page est ouverte en local (fichier). Dans ce cas, ouvre la page depuis une vraie URL (https) plutôt qu\'en double-clic.</div>';
+    }
+  }
+
+  let verdict;
+  if(realCount === 0){
+    verdict = '<b class="err">Aucune valeur Géorisques renvoyée.</b> Soit l API était injoignable (voir les erreurs ci-dessus), soit son format a changé. Dans l app, c\'est alors le repli par département qui s\'applique.';
+  } else if(seen.size <= 1){
+    verdict = '<b class="warn">' + realCount + '/' + total + ' adresses ont répondu, mais toutes identiques (' + esc([...seen].join(", ")) + ').</b> Peu de granularité, ou adresses trop proches.';
+  } else {
+    verdict = '<b class="ok">Import réel confirmé : ' + realCount + '/' + total + ' adresses renvoient des aléas distincts</b> (' + esc([...seen].join(" · ")) + '). Le géocodage et le niveau d aléa varient bien selon l adresse.';
+  }
+  vEl.innerHTML = verdict; vEl.style.display = "block";
+}
+
+document.getElementById("go").addEventListener("click", function(){
+  run().catch(function(e){
+    const out = document.getElementById("out");
+    out.innerHTML = '<div class="card err">Erreur inattendue : ' + esc(e && e.message ? e.message : e) + '</div>';
+  });
+});
+</script>
+</body>
+</html>
