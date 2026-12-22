@@ -9352,7 +9352,7 @@ function envoyerContact(){
   const msg = document.getElementById('contact-msg')?.value?.trim();
   const email = document.getElementById('contact-email')?.value?.trim();
   if(!sujet || !msg){ showToast('Veuillez remplir le sujet et le message'); return; }
-  const mailto = `mailto:contact@argiqare.fr?subject=${encodeURIComponent('[ArgiQare] ' + sujet)}&body=${encodeURIComponent(msg + '\n\nEmail de réponse : ' + (email || 'non renseigné'))}`;
+  const mailto = `mailto:argiqare@gmail.com?subject=${encodeURIComponent('[ArgiQare] ' + sujet)}&body=${encodeURIComponent(msg + '\n\nEmail de réponse : ' + (email || 'non renseigné'))}`;
   window.open(mailto);
   const sent = document.getElementById('contact-sent-msg');
   if(sent) sent.style.display = 'block';
