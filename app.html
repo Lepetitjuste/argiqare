@@ -47,9 +47,6 @@
   }, true);
   document.addEventListener('DOMContentLoaded', function(){ window.__argiReady = true; });
   window.addEventListener('load', function(){ window.__argiReady = true; });
-  // Flux de premiere ouverture (story -> ecran compte). Declares ici (global)
-  // car openStory, authClose et le routage sont dans des blocs <script> distincts.
-  var _onboardingFlow = false;
 </script>
 
 <!-- ══ PWA ══ -->
@@ -171,7 +168,8 @@ select:focus-visible, textarea:focus-visible,
 .auth-logo b { font-weight:700; color:#B8892B; font-size:90px; }
 .auth-title { font-size:18px; font-weight:800; line-height:1.2; margin:12px 0 5px; text-align:center; }
 .auth-sub { font-size:15px; color:#4a4336; line-height:1.45; margin:0; text-align:center; text-wrap:pretty; }
-.auth-corps { margin:auto 0; padding:14px 0; }
+.auth-corps { margin:auto 0; padding:4px 0 12px; }
+.auth-decouvrir { align-self:center; min-height:44px; padding:0 10px; background:none; border:0; font-family:inherit; font-size:15px; font-weight:700; color:#2D5A27; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #auth-etape-mail { display:flex; flex-direction:column; gap:10px; }
 .auth-carte { display:flex; flex-direction:column; gap:8px; padding:12px 14px 14px; border-radius:16px; background:#fff; border:1px solid #ddd6c6; }
 .auth-carte.manque { border:2px solid #a52a1a; }
@@ -1408,7 +1406,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .upload-slot2 .upload-zone{margin-top:0;}
 .diag-step-intro, .cn-card-text, .cn-faq-a, .conclusion-text,
 .cgu-article p, .param-panel-body p, .param-panel-body div:not([onclick]):not([class*="btn"]):not([class*="title"]):not([class*="icon"]):not([class*="arrow"]):not([class*="label"]):not([class*="sub"]):not([class*="toggle"]):not([class*="field"]):not([class*="row"]),
-.story-body, .tuto-popup-body, .avert,
+.tuto-popup-body, .avert,
 .step-feedback span:last-child,
 .glossaire-sheet-header > div,
 .cn-highlight-text, .rga-intro, .fiche-rga-text,
@@ -1683,32 +1681,51 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 </style>
 <!-- Tous les styles restent dans le head : places plus bas, les fenetres masquees (RGPD) clignotaient au chargement -->
   <style>
-    .story-overlay{position:absolute;inset:0;z-index:600;overflow:hidden;display:flex;flex-direction:column;background:#0d1a0d;}
+    .story-overlay{position:absolute;inset:0;z-index:620;overflow:hidden;display:flex;flex-direction:column;background:#FAF8F4;color:#1a2a0e;border-radius:54px;}
+    .pwa-standalone .story-overlay{border-radius:0;}
     .story-overlay.hidden{display:none;}
-    .story-slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .6s ease;pointer-events:none;}
-    .story-slide.active{opacity:1;pointer-events:auto;}
-    .story-bg{position:absolute;inset:0;z-index:0;}
-    .story-overlay-layer{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.3) 100%);}
-    .story-logo{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:flex-end;padding-top:48px;padding-bottom:12px;}
-    .story-logo-inner{display:flex;align-items:baseline;gap:1px;}
-    .story-center{position:absolute;top:50%;left:0;right:0;transform:translateY(-60%);z-index:3;padding:0 28px;text-align:center;}
-    .story-step-label{font-size:12.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
-    .story-step-label::before,.story-step-label::after{content:'';width:20px;height:1.5px;background:rgba(255,255,255,.25);display:inline-block;}
-    .story-title{font-size:30px;font-weight:900;color:white;line-height:1.2;margin-bottom:14px;letter-spacing:-.3px;}
-    .story-title em{font-style:italic;}
-    .story-body{font-size:14.5px;color:rgba(255,255,255,.75);line-height:1.7;max-width:290px;margin:0 auto 20px;text-align:left;}
-    .story-facts{display:flex;gap:8px;justify-content:center;}
-    .story-fact{flex:1;max-width:90px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;text-align:center;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);}
-    .story-fact-num{font-size:18px;font-weight:800;color:white;line-height:1;}
-    .story-fact-label{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:3px;line-height:1.3;}
-    .story-start-btn{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#2d5a27,#4a8a3a);color:white;border:none;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;letter-spacing:.3px;margin-top:8px;}
-    .story-emoji-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-65%);font-size:140px;z-index:2;opacity:.18;pointer-events:none;filter:blur(2px);}
-    .story-nav-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s;cursor:pointer;}
-    .story-nav-dot.active-dot{width:22px;border-radius:4px;background:white;}
-    .story-nav-back{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:all .15s;font-family:inherit;}
-    .story-nav-next{padding:10px 22px;border-radius:20px;border:none;background:white;color:#0d1a0d;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.3px;transition:all .15s;flex:1;}
-    .story-skip-btn{position:absolute;top:52px;right:20px;z-index:10;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.55);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px);transition:all .15s;}
-    .story-skip-btn:hover{background:rgba(255,255,255,.18);color:white;}
+    .story-haut{flex:none;position:relative;z-index:3;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 0;text-align:center;}
+    .story-fermer{display:block;margin-left:auto;min-height:44px;padding:0 8px;background:none;border:0;font-family:inherit;font-size:15px;font-weight:700;color:#2D5A27;cursor:pointer;}
+    .story-logo{font-family:Georgia,serif;font-size:50px;line-height:1;color:#2D5A27;margin-top:-6px;}
+    .story-logo b{font-size:73px;color:#B8892B;}
+    .story-slides{flex:1;min-height:0;position:relative;}
+    .story-slide{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s;}
+    .story-slide.active{opacity:1;visibility:visible;transition:opacity .4s ease;}
+    .story-filigrane{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:250px;line-height:1;opacity:.12;pointer-events:none;}
+    .story-texte{position:relative;margin:auto 0;padding:10px 26px;text-align:center;}
+    .story-title{font-size:29px;font-weight:800;line-height:1.18;margin:0 0 10px;text-wrap:balance;outline:none;}
+    .story-body{font-size:16.5px;line-height:1.5;color:#3f3a2f;margin:0;text-wrap:pretty;}
+    .story-profils{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left;}
+    .story-profils li{display:flex;gap:12px;align-items:center;padding:10px 13px;border-radius:16px;background:rgba(255,255,255,.94);border:1px solid #ddd6c6;font-size:13.5px;line-height:1.35;color:#4a4336;}
+    .story-profils b{display:block;font-size:15px;line-height:1.3;color:#1a2a0e;}
+    .story-profil-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#E8F0E3;display:flex;align-items:center;justify-content:center;font-size:18px;}
+    .story-chemin{flex:none;width:400%;height:0;padding-bottom:59%;position:relative;pointer-events:none;transition:transform .7s cubic-bezier(.45,.05,.25,1);}
+    .story-chemin svg{position:absolute;top:0;left:0;width:100%;height:auto;overflow:visible;}
+    .story-arret circle{transition:fill .4s,opacity .4s;}
+    .story-arret .halo{fill:#fff;opacity:0;}
+    .story-arret .rond{fill:#8FA886;}
+    .story-arret.vu .rond{fill:#2D5A27;}
+    .story-arret.ici .halo{opacity:1;}
+    .story-arret text{font:800 17px Inter,system-ui,sans-serif;fill:#fff;}
+    .story-bas{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;padding:0 22px calc(24px + env(safe-area-inset-bottom,0px));}
+    .story-suiv{flex:1;min-height:52px;border:0;border-radius:999px;background:#2D5A27;color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;}
+    .story-prec{flex:none;width:52px;height:52px;border-radius:50%;border:1.5px solid #2D5A27;background:#FAF8F4;color:#2D5A27;font-family:inherit;font-size:22px;line-height:1;cursor:pointer;}
+    @media (prefers-reduced-motion:reduce){.story-chemin,.story-slide{transition:none;}}
+    @media (max-height:740px){
+      .story-haut{padding-top:calc(6px + env(safe-area-inset-top,0px));}
+      .story-logo{font-size:38px;margin-top:-22px;} .story-logo b{font-size:55px;}
+      .story-title{font-size:23px;margin-bottom:6px;} .story-body{font-size:15px;line-height:1.42;}
+      .story-filigrane{font-size:190px;} .story-texte{padding:4px 20px;}
+      .story-profils{gap:6px;margin-top:8px;} .story-profils li{padding:7px 11px;} .story-profil-ic{width:32px;height:32px;font-size:15px;}
+      .story-chemin{padding-bottom:53%;} .story-bas{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));}
+    }
+    .tuto-invite{position:absolute;inset:0;z-index:610;overflow:hidden;border-radius:54px;background:rgba(20,34,18,.55);display:flex;align-items:flex-end;}
+    .pwa-standalone .tuto-invite{border-radius:0;}
+    .tuto-invite > div{width:100%;box-sizing:border-box;background:#FAF8F4;border-radius:28px 28px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;}
+    .tuto-invite h2{margin:0 0 8px;font-size:23px;line-height:1.2;font-weight:800;color:#1a2a0e;text-wrap:balance;}
+    .tuto-invite p{margin:0 0 18px;font-size:16px;line-height:1.5;color:#3f3a2f;text-wrap:pretty;}
+    .tuto-invite button{width:100%;min-height:50px;border-radius:999px;border:0;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;background:#2D5A27;color:#fff;}
+    .tuto-invite button + button{margin-top:6px;background:none;color:#2D5A27;font-size:15px;font-weight:700;}
   </style>
 <style>
 /* ══ BANDEAU CONSENTEMENT RGPD ══ */
@@ -1956,6 +1973,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="auth-logo">argi<b>Q</b>are</div>
     <h1 class="auth-title" id="auth-titre">Bienvenue sur ArgiQare</h1>
     <p class="auth-sub" id="auth-accroche">Un outil d'accompagnement pour documenter votre situation, étape par étape, jusqu'à l'avis d'un professionnel. Tout est réuni au même endroit : vous gagnez du temps.</p>
+    <button type="button" class="auth-decouvrir" id="auth-decouvrir" onclick="openStory()">Découvrir ArgiQare en 1 minute ›</button>
     <div class="auth-corps">
       <div id="auth-etape-mail">
         <div class="auth-carte auth-accord">
@@ -2225,135 +2243,42 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
   ════════════════════════════════════════ -->
 
   <div class="story-overlay hidden" id="story-overlay" role="dialog" aria-modal="true" aria-label="Présentation d'ArgiQare">
-
-    <!-- SLIDE 0 — Zone argileuse -->
-    <div class="story-slide active" id="story-s0">
-      <div class="story-bg" style="background:radial-gradient(ellipse at 30% 20%,#2d5a27 0%,#0d1a0d 70%);"></div>
-      <div class="story-overlay-layer"></div>
-      <div class="story-emoji-bg">🏡</div>
-      <div class="story-logo">
-        <div class="story-logo-inner">
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">argi</span>
-          <span style="font-size:42px;font-weight:700;color:#D9B654;line-height:.85;font-family:Georgia,serif;">Q</span>
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">are</span>
-        </div>
-      </div>
-      <div class="story-center">
-        <div class="story-step-label">Pour qui ?</div>
-        <div class="story-title">Vous êtes propriétaire d'une maison<br>située dans une zone <em style="color:#f5a623;">argileuse</em></div>
-        <div class="story-body">Fissures, portes qui coincent, carrelage qui se soulève… Vous constatez des dégâts sans encore savoir s'ils sont liés au Retrait-Gonflement des Argiles (RGA). ArgiQare vous accompagne pas à pas pour comprendre le phénomène, anticiper vos démarches et rassembler les bonnes pièces. Seul un professionnel pourra établir, au final, si le RGA en est bien la cause.</div>
-      </div>
-      <div style="position:absolute;bottom:28px;left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;">
-        <div style="display:flex;align-items:center;width:100%;gap:10px;">
-          <button class="story-nav-next" onclick="storyNext()" style="padding:12px 0;">Suivant ›</button>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <div class="story-nav-dot active-dot" data-idx="0"></div>
-          <div class="story-nav-dot" data-idx="1"></div>
-          <div class="story-nav-dot" data-idx="2"></div>
-          <div class="story-nav-dot" data-idx="3"></div>
-        </div>
-      </div>
+    <div class="story-haut">
+      <button type="button" class="story-fermer" id="story-skip-btn" onclick="closeStory()">Fermer</button>
+      <div class="story-logo">argi<b>Q</b>are</div>
     </div>
-
-    <!-- SLIDE 1 — Comprendre -->
-    <div class="story-slide" id="story-s1">
-      <div class="story-bg" style="background:radial-gradient(ellipse at 70% 25%,#1a3a7a 0%,#0a0a1a 70%);"></div>
-      <div class="story-overlay-layer"></div>
-      <div class="story-emoji-bg">🌡️</div>
-      <div class="story-logo">
-        <div class="story-logo-inner">
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">argi</span>
-          <span style="font-size:42px;font-weight:700;color:#D9B654;line-height:.85;font-family:Georgia,serif;">Q</span>
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">are</span>
-        </div>
-      </div>
-      <div class="story-center">
-        <div class="story-step-label" style="color:rgba(100,160,255,.5);">Étape 1 · Comprendre</div>
-        <div class="story-title">La terre <em style="color:#80c0ff;">respire</em><br>sous vos pieds</div>
-        <div class="story-body">En période de sécheresse, les argiles perdent leur eau et se contractent. En profondeur, vos fondations suivent ce mouvement. C'est le <strong style="color:white;">Retrait-Gonflement des Argiles (RGA)</strong>.</div>
-      </div>
-      <div style="position:absolute;bottom:28px;left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;">
-        <div style="display:flex;align-items:center;width:100%;gap:10px;">
-          <button class="story-nav-back" onclick="storyBack()">‹</button>
-          <button class="story-nav-next" onclick="storyNext()" style="background:#80c0ff;color:#0a1030;padding:12px 0;">Suivant ›</button>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <div class="story-nav-dot" data-idx="0"></div>
-          <div class="story-nav-dot active-dot" data-idx="1"></div>
-          <div class="story-nav-dot" data-idx="2"></div>
-          <div class="story-nav-dot" data-idx="3"></div>
-        </div>
-      </div>
+    <div class="story-slides">
+    <section class="story-slide active" id="story-s0" aria-label="Écran 1 sur 4">
+      <div class="story-filigrane" aria-hidden="true">🏡</div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">À vos côtés, étape par étape</h2><p class="story-body">Des dommages sur une maison soulèvent beaucoup de questions. ArgiQare vous aide à y voir plus clair, à votre rythme.</p></div>
+    </section>
+    <section class="story-slide" id="story-s1" aria-label="Écran 2 sur 4">
+      <div class="story-filigrane" aria-hidden="true">🌱</div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Comprendre avant de conclure</h2><p class="story-body">En période de sécheresse, certains sols argileux se rétractent et peuvent faire bouger les fondations. D'autres causes sont possibles : seul un professionnel pourra l'établir.</p></div>
+    </section>
+    <section class="story-slide" id="story-s2" aria-label="Écran 3 sur 4">
+      <div class="story-filigrane" aria-hidden="true">🧭</div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Quelle que soit votre situation</h2><p class="story-body">Le parcours s'adapte à l'endroit où vous en êtes.</p><ul class="story-profils"><li><span class="story-profil-ic" aria-hidden="true">🔍</span><span><b>Je viens de constater une fissure</b>Je commence depuis le début.</span></li><li><span class="story-profil-ic" aria-hidden="true">📋</span><span><b>Mon sinistre est déclaré</b>Je prépare mon dossier en attendant.</span></li><li><span class="story-profil-ic" aria-hidden="true">🏗️</span><span><b>Un expert est missionné</b>Je me prépare aux prochaines étapes.</span></li></ul></div>
+    </section>
+    <section class="story-slide" id="story-s3" aria-label="Écran 4 sur 4">
+      <div class="story-filigrane" aria-hidden="true">📁</div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Un dossier clair, prêt à transmettre</h2><p class="story-body">Vos réponses et vos photos sont réunies dans une synthèse PDF, à remettre à votre expert ou à un professionnel. Vous pouvez vous arrêter et reprendre quand vous voulez.</p></div>
+    </section>
     </div>
-
-    <!-- SLIDE 2 — Cat Nat -->
-    <div class="story-slide" id="story-s2">
-      <div class="story-bg" style="background:radial-gradient(ellipse at 40% 20%,#7a3a00 0%,#1a0a00 70%);"></div>
-      <div class="story-overlay-layer"></div>
-      <div class="story-emoji-bg">⚖️</div>
-      <div class="story-logo">
-        <div class="story-logo-inner">
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">argi</span>
-          <span style="font-size:42px;font-weight:700;color:#D9B654;line-height:.85;font-family:Georgia,serif;">Q</span>
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">are</span>
-        </div>
-      </div>
-      <div class="story-center">
-        <div class="story-step-label" style="color:rgba(255,180,80,.5);">Étape 2 · Vos droits</div>
-        <div class="story-title">Le régime des<br><em style="color:#ffb850;">catastrophes naturelles</em></div>
-        <div class="story-body">Depuis 1982, le régime dit "Cat Nat" permet à votre assureur de vous accompagner et de vous indemniser si votre commune est reconnue en état de catastrophe naturelle pour le phénomène de retrait-gonflement des argiles et qu'à la suite d'une expertise il a été techniquement établi que le RGA est bien la cause de vos dommages.</div>
-      </div>
-      <div style="position:absolute;bottom:28px;left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;">
-        <div style="display:flex;align-items:center;width:100%;gap:10px;">
-          <button class="story-nav-back" onclick="storyBack()">‹</button>
-          <button class="story-nav-next" onclick="storyNext()" style="background:#ffb850;color:#1a0a00;padding:12px 0;">Suivant ›</button>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <div class="story-nav-dot" data-idx="0"></div>
-          <div class="story-nav-dot" data-idx="1"></div>
-          <div class="story-nav-dot active-dot" data-idx="2"></div>
-          <div class="story-nav-dot" data-idx="3"></div>
-        </div>
-      </div>
+    <div class="story-chemin" id="story-chemin" aria-hidden="true">
+      <svg viewBox="0 0 1560 240">
+        <path d="M-228 50 C-123 50 -45 120 60 120 C165 120 243 50 348 50 C453 50 531 120 636 120 C741 120 819 50 924 50 C1029 50 1107 120 1212 120 C1317 120 1395 50 1500 50 C1605 50 1683 120 1788 120 L1788 300 L-228 300Z" fill="#E4EDDC"/>
+        <g transform="translate(200 142)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(310 92)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(470 128)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(735 138)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(850 92)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1050 122)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1125 142)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1340 142)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1425 88)"><path d="M0 0 C-2 -10 -8 -14 -11 -15 M0 0 C0 -11 1 -17 2 -20 M0 0 C3 -9 8 -12 12 -13" fill="none" stroke="#7FA070" stroke-width="2.6" stroke-linecap="round"/></g>
+        <path d="M60 112 C165 112 243 42 348 42 C453 42 531 112 636 112 C741 112 819 42 924 42 C1029 42 1107 112 1212 112 C1317 112 1395 42 1500 42" fill="none" stroke="#C9B27C" stroke-width="27" stroke-linecap="round"/>
+        <path d="M60 112 C165 112 243 42 348 42 C453 42 531 112 636 112 C741 112 819 42 924 42 C1029 42 1107 112 1212 112 C1317 112 1395 42 1500 42" fill="none" stroke="#EAD9AE" stroke-width="22" stroke-linecap="round"/>
+        <path d="M60 112 C165 112 243 42 348 42 C453 42 531 112 636 112 C741 112 819 42 924 42 C1029 42 1107 112 1212 112 C1317 112 1395 42 1500 42" fill="none" stroke="#B08A32" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 11"/>
+        <g class="story-arret" data-idx="0" transform="translate(60 112)"><circle class="halo" r="25"/><circle class="rond" r="18"/><text y="6" text-anchor="middle">1</text></g><g class="story-arret" data-idx="1" transform="translate(636 112)"><circle class="halo" r="25"/><circle class="rond" r="18"/><text y="6" text-anchor="middle">2</text></g><g class="story-arret" data-idx="2" transform="translate(924 42)"><circle class="halo" r="25"/><circle class="rond" r="18"/><text y="6" text-anchor="middle">3</text></g><g class="story-arret" data-idx="3" transform="translate(1500 42)"><circle class="halo" r="25"/><circle class="rond" r="18"/><text y="6" text-anchor="middle">4</text></g>
+      </svg>
     </div>
-
-    <!-- SLIDE 3 — ArgiQare -->
-    <div class="story-slide" id="story-s3">
-      <div class="story-bg" style="background:radial-gradient(ellipse at 50% 20%,#1a4a3a 0%,#0a1a14 70%);"></div>
-      <div class="story-overlay-layer"></div>
-      <div class="story-emoji-bg">📋</div>
-      <div class="story-logo">
-        <div class="story-logo-inner">
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">argi</span>
-          <span style="font-size:42px;font-weight:700;color:#D9B654;line-height:.85;font-family:Georgia,serif;">Q</span>
-          <span style="font-size:28px;font-weight:300;color:rgba(255,255,255,.8);letter-spacing:2px;font-family:Georgia,serif;">are</span>
-        </div>
-      </div>
-      <div class="story-center">
-        <div class="story-step-label" style="color:rgba(100,220,160,.5);">Étape 3 · ArgiQare</div>
-        <div class="story-title">Votre dossier<br>en <em style="color:#80e0a0;">4 étapes</em></div>
-        <div class="story-body">Renseignez les informations sur votre bien → suivez votre parcours → préconstituez votre dossier → générez votre PDF de synthèse à remettre à votre expert ou un professionnel du bâtiment.</div>
-        <button class="story-start-btn" onclick="closeStory()">Démarrer mon parcours ArgiQare 🚀</button>
-        <button class="story-start-btn" onclick="demarrerTutoriel()" style="background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);margin-top:8px;">🎓 Démarrer le tutoriel</button>
-      </div>
-      <div style="position:absolute;bottom:28px;left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;">
-        <div style="display:flex;align-items:center;width:100%;gap:10px;">
-          <button class="story-nav-back" onclick="storyBack()">‹</button>
-          <div style="flex:1;"></div>
-        </div>
-        <div style="display:flex;gap:7px;">
-          <div class="story-nav-dot" data-idx="0"></div>
-          <div class="story-nav-dot" data-idx="1"></div>
-          <div class="story-nav-dot" data-idx="2"></div>
-          <div class="story-nav-dot active-dot" data-idx="3"></div>
-        </div>
-      </div>
+    <div class="story-bas">
+      <button type="button" class="story-prec" id="story-prec" onclick="storyBack()" aria-label="Écran précédent">‹</button>
+      <button type="button" class="story-suiv" id="story-suiv" onclick="storyNext()">Suivant</button>
     </div>
-
-    <!-- Bouton Passer haut droite -->
-    <button class="story-skip-btn" id="story-skip-btn" onclick="closeStory()">Passer ›</button>
-
   </div>
 
   <!-- ══ TUTORIEL GUIDÉ ══ -->
@@ -5449,22 +5374,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="param-section">
         <div class="param-section-title">💬 Aide &amp; support</div>
 
-        <!-- Storytelling -->
-        <div class="param-row" style="flex-wrap:wrap;gap:12px;">
-          <div class="param-icon">📖</div>
-          <div class="param-info">
-            <div class="param-label">Guide de démarrage</div>
-            <div class="param-sub" id="story-param-sub">S'affiche automatiquement au premier lancement</div>
-          </div>
-          <label class="param-toggle">
-            <input type="checkbox" id="toggle-story" onchange="toggleStoryParam(this)">
-            <div class="param-toggle-slider" id="toggle-story-slider"></div>
-          </label>
-        </div>
-        <div style="display:flex;gap:8px;padding:6px 12px 10px 44px;border-bottom:1px solid #ece8e0;">
-          <button onclick="openStory()" style="flex:1;padding:6px 0;background:#e8f5e4;border:1.5px solid #a8d5a2;border-radius:8px;font-size:13px;font-weight:700;color:#2d5a27;cursor:pointer;font-family:inherit;">📖 Relancer maintenant</button>
-          <button onclick="resetStory()" style="flex:1;padding:6px 0;background:#f5f3ef;border:1.5px solid #d4c9b5;border-radius:8px;font-size:13px;font-weight:700;color:#6a5d4c;cursor:pointer;font-family:inherit;">↺ Réinitialiser</button>
-        </div>
+        <!-- Presentation -->
+        <button type="button" class="asbtn param-row" onclick="openStory()"><div class="param-icon">📖</div><div class="param-info"><div class="param-label">Découvrir ArgiQare</div><div class="param-sub">La présentation, en 1 minute</div></div><div class="param-arrow">›</div></button>
 
         <!-- Tutoriel -->
         <div class="param-row" style="flex-wrap:wrap;gap:12px;">
@@ -5712,7 +5623,8 @@ function _authEtape(e){
   document.getElementById('auth-etape-code').style.display = e === 'code' ? 'block' : 'none';
   document.querySelectorAll('.auth-accord').forEach(x => { x.style.display = consentementValide() ? 'none' : ''; });
   document.getElementById('auth-maj').style.display = consentementLu() ? 'block' : 'none';
-  document.getElementById('auth-pied').textContent = (storyAVoir() ? 'Une fois le code saisi, la présentation d\'ArgiQare commence. ' : '') + 'ArgiQare n\'a pas de valeur juridique.';
+  document.getElementById('auth-pied').textContent = 'ArgiQare n\'a pas de valeur juridique.';
+  document.getElementById('auth-decouvrir').style.display = e === 'mail' ? '' : 'none';
   authMessage('', '');
   document.getElementById('screen-auth').scrollTop = 0;
 }
@@ -5785,23 +5697,37 @@ function authOpen() {
   }
   _authEtape('mail');
 }
-// Ordre d'entree : consentement, connexion, story (une fois par compte), accueil.
-function storyAVoir(){
-  if(localStorage.getItem('argicare-story-disabled') === '1') return false;
-  const vue = localStorage.getItem('argicare-story-compte') === (sessionLocale()?.user?.id || '');
-  const vueInstallee = localStorage.getItem('argicare-story-seen-installed') === '1';
-  return !vue || (_isStandaloneMode() && !vueInstallee);
+// Ordre d'entree : bienvenue (story facultative), code, accueil, tutoriel propose une fois par compte.
+function tutoAProposer(){
+  if(localStorage.getItem('argicare-tuto-disabled') === '1') return false;
+  const u = sessionLocale()?.user?.id || '';
+  // argicare-story-compte : comptes deja accueillis par l'ancienne story.
+  return localStorage.getItem('argicare-tuto-compte') !== u && localStorage.getItem('argicare-story-compte') !== u;
 }
-// Notee a la fermeture, pas a l'ouverture : un rechargement en cours de story la rejoue.
-function marquerStoryVue(){
-  localStorage.setItem('argicare-story-seen', '1');
-  localStorage.setItem('argicare-story-compte', sessionLocale()?.user?.id || '');
-  if(_isStandaloneMode()) localStorage.setItem('argicare-story-seen-installed', '1');
+function proposerTuto(){
+  if(!compteConnecte() || !tutoAProposer() || document.getElementById('tuto-invite')) return;
+  const o = document.createElement('div');
+  o.id = 'tuto-invite'; o.className = 'tuto-invite';
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'tuto-invite-titre');
+  o.innerHTML = '<div><h2 id="tuto-invite-titre">Bienvenue, votre accès est ouvert</h2>'
+    + '<p>Première visite ? Un court tutoriel vous montre où tout se trouve.</p>'
+    + '<button type="button" data-t="1">Suivre le tutoriel</button><button type="button">Plus tard</button></div>';
+  ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
+  o.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    localStorage.setItem('argicare-tuto-compte', sessionLocale()?.user?.id || '');
+    o.remove();
+    if(b.dataset.t) demarrerTutoriel();
+    else showToast('Le tutoriel reste disponible dans Paramètres › Aide');
+  });
+  document.querySelector('.phone').appendChild(o);
+  o.querySelector('button').focus({preventScroll:true});
 }
 function entrerDansApp(){
   authAfficherCompte();
   if(!compteConnecte()) authOpen();
-  else if(storyAVoir()) setTimeout(() => openStory(true), 400);
+  else if(tutoAProposer()){ openDashboard(); proposerTuto(); }
   else launchSplash();
 }
 
@@ -5823,8 +5749,9 @@ function authOnSignedIn(session) {
   ecran.style.display = 'none';
   authAfficherCompte();
   if(depuisEcran){
-    if(storyAVoir()) openStory(true);
-    else { showToast('Connecté : ' + session.user.email); openDashboard(); }
+    showToast('Connecté : ' + session.user.email);
+    openDashboard();
+    proposerTuto();
   }
   setTimeout(synchroniser, 0); // hors du rappel Supabase, qui bloquerait sinon
 }
@@ -9562,9 +9489,8 @@ function demarrerTutoriel(){
     showToast('🎓 Tutoriel désactivé — activez-le dans Paramètres › Aide');
     return;
   }
-  if(_onboardingFlow) marquerStoryVue();
   document.getElementById('story-overlay').classList.add('hidden');
-  _onboardingFlow = false; // l'utilisateur choisit le tutoriel : on sort proprement du flux d'onboarding
+  localStorage.setItem('argicare-tuto-compte', sessionLocale()?.user?.id || '');
   tutoStep = 0;
   window._tutoActif = true;
   document.querySelector('.phone').dataset.tuto = '1';
@@ -9828,30 +9754,20 @@ function closeParamsScreen(){
 }
 
 function initStoryTutoToggles(){
-  const storyDisabled = localStorage.getItem('argicare-story-disabled') === '1';
   const tutoDisabled  = localStorage.getItem('argicare-tuto-disabled')  === '1';
-  const storySeen     = localStorage.getItem('argicare-story-seen') === '1';
   const tutoSeen      = localStorage.getItem('argicare-tuto-seen')  === '1';
   const catnatPopupHidden = localStorage.getItem('argicare-catnat-popup-hidden') === '1';
   const diagDisclaimerAccepted = localStorage.getItem('argicare-disclaimer-diag-accepted') === '1';
 
-  const ts = document.getElementById('toggle-story');
   const tt = document.getElementById('toggle-tuto');
-  const ss = document.getElementById('toggle-story-slider');
   const ts2= document.getElementById('toggle-tuto-slider');
-  const ssub = document.getElementById('story-param-sub');
   const tsub = document.getElementById('tuto-param-sub');
 
-  if(ts)  ts.checked = !storyDisabled;
   if(tt)  tt.checked = !tutoDisabled;
-  if(ss)  ss.style.background = storyDisabled ? '' : '#4ade80';
   if(ts2) ts2.style.background = tutoDisabled ? '' : '#4ade80';
-  if(ssub) ssub.textContent = storyDisabled
-    ? 'Désactivé — ne s\'affiche plus au lancement'
-    : storySeen ? 'Déjà consulté — peut être relancé' : 'S\'affichera au prochain lancement';
   if(tsub) tsub.textContent = tutoDisabled
-    ? 'Désactivé — ne se lance plus depuis le guide'
-    : tutoSeen ? 'Déjà effectué — peut être relancé' : 'Disponible depuis le guide de démarrage';
+    ? 'Désactivé'
+    : tutoSeen ? 'Déjà effectué — peut être relancé' : 'Visite guidée de l\'application';
 
   const tcp = document.getElementById('toggle-catnat-popup');
   const tcpSlider = document.getElementById('toggle-catnat-popup-slider');
@@ -9871,19 +9787,12 @@ function initStoryTutoToggles(){
     ? 'Désactivée — ne s\'affiche plus sur Mon Parcours'
     : 'S\'affiche à l\'arrivée sur Mon Parcours';
 }
-function toggleStoryParam(cb){
-  localStorage.setItem('argicare-story-disabled', cb.checked ? '0' : '1');
-  const s = document.getElementById('toggle-story-slider');
-  if(s) s.style.background = cb.checked ? '#4ade80' : '';
-  const sub = document.getElementById('story-param-sub');
-  if(sub) sub.textContent = cb.checked ? 'S\'affichera au prochain lancement' : 'Désactivé — ne s\'affiche plus au lancement';
-}
 function toggleTutoParam(cb){
   localStorage.setItem('argicare-tuto-disabled', cb.checked ? '0' : '1');
   const s = document.getElementById('toggle-tuto-slider');
   if(s) s.style.background = cb.checked ? '#4ade80' : '';
   const sub = document.getElementById('tuto-param-sub');
-  if(sub) sub.textContent = cb.checked ? 'Disponible depuis le guide de démarrage' : 'Désactivé — ne se lance plus depuis le guide';
+  if(sub) sub.textContent = cb.checked ? 'Visite guidée de l\'application' : 'Désactivé';
 }
 function toggleCatnatPopupParam(cb){
   if(cb.checked) localStorage.removeItem('argicare-catnat-popup-hidden');
@@ -9905,18 +9814,13 @@ function toggleDiagDisclaimerParam(cb){
     ? 'S\'affiche à l\'arrivée sur Mon Parcours'
     : 'Désactivée — ne s\'affiche plus sur Mon Parcours';
 }
-function resetStory(){
-  localStorage.removeItem('argicare-story-seen');
-  localStorage.removeItem('argicare-story-compte');
-  localStorage.removeItem('argicare-story-disabled');
-  initStoryTutoToggles();
-  showToast('📖 Guide de démarrage réinitialisé — s\'affichera au prochain lancement');
-}
 function resetTuto(){
   localStorage.removeItem('argicare-tuto-seen');
+  localStorage.removeItem('argicare-tuto-compte');
+  localStorage.removeItem('argicare-story-compte');
   localStorage.removeItem('argicare-tuto-disabled');
   initStoryTutoToggles();
-  showToast('🎓 Tutoriel réinitialisé — disponible depuis le guide de démarrage');
+  showToast('🎓 Tutoriel réinitialisé — il sera proposé à la prochaine ouverture');
 }
 
 const laterFields = new Set(JSON.parse(localStorage.getItem('argicare-later-fields') || '[]'));
@@ -11035,48 +10939,58 @@ function showUpdateBanner(waitingWorker){
 
 let storyCurrent = 0;
 const STORY_TOTAL = 4;
-// Flux de premiere ouverture : la story est suivie de la connexion.
-// _onboardingFlow est declare globalement en tete de page.
 function _isStandaloneMode(){ return window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone; }
-function openStory(onboarding){
-  _onboardingFlow = !!onboarding;
-  if(!onboarding && localStorage.getItem('argicare-story-disabled') === '1'){
-    showToast('📖 Guide désactivé — activez-le dans Paramètres › Aide');
-    return;
-  }
+function openStory(){
   storyCurrent = 0;
-  storyRefresh();
   document.getElementById('story-overlay').classList.remove('hidden');
+  storyRefresh();
 }
+// Presentation facultative : on revient la d'ou l'on vient (bienvenue ou Parametres).
 function closeStory(){
   document.getElementById('story-overlay').classList.add('hidden');
-  marquerStoryVue();
-  _onboardingFlow = false;
-  setTimeout(()=>{ openDashboard(); }, 250);
 }
 function storyNext(){
-  if(storyCurrent < STORY_TOTAL - 1){ storyCurrent++; storyRefresh(); }
+  if(storyCurrent >= STORY_TOTAL - 1){ closeStory(); return; }
+  storyCurrent++; storyRefresh(true);
 }
 function storyBack(){
-  if(storyCurrent > 0){ storyCurrent--; storyRefresh(); }
+  if(storyCurrent > 0){ storyCurrent--; storyRefresh(true); }
 }
-function storyRefresh(){
+function storyRefresh(focus){
   for(let i = 0; i < STORY_TOTAL; i++){
     const s = document.getElementById('story-s'+i);
-    if(s) s.classList.toggle('active', i === storyCurrent);
+    s.classList.toggle('active', i === storyCurrent);
+    s.scrollTop = 0;
   }
-  document.querySelectorAll('.story-nav-dot').forEach(d => {
-    d.classList.toggle('active-dot', parseInt(d.dataset.idx) === storyCurrent);
+  document.getElementById('story-chemin').style.transform = 'translateX(' + (-25 * storyCurrent) + '%)';
+  document.querySelectorAll('.story-arret').forEach(a => {
+    const n = +a.dataset.idx;
+    a.classList.toggle('vu', n <= storyCurrent);
+    a.classList.toggle('ici', n === storyCurrent);
   });
-  const skip = document.getElementById('story-skip-btn');
-  if(skip) skip.style.display = storyCurrent === STORY_TOTAL - 1 ? 'none' : 'block';
+  document.getElementById('story-prec').style.display = storyCurrent ? '' : 'none';
+  document.getElementById('story-suiv').textContent = storyCurrent === STORY_TOTAL - 1 ? 'Terminer' : 'Suivant';
+  if(focus) document.querySelector('#story-s' + storyCurrent + ' .story-title').focus({preventScroll:true});
 }
+// Balayage gauche / droite, sans remonter jusqu'aux onglets
+(function(){
+  const o = document.getElementById('story-overlay');
+  let x = 0, y = 0;
+  o.addEventListener('touchstart', e => { e.stopPropagation(); x = e.touches[0].clientX; y = e.touches[0].clientY; }, {passive:true});
+  o.addEventListener('touchmove', e => e.stopPropagation(), {passive:true});
+  o.addEventListener('touchend', e => {
+    e.stopPropagation();
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if(dx > 0) storyBack(); else if(storyCurrent < STORY_TOTAL - 1) storyNext();
+  }, {passive:true});
+})();
 </script>
 <script>
 /* ── Accessibilite (RGAA) : ameliorations transverses, non destructives ── */
 (function(){
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  var MODAL_SEL = '#rgpd-consent-overlay, #story-overlay, #disclaimer-overlay, #catnat-overlay, #satisfaction-overlay, #checklist-overlay, #share-overlay, #dossier-preview-overlay, .quiz-overlay, .search-overlay, .param-panel';
+  var MODAL_SEL = '#rgpd-consent-overlay, #story-overlay, #tuto-invite, #disclaimer-overlay, #catnat-overlay, #satisfaction-overlay, #checklist-overlay, #share-overlay, #dossier-preview-overlay, .quiz-overlay, .search-overlay, .param-panel';
   var activeModal = null, lastFocus = null;
 
   function enhanceTristate(){
