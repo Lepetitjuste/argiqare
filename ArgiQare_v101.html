@@ -889,7 +889,7 @@ function saveDiag(){
     '#screen-maison input[id], #screen-maison select[id], #screen-maison textarea[id],' +
     '#screen-diag   input[id]:not(.diag-cb):not([type="file"]), #screen-diag select[id], #screen-diag textarea[id]'
   ).forEach(el => {
-    if(el.type === 'checkbox') { fields[el.id] = el.checked; }
+    if(el.type === 'checkbox' || el.type === 'radio') { fields[el.id] = el.checked; }
     else if(el.type === 'file') { return; }
     else { fields[el.id] = el.value; }
   });
@@ -5810,6 +5810,7 @@ function dossierRempli(d){
   return Object.entries(d.fields || {}).some(([id, v]) => {
     const el = document.getElementById(id);
     if(!el || v === null || v === undefined) return false;
+    if(el.type === 'radio') return v === true;
     if(el.type === 'checkbox') return !!v !== el.defaultChecked;
     let def = el.defaultValue || '';
     if(el.tagName === 'SELECT'){
@@ -9638,6 +9639,7 @@ function loadDiag(){
         const el = document.getElementById(id);
         if(!el) return;
         if(el.type === 'checkbox') el.checked = !!val;
+        else if(el.type === 'radio') el.checked = val === true; // ancien format 'on' : choix inconnu
         else el.value = val || '';
         // Déclencher un event input pour mettre à jour les compteurs
         el.dispatchEvent(new Event('input', {bubbles:true}));
