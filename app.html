@@ -170,6 +170,8 @@ select:focus-visible, textarea:focus-visible,
 .auth-sub { font-size:15px; color:#4a4336; line-height:1.45; margin:0; text-align:center; text-wrap:pretty; }
 .auth-corps { margin:auto 0; padding:4px 0 12px; }
 .auth-decouvrir { align-self:center; min-height:44px; padding:0 10px; background:none; border:0; font-family:inherit; font-size:15px; font-weight:700; color:#2D5A27; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.auth-installer { align-self:center; min-height:44px; margin-top:10px; padding:0 20px; border:0; border-radius:999px; background:#7A5510; color:#fff; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.auth-installer-note { margin:6px 0 0; font-size:13px; line-height:1.4; color:#5b5342; text-align:center; text-wrap:balance; }
 #auth-etape-mail { display:flex; flex-direction:column; gap:10px; }
 .auth-carte { display:flex; flex-direction:column; gap:8px; padding:12px 14px 14px; border-radius:16px; background:#fff; border:1px solid #ddd6c6; }
 .auth-carte.manque { border:2px solid #a52a1a; }
@@ -1973,6 +1975,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="auth-logo">argi<b>Q</b>are</div>
     <h1 class="auth-title" id="auth-titre">Bienvenue sur ArgiQare</h1>
     <p class="auth-sub" id="auth-accroche">Un outil d'accompagnement pour documenter votre situation, étape par étape, jusqu'à l'avis d'un professionnel. Tout est réuni au même endroit : vous gagnez du temps.</p>
+    <button type="button" class="auth-installer" id="auth-installer" style="display:none;" onclick="openInstallGuide()">Installer l'application d'abord</button>
+    <p class="auth-installer-note" id="auth-installer-note" style="display:none;">Sur iPhone et iPad, installez avant de saisir votre adresse : sinon, elle vous sera redemandée.</p>
     <button type="button" class="auth-decouvrir" id="auth-decouvrir" onclick="openStory()">Découvrir ArgiQare en 1 minute ›</button>
     <div class="auth-corps">
       <div id="auth-etape-mail">
@@ -5625,6 +5629,7 @@ function _authEtape(e){
   document.getElementById('auth-maj').style.display = consentementLu() ? 'block' : 'none';
   document.getElementById('auth-pied').textContent = 'ArgiQare n\'a pas de valeur juridique.';
   document.getElementById('auth-decouvrir').style.display = e === 'mail' ? '' : 'none';
+  majBoutonInstaller();
   authMessage('', '');
   document.getElementById('screen-auth').scrollTop = 0;
 }
@@ -10845,9 +10850,20 @@ if(_isInstalled){ setTimeout(logInstallOnce, 1500); }
 const _installDismissed = localStorage.getItem('argicare-pwa-dismissed');
 window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault(); _pwaPrompt = e;
+  majBoutonInstaller();
   if(!_isInstalled && !_installDismissed) setTimeout(showPWABanner, 3500);
 });
+// Page de bienvenue : l'installation est proposee par un bouton, avant l'adresse mail.
+// La banniere du bas attend que la personne soit entree, pour ne pas couvrir le formulaire.
+function majBoutonInstaller(){
+  const b = document.getElementById('auth-installer');
+  if(!b) return;
+  const voir = !_isInstalled && (_isIOS || !!_pwaPrompt) && document.getElementById('auth-etape-mail').style.display !== 'none';
+  b.style.display = voir ? '' : 'none';
+  document.getElementById('auth-installer-note').style.display = voir && _isIOS ? '' : 'none';
+}
 function showPWABanner(){
+  if(document.getElementById('screen-auth').style.display !== 'none' || document.getElementById('tuto-invite') || window._tutoActif) return;
   if(_isIOS && !_isInstalled && !_installDismissed){
     const s=document.getElementById('pwa-ios-sheet'); if(s) s.classList.add('visible');
   } else if(_pwaPrompt && !_isInstalled && !_installDismissed){
@@ -10860,10 +10876,11 @@ function triggerPWAInstall(){
   _pwaPrompt.userChoice.then(function(r){
     if(r.outcome === 'accepted'){
       const b=document.getElementById('pwa-install-banner'); if(b) b.classList.remove('visible');
-      showToast('🎉 ArgiQare installé sur votre téléphone !');
+      showToast('Installation lancée. Ouvrez ensuite ArgiQare depuis votre écran d\'accueil.');
       localStorage.setItem('argicare-pwa-dismissed','1');
     }
     _pwaPrompt = null;
+    majBoutonInstaller();
   });
 }
 function dismissPWABanner(){
