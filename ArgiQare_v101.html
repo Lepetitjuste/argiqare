@@ -6762,7 +6762,7 @@ async function _geocodeAdresse(q){
       if(!f || (f.properties.score || 0) < 0.5) continue;
       const [lng, lat] = f.geometry.coordinates;
       const p = f.properties;
-      return { lat, lng, commune:p.city || '', cp:p.postcode || '', insee:p.citycode || '', label:p.label, type:p.type };
+      return { lat, lng, commune:p.city || '', cp:p.postcode || '', insee:p.citycode || '', label:p.label, type:p.type, score:p.score };
     } catch(e){ /* service suivant */ }
   }
   if(!reponse) throw new Error('geocodage indisponible');
@@ -6833,8 +6833,18 @@ async function loadGeorisques(){
     cell.style.fontWeight = '800';
     cell.textContent = n.cell;
     set('rga-source', code ? 'Géorisques (géorisques.gouv.fr)' : 'Aucune donnée reçue');
-    document.getElementById('rga-alea-desc').innerHTML = n.desc +
-      (code && g.type !== 'housenumber' ? ' <strong>Numéro non reconnu :</strong> le niveau est celui de la rue, pas de votre maison.' : '');
+    const descEl = document.getElementById('rga-alea-desc');
+    // La carte nationale ne couvre pas la ville de Paris : une reponse vide n'y signifie pas une absence de risque
+    descEl.innerHTML = (code === 'aucune' && g.insee.startsWith('75'))
+      ? "La carte nationale d'exposition <strong>ne couvre pas la ville de Paris</strong>. L'absence de niveau ne signifie pas une absence de risque."
+      : n.desc;
+    if(g.type !== 'housenumber' || g.score < 0.8){
+      const w = document.createElement('div');
+      w.style.cssText = 'margin-top:8px;padding:8px 10px;background:#fdf6e8;color:#6a4a00;border-radius:8px;';
+      w.innerHTML = "<strong>⚠️ Adresse exacte non trouvée.</strong> Résultat donné pour : <strong></strong>. Si ce n'est pas votre rue, n'en tenez pas compte et corrigez votre adresse.";
+      w.querySelectorAll('strong')[1].textContent = g.label;
+      descEl.appendChild(w);
+    }
     const now = new Date();
     set('rga-import-date', (code ? 'Importé le ' : 'Tentative du ') + now.toLocaleDateString('fr-FR') + ' à ' +
       now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
