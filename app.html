@@ -49,7 +49,7 @@
   window.addEventListener('load', function(){ window.__argiReady = true; });
   // Flux de premiere ouverture (story -> ecran compte). Declares ici (global)
   // car openStory, authClose et le routage sont dans des blocs <script> distincts.
-  var _onboardingFlow = false, _onboardingSignedIn = false;
+  var _onboardingFlow = false;
 </script>
 
 <!-- ══ PWA ══ -->
@@ -5556,19 +5556,7 @@ window.addEventListener('load', () => {
   } else {
     // Consentement deja donne : guide si jamais vu, connexion si besoin, sinon l'app.
     const routeAfterConsent = () => {
-      _onboardingSignedIn = compteConnecte();
-      authAfficherCompte();
-      const seen = localStorage.getItem('argicare-story-seen') === '1';
-      const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
-      const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
-      // Rejouer la story a la 1re ouverture de l'app installee, meme si deja vue au navigateur
-      if (!seen || (standalone && !seenInstalled)) {
-        setTimeout(() => { openStory(true); }, 600);
-      } else if (!_onboardingSignedIn) {
-        authOpen();
-      } else {
-        launchSplash();
-      }
+      entrerDansApp();
     };
     // Filet de sécurité : si authInit échoue ou tarde (Supabase / CDN
     // injoignable), on route quand même pour ne jamais rester bloqué.
@@ -5714,12 +5702,24 @@ function authOpen() {
   document.getElementById('screen-auth').style.display = 'flex';
   authChangerMail();
 }
-// Fin de la premiere ouverture : tutoriel s'il a ete demande, sinon accueil
-let _tutoApresCompte = false;
-function _finOnboarding(){
-  const tuto = _tutoApresCompte;
-  _onboardingFlow = false; _tutoApresCompte = false;
-  setTimeout(()=>{ if(tuto) demarrerTutoriel(); else openDashboard(); }, 200);
+// Ordre d'entree : consentement, connexion, story (une fois par compte), accueil.
+function storyAVoir(){
+  if(localStorage.getItem('argicare-story-disabled') === '1') return false;
+  const vue = localStorage.getItem('argicare-story-compte') === (sessionLocale()?.user?.id || '');
+  const vueInstallee = localStorage.getItem('argicare-story-seen-installed') === '1';
+  return !vue || (_isStandaloneMode() && !vueInstallee);
+}
+// Notee a la fermeture, pas a l'ouverture : un rechargement en cours de story la rejoue.
+function marquerStoryVue(){
+  localStorage.setItem('argicare-story-seen', '1');
+  localStorage.setItem('argicare-story-compte', sessionLocale()?.user?.id || '');
+  if(_isStandaloneMode()) localStorage.setItem('argicare-story-seen-installed', '1');
+}
+function entrerDansApp(){
+  authAfficherCompte();
+  if(!compteConnecte()) authOpen();
+  else if(storyAVoir()) setTimeout(() => openStory(true), 400);
+  else launchSplash();
 }
 
 async function authLogout() {
@@ -5738,11 +5738,10 @@ function authOnSignedIn(session) {
   const ecran = document.getElementById('screen-auth');
   const depuisEcran = ecran.style.display !== 'none';
   ecran.style.display = 'none';
-  _onboardingSignedIn = true;
   authAfficherCompte();
   if(depuisEcran){
     showToast('Connecté : ' + session.user.email);
-    if(_onboardingFlow) _finOnboarding();
+    if(storyAVoir()) openStory(true); else openDashboard();
   }
   setTimeout(synchroniser, 0); // hors du rappel Supabase, qui bloquerait sinon
 }
@@ -5752,7 +5751,7 @@ function authAfficherCompte(){
 }
 
 function authOnSignedOut() {
-  if(!_syncStop && consentementValide() && !compteConnecte() && !_onboardingFlow) authOpen();
+  if(!_syncStop && consentementValide() && !compteConnecte()) authOpen();
 }
 
 // ══════════════════════════════════════════════════
@@ -9119,18 +9118,7 @@ function rgpdAccept(){
   document.getElementById('rgpd-consent-overlay').classList.add('hidden');
 
   const startFlow = () => {
-    _onboardingSignedIn = compteConnecte();
-    authAfficherCompte();
-    const seen = localStorage.getItem('argicare-story-seen') === '1';
-    const seenInstalled = localStorage.getItem('argicare-story-seen-installed') === '1';
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone;
-    if(!seen || (standalone && !seenInstalled)){
-      setTimeout(() => { openStory(true); }, 400);
-    } else if(!_onboardingSignedIn){
-      authOpen();
-    } else {
-      launchSplash();
-    }
+    entrerDansApp();
   };
   // On initialise quand même l'auth en arrière-plan (reprise de session,
   // retour depuis un lien magique) sans bloquer l'entrée.
@@ -9482,12 +9470,7 @@ function demarrerTutoriel(){
     showToast('🎓 Tutoriel désactivé — activez-le dans Paramètres › Aide');
     return;
   }
-  if(_onboardingFlow && !_onboardingSignedIn){
-    // Premiere ouverture : connexion d'abord, tutoriel ensuite
-    _tutoApresCompte = true;
-    closeStory();
-    return;
-  }
+  if(_onboardingFlow) marquerStoryVue();
   document.getElementById('story-overlay').classList.add('hidden');
   _onboardingFlow = false; // l'utilisateur choisit le tutoriel : on sort proprement du flux d'onboarding
   tutoStep = 0;
@@ -9832,6 +9815,7 @@ function toggleDiagDisclaimerParam(cb){
 }
 function resetStory(){
   localStorage.removeItem('argicare-story-seen');
+  localStorage.removeItem('argicare-story-compte');
   localStorage.removeItem('argicare-story-disabled');
   initStoryTutoToggles();
   showToast('📖 Guide de démarrage réinitialisé — s\'affichera au prochain lancement');
@@ -10960,7 +10944,7 @@ function showUpdateBanner(waitingWorker){
 let storyCurrent = 0;
 const STORY_TOTAL = 4;
 // Flux de premiere ouverture : la story est suivie de la connexion.
-// _onboardingFlow / _onboardingSignedIn sont declares globalement en tete de page.
+// _onboardingFlow est declare globalement en tete de page.
 function _isStandaloneMode(){ return window.matchMedia('(display-mode: standalone)').matches || !!window.navigator.standalone; }
 function openStory(onboarding){
   _onboardingFlow = !!onboarding;
@@ -10971,18 +10955,12 @@ function openStory(onboarding){
   storyCurrent = 0;
   storyRefresh();
   document.getElementById('story-overlay').classList.remove('hidden');
-  localStorage.setItem('argicare-story-seen', '1');
-  if(_isStandaloneMode()) localStorage.setItem('argicare-story-seen-installed', '1');
 }
 function closeStory(){
   document.getElementById('story-overlay').classList.add('hidden');
-  if(_onboardingFlow && !_onboardingSignedIn){
-    // Premiere ouverture : connexion par e-mail
-    setTimeout(()=>{ if(typeof authOpen === 'function'){ authOpen(); } else { _onboardingFlow = false; openDashboard(); } }, 250);
-  } else {
-    _onboardingFlow = false;
-    setTimeout(()=>{ openDashboard(); }, 250);
-  }
+  marquerStoryVue();
+  _onboardingFlow = false;
+  setTimeout(()=>{ openDashboard(); }, 250);
 }
 function storyNext(){
   if(storyCurrent < STORY_TOTAL - 1){ storyCurrent++; storyRefresh(); }
