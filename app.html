@@ -95,6 +95,16 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
+// Version du texte de consentement. L'augmenter fait redemander l'accord a tout le monde.
+const RGPD_VERSION = '1.2';
+function consentementLu(){
+  try { return JSON.parse(localStorage.getItem('argicare-rgpd-consent') || 'null'); } catch(e){ return null; }
+}
+// Aucun appel a nos serveurs tant que la version en cours n'a pas ete acceptee.
+function consentementValide(){
+  const c = consentementLu();
+  return !!(c && c.accepted && c.version === RGPD_VERSION);
+}
 // SDK Supabase differe : on cree le client (aucun appel reseau) une fois le
 // script charge. L'initialisation d'auth reste declenchee apres consentement RGPD.
 let _supabase = null;
@@ -860,6 +870,7 @@ function flashSaveBadge(){
 function saveDiag(){
   if(typeof triState === 'undefined') return;
   flashSaveBadge();
+  const _avant = JSON.stringify(dossierLocal());
 
   // ── Tristate ──
   localStorage.setItem('argicare-tristate', JSON.stringify(triState));
@@ -884,15 +895,9 @@ function saveDiag(){
   });
   localStorage.setItem('argicare-fields', JSON.stringify(fields));
 
-  // Sync cloud (asynchrone, ne bloque pas l'UI)
-  syncToSupabase({
-    profil: localStorage.getItem('argicare-profil'),
-    tristate: JSON.parse(localStorage.getItem('argicare-tristate') || '{}'),
-    diagcb: JSON.parse(localStorage.getItem('argicare-diagcb') || '[]'),
-    fields: fields,
-    fissure_date: localStorage.getItem('argicare-fissure-date') || '',
-    mode_maison: localStorage.getItem('argicare-mode-maison') || ''
-  });
+  // Sauvegarde serveur (asynchrone, ne bloque pas l'UI)
+  if(JSON.stringify(dossierLocal()) !== _avant) _marquerModifie();
+  synchroniser();
 }
 </script>
 <style>
@@ -1967,7 +1972,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
     </div>
     <button type="button" class="asbtn auth-skip" onclick="authClose()">Plus tard — continuer sans compte</button>
-    <div style="font-size:11.5px;color:rgba(255,255,255,.5);text-align:center;margin-top:12px;line-height:1.5;">💡 Vous pourrez créer un compte à tout moment<br>depuis Paramètres pour synchroniser vos données.</div>
+    <div style="font-size:11.5px;color:rgba(255,255,255,.5);text-align:center;margin-top:12px;line-height:1.5;">💡 Vous pourrez créer un compte à tout moment<br>depuis Paramètres pour retrouver votre dossier ailleurs.</div>
   </div>
 
   <!-- Barre utilisateur connecté (affichée dans le header quand session active) -->
@@ -2023,8 +2028,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="rgpd-consent-logo">🔒</div>
       <div class="rgpd-consent-title">Vos données personnelles</div>
       <div class="rgpd-consent-text">
-        Avant d'utiliser ArgiQare, nous vous informons que cette application stocke vos données <strong>d'abord sur votre appareil</strong> pour vous permettre de pré-constituer votre dossier RGA.<br><br>
-        <strong>Si vous choisissez de créer un compte</strong> (connexion par e-mail), vos données de dossier et votre adresse e-mail sont également sauvegardées de manière sécurisée sur nos serveurs (hébergés par Supabase, dans l'Union européenne) afin de les retrouver sur tous vos appareils. <strong>Sans compte, aucune donnée ne quitte votre appareil.</strong><br><br>
+        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> L'ancien indiquait que, sans compte, rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs. Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
+        ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs, même sans compte</strong>. Ils sont hébergés par Supabase, dans l'Union européenne.<br><br>
+        <strong>Ce qui est copié :</strong> vos réponses, vos dates et tout ce que vous écrivez dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, numéro de contrat).<br>
+        <strong>Ce qui reste sur votre appareil :</strong> vos photos et vos documents.<br><br>
+        <strong>Sans compte</strong>, cette copie est liée à cet appareil : si vous le perdez ou videz votre navigateur, vous ne pourrez pas la récupérer. <strong>Avec un compte e-mail</strong> (facultatif), vous retrouvez votre dossier sur un autre appareil.<br><br>
         Conformément au RGPD et aux recommandations de la CNIL (délibération n° 2024-061), vous pouvez à tout moment :
       </div>
       <ul class="rgpd-consent-list">
@@ -2037,14 +2045,15 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="rgpd-consent-purpose-title">Données collectées et finalités</div>
         <div class="rgpd-consent-purpose-row"><span>👤 Profil</span><span>Pré-remplissage de votre dossier sinistre</span></div>
         <div class="rgpd-consent-purpose-row"><span>🏘️ Commune</span><span>Alerte arrêtés Cat Nat</span></div>
-        <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution de votre dossier RGA</span></div>
-        <div class="rgpd-consent-purpose-row"><span>📎 Documents</span><span>Stockage local, génération PDF</span></div>
+        <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution et sauvegarde de votre dossier RGA</span></div>
+        <div class="rgpd-consent-purpose-row"><span>📎 Photos, documents</span><span>Sur votre appareil seulement, pour le PDF</span></div>
         <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion sans mot de passe et synchronisation (uniquement si compte créé)</span></div>
+        <div class="rgpd-consent-purpose-row"><span>📲 Installation</span><span>Compter les installations (type d'appareil et de navigateur)</span></div>
       </div>
       <div class="rgpd-consent-base">
         <strong>Base légale :</strong> consentement de l'utilisateur (art. 6.1.a RGPD)<br>
-        <strong>Durée :</strong> jusqu'à réinitialisation de l'application ou suppression du compte<br>
-        <strong>Sous-traitant :</strong> Supabase Inc. (hébergement UE) — uniquement en cas de création de compte<br>
+        <strong>Durée :</strong> jusqu'à ce que vous effaciez votre dossier (Paramètres → Réinitialiser). Pas de suppression automatique à ce jour<br>
+        <strong>Sous-traitant :</strong> Supabase Inc. (hébergement dans l'Union européenne)<br>
         <strong>Responsable de traitement :</strong> Adil Qsiyer, entrepreneur individuel (ArgiQare) — contact via Paramètres › Support
       </div>
       <div class="rgpd-consent-btns">
@@ -2052,7 +2061,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <button class="rgpd-btn-accept" onclick="rgpdAccept()">J'accepte et je continue →</button>
       </div>
       <div class="rgpd-consent-footer">
-        En acceptant, vous consentez au stockage local de vos données sur cet appareil, et — si vous créez un compte — à leur synchronisation sécurisée sur nos serveurs.<br>
+        En acceptant, vous consentez à l'enregistrement de votre dossier sur cet appareil et à sa sauvegarde sur nos serveurs.<br>
         Vous pouvez retirer votre consentement à tout moment via les Paramètres.<br>
         <span style="text-decoration:underline;cursor:pointer;color:#2d5a27;" onclick="document.getElementById('rgpd-consent-overlay').classList.add('hidden');switchTab('params',null);setTimeout(()=>openPanel('panel-cgu'),400);">Consulter les CGU</span> · <span style="text-decoration:underline;cursor:pointer;color:#2d5a27;" onclick="document.getElementById('rgpd-consent-overlay').classList.add('hidden');switchTab('params',null);setTimeout(()=>openPanel('panel-rgpd'),400);">Politique de confidentialité</span>
       </div>
@@ -2100,7 +2109,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <button onclick="generatePDF()" style="width:100%;padding:11px;background:white;color:#2d5a27;border:1.5px solid #2d5a27;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:14px;">
           ⬇️ Télécharger le PDF uniquement
         </button>
-        <div style="font-size:12.5px;color:#6a5d4c;text-align:center;line-height:1.5;">Le PDF est généré directement sur votre appareil — aucune donnée n'est transmise à ArgiQare.</div>
+        <div style="font-size:12.5px;color:#6a5d4c;text-align:center;line-height:1.5;">Le PDF est généré directement sur votre appareil. Il n'est pas envoyé à ArgiQare.</div>
       </div>
       <!-- Contenu onglet QR Code -->
       <div id="share-content-qr" style="display:none;flex:1;overflow-y:auto;padding:16px;">
@@ -4836,7 +4845,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="pwa-banner-icon">🏠</div>
       <div class="pwa-banner-text">
         <div class="pwa-banner-title">Installer ArgiQare sur votre téléphone</div>
-        <div class="pwa-banner-sub">Accès rapide depuis l'écran d'accueil · Données sur votre appareil · Gratuit</div>
+        <div class="pwa-banner-sub">Accès rapide depuis l'écran d'accueil · Sans compte · Gratuit</div>
       </div>
     </div>
     <div class="pwa-banner-btns">
@@ -4855,7 +4864,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="pwa-ios-step"><div class="pwa-ios-num">1</div><div class="pwa-ios-label">Appuyez sur <strong>⬆ Partager</strong> en bas de Safari</div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">2</div><div class="pwa-ios-label">Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong></div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">3</div><div class="pwa-ios-label">Appuyez sur <strong>Ajouter</strong> — ArgiQare apparaît comme une app</div></div>
-    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos données restent sur votre téléphone · ✓ Gratuit, sans compte</div>
+    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos photos restent sur votre téléphone · ✓ Gratuit, sans compte</div>
   </div>
 
     <!-- ═══ PANNEAUX GLISSANTS ═══ -->
@@ -5010,7 +5019,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <input class="param-field-input" id="profil-assureur" type="text" placeholder="Nom de votre assureur" oninput="saveProfilField('assureur',this.value)">
         </div>
         <div style="margin-top:4px;padding:10px 12px;background:#e8f5e4;border-radius:10px;font-size:12.5px;color:#2d5a27;line-height:1.5;">
-          💾 Vos informations sont sauvegardées automatiquement sur votre appareil et ne sont jamais transmises à des tiers.
+          💾 Les informations de cette page sont enregistrées automatiquement, sur cet appareil uniquement.
         </div>
       </div>
     </div>
@@ -5139,20 +5148,20 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="param-panel-body">
         <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:#3a3a3a;line-height:1.7;">
           <div style="background:#e8f5e4;border-radius:10px;padding:12px 14px;">
-            <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">📍 Stockage local par défaut</div>
-            Sans compte, toutes vos informations (profil, parcours, photos) sont stockées <strong>uniquement sur votre appareil</strong>. Aucune donnée ne quitte votre téléphone ou votre ordinateur.
+            <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">📍 Sur votre appareil</div>
+            Votre dossier est enregistré sur votre appareil. Vos <strong>photos et documents y restent</strong> : ils ne sont jamais envoyés à ArgiQare.
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
-            <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">☁️ Synchronisation optionnelle (avec compte)</div>
-            Si vous créez un compte par e-mail (lien de connexion sans mot de passe), votre adresse e-mail et les données de votre dossier sont sauvegardées de manière chiffrée sur nos serveurs, hébergés par <strong>Supabase</strong> (infrastructure située dans l'Union européenne). Cette synchronisation vous permet de retrouver votre dossier sur tous vos appareils. Vous pouvez vous déconnecter à tout moment.
+            <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">☁️ Copie sur nos serveurs, même sans compte</div>
+            Vos réponses, vos dates et les textes saisis dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, e-mail, numéro de contrat) sont copiés automatiquement sur nos serveurs, hébergés par <strong>Supabase</strong> dans l'Union européenne.<br><br><strong>Sans compte</strong>, cette copie est rattachée à un identifiant technique propre à cet appareil. Si vous perdez l'appareil ou videz votre navigateur, vous ne pourrez plus la récupérer ni l'effacer vous-même : effacez votre dossier avant.<br><br><strong>Avec un compte</strong> (facultatif, par lien e-mail), votre adresse e-mail est aussi conservée et vous retrouvez votre dossier sur vos autres appareils.<br><br><strong>Durée :</strong> la copie est gardée jusqu'à ce que vous l'effaciez. Il n'y a pas de suppression automatique à ce jour.
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">🔒 Aucune transmission commerciale</div>
-            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Le seul destinataire technique est notre hébergeur Supabase, en qualité de sous-traitant au sens de l'article 28 du RGPD, et uniquement si vous avez créé un compte.
+            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Notre hébergeur Supabase les conserve pour notre compte, en qualité de sous-traitant au sens de l'article 28 du RGPD.<br><br>Quand vous demandez l'exposition de votre terrain, l'adresse saisie est envoyée aux services publics de localisation (data.gouv.fr, Géoplateforme) et sa position à Géorisques. Lors de l'installation, nous enregistrons aussi le type d'appareil et de navigateur, pour compter les installations.
           </div>
           <div style="background:#fdf6e8;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#8a6000;margin-bottom:4px;">🗑️ Droit à l'effacement</div>
-            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Si vous avez un compte, cette action supprime également vos données de nos serveurs. Vous pouvez aussi demander la suppression de votre compte via le support.
+            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Cette action supprime aussi la copie de votre dossier sur nos serveurs, avec ou sans compte. Elle demande une connexion internet. Vous pouvez aussi demander la suppression de votre compte via le support.
           </div>
           <div style="background:#f0ece4;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#5a4a30;margin-bottom:4px;">📋 Vos droits RGPD</div>
@@ -5242,7 +5251,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-body">
             Le traitement des données personnelles collectées par ArgiQare est régi par la Politique de Confidentialité accessible depuis Paramètres › Politique de confidentialité, conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et aux recommandations de la CNIL (délibération n° 2024-061 du 18 juillet 2024).<br><br>
             Le responsable du traitement des données est Adil Qsiyer, entrepreneur individuel, éditeur d'ArgiQare.<br><br>
-            Par défaut, les données saisies par l'utilisateur sont stockées sur son appareil (localStorage). Si l'utilisateur choisit de créer un compte (connexion par e-mail), son adresse e-mail et les données de son dossier sont également hébergées de manière sécurisée par Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
+            Les données saisies par l'utilisateur sont enregistrées sur son appareil et copiées automatiquement, avec ou sans compte, chez Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Les photos et documents restent sur l'appareil. Si l'utilisateur crée un compte (facultatif), son adresse e-mail est également conservée. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
           </div>
         </div>
 
@@ -5565,8 +5574,9 @@ window.addEventListener('load', () => {
     tabs.addEventListener('scroll', updateCatnatThumb, { passive: true });
   }
 
-  const consentData = localStorage.getItem('argicare-rgpd-consent');
-  if(!consentData){
+  if(!consentementValide()){
+    const majEl = document.getElementById('rgpd-maj');
+    if(majEl && consentementLu()) majEl.style.display = 'block';
     setTimeout(() => {
       document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
     }, 700);
@@ -5595,7 +5605,7 @@ window.addEventListener('load', () => {
       .then(() => (typeof authInit === 'function' ? authInit() : false))
       .then(isSignedIn => { clearTimeout(_guard); routeOnce(isSignedIn); })
       .catch(() => { clearTimeout(_guard); routeOnce(false); });
-  } // fin else consentData
+  } // fin else consentement valide
 }); // fin window.addEventListener('load')
 
 // ══════════════════════════════════════════════════
@@ -5740,6 +5750,7 @@ function authOnSignedIn(session) {
   if(bar) bar.classList.add('visible');
   showToast('🔒 Connecté : ' + email);
   if(_onboardingFlow) _finOnboarding();
+  setTimeout(synchroniser, 0); // hors du rappel Supabase, qui bloquerait sinon
 }
 
 function authOnSignedOut() {
@@ -5754,7 +5765,7 @@ function authOnSignedOut() {
 // sinon crée une session ANONYME. C'est son jeton (auth.uid()) qui permet à la RLS
 // de n'autoriser chaque appareil qu'à son propre dossier.
 async function ensureSession() {
-  if (!_supabase) return null;
+  if (!_supabase || !consentementValide()) return null;
   try {
     let { data: { session } } = await _supabase.auth.getSession();
     if (!session) {
@@ -5764,18 +5775,6 @@ async function ensureSession() {
     }
     return session;
   } catch (e) { return null; }
-}
-
-async function getSessionId() {
-  const session = await ensureSession();
-  if (session?.user?.id) return 'user-' + session.user.id;
-  // Repli hors-ligne uniquement : identifiant local, la synchro reprendra en ligne.
-  let sid = localStorage.getItem('argicare-session-id');
-  if (!sid) {
-    sid = 'aq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('argicare-session-id', sid);
-  }
-  return sid;
 }
 
 async function getAuthHeaders() {
@@ -5788,33 +5787,173 @@ async function getAuthHeaders() {
   };
 }
 
-async function syncToSupabase(data) {
+// Reperes de synchronisation :
+//  argicare-dirty = une modification locale n'est pas encore sauvegardee
+//  argicare-sync  = {sid, at} : derniere version serveur connue, pour quelle session
+let _syncOkPour = null, _syncEnCours = false, _syncRelance = false, _syncStop = false, _syncChoix = false;
+
+function dossierLocal(){
+  const j = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } };
+  return {
+    profil: localStorage.getItem('argicare-profil'),
+    tristate: j('argicare-tristate', {}),
+    diagcb: j('argicare-diagcb', []),
+    fields: j('argicare-fields', {}),
+    fissure_date: localStorage.getItem('argicare-fissure-date') || '',
+    mode_maison: localStorage.getItem('argicare-mode-maison') || ''
+  };
+}
+// Vrai si la personne a reellement saisi quelque chose (hors valeurs par defaut).
+function dossierRempli(d){
+  if(!d) return false;
+  if(Object.keys(d.tristate || {}).length || (d.diagcb || []).some(Boolean) || d.fissure_date) return true;
+  return Object.entries(d.fields || {}).some(([id, v]) => {
+    const el = document.getElementById(id);
+    if(!el || v === null || v === undefined) return false;
+    if(el.type === 'checkbox') return !!v !== el.defaultChecked;
+    let def = el.defaultValue || '';
+    if(el.tagName === 'SELECT'){
+      const o = [...el.options].find(x => x.defaultSelected) || el.options[0];
+      def = o ? o.value : '';
+    }
+    return String(v).trim() !== '' && String(v).trim() !== def.trim();
+  });
+}
+function _empreinte(d){
+  const tri = o => Array.isArray(o) ? o.map(tri) : (o && typeof o === 'object')
+    ? Object.keys(o).sort().map(k => [k, tri(o[k])]) : o;
+  return JSON.stringify([d.tristate || {}, d.diagcb || [], d.fields || {}, d.fissure_date || ''].map(tri));
+}
+function _marquerSync(sid, at){ localStorage.setItem('argicare-sync', JSON.stringify({sid: sid, at: at})); }
+function _lireSync(){ try { return JSON.parse(localStorage.getItem('argicare-sync') || 'null') || {}; } catch(e){ return {}; } }
+function _marquerModifie(){ localStorage.setItem('argicare-dirty', Date.now() + '-' + Math.random()); }
+
+// Un seul envoi a la fois ; une demande recue pendant un envoi en relance un autre.
+async function synchroniser(){
+  if(!consentementValide() || _syncStop || _syncChoix) return;
+  if(_syncEnCours){ _syncRelance = true; return; }
+  _syncEnCours = true;
   try {
-    const sessionId = await getSessionId();
-    const headers   = await getAuthHeaders();
-    const payload = { session_id: sessionId, ...data };
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers`, {
-      method: 'POST',
-      headers: { ...headers, 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(payload)
-    });
-    showCloudBadge(res.ok);
-  } catch(e) { showCloudBadge(false); }
+    do { _syncRelance = false; await _passeSync(); } while(_syncRelance && !_syncStop && !_syncChoix);
+  } catch(e){ showCloudBadge(false); }
+  finally { _syncEnCours = false; }
 }
 
-async function loadFromSupabase() {
-  try {
-    const sessionId = await getSessionId();
-    const headers   = await getAuthHeaders();
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent(sessionId)}&select=*&limit=1`,
-      { headers }
-    );
-    if (!res.ok) return null;
-    const rows = await res.json();
-    return rows && rows.length ? rows[0] : null;
-  } catch(e) { return null; }
+async function _passeSync(){
+  _initSupabase();
+  const session = await ensureSession();
+  if(!session?.user?.id) throw new Error('session');
+  const sid = 'user-' + session.user.id;
+  // Une copie serveur n'est jamais ecrasee, ni restauree, avant comparaison.
+  if(_syncOkPour !== sid && !(await _comparerServeur(session, sid))) return;
+
+  const modif = localStorage.getItem('argicare-dirty');
+  const connu = _lireSync().sid === sid;
+  if(connu && !modif) return;
+  const d = dossierLocal();
+  if(!connu && !dossierRempli(d)) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?on_conflict=session_id&select=updated_at`, {
+    method: 'POST',
+    headers: { ...(await getAuthHeaders()), 'Prefer': 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ session_id: sid, ...d })
+  });
+  if(!res.ok) throw new Error('envoi ' + res.status);
+  const lignes = await res.json();
+  _marquerSync(sid, lignes[0]?.updated_at);
+  if(localStorage.getItem('argicare-dirty') === modif) localStorage.removeItem('argicare-dirty');
+  showCloudBadge(true);
 }
+
+// Renvoie true si l'envoi peut continuer.
+async function _comparerServeur(session, sid){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent(sid)}&select=*&limit=1`,
+    { headers: await getAuthHeaders() });
+  if(!res.ok) throw new Error('lecture ' + res.status);
+  const row = (await res.json())[0];
+  const local = dossierLocal(), sync = _lireSync();
+  const connu = sync.sid === sid, modif = !!localStorage.getItem('argicare-dirty');
+  if(row && !(connu && row.updated_at === sync.at)){
+    const plein = dossierRempli(local);
+    if((connu && !modif) || (!connu && !plein)){
+      _restaurerDossier(row, sid, plein);
+      return false;
+    }
+    // Compte e-mail utilise sur deux appareils : on demande au lieu de choisir.
+    if(!session.user.is_anonymous && dossierRempli(row) && _empreinte(row) !== _empreinte(local)){
+      _demanderDossier(row, sid);
+      return false;
+    }
+  }
+  _syncOkPour = sid;
+  return true;
+}
+
+function _restaurerDossier(row, sid, recharger){
+  if(row.profil)   localStorage.setItem('argicare-profil', String(row.profil));
+  if(row.tristate) localStorage.setItem('argicare-tristate', JSON.stringify(row.tristate));
+  if(row.diagcb)   localStorage.setItem('argicare-diagcb', JSON.stringify(row.diagcb));
+  if(row.fields)   localStorage.setItem('argicare-fields', JSON.stringify(row.fields));
+  localStorage.setItem('argicare-fissure-date', row.fissure_date || '');
+  if(row.mode_maison) localStorage.setItem('argicare-mode-maison', row.mode_maison);
+  localStorage.removeItem('argicare-dirty');
+  _marquerSync(sid, row.updated_at);
+  _syncOkPour = sid;
+  // L'ecran affiche deja un autre contenu : on repart d'une page propre.
+  if(recharger){ _syncStop = true; location.reload(); return; }
+  loadDiag();
+  const n = parseInt(row.profil, 10);
+  if([1,2,3].includes(n)) selectProfil(n, {silent:true});
+  if(typeof refreshDashboard === 'function') refreshDashboard();
+  showCloudBadge(true);
+}
+
+function _demanderDossier(row, sid){
+  _syncChoix = true;
+  const quand = new Date(row.updated_at).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  const o = document.createElement('div');
+  o.id = 'choix-dossier';
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Choisir le dossier à garder');
+  o.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;';
+  o.innerHTML = `
+    <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:310px;text-align:center;">
+      <div style="font-size:16px;font-weight:800;color:#1a2a0e;margin-bottom:8px;">Quel dossier garder ?</div>
+      <div style="font-size:13.5px;color:#574a3a;line-height:1.6;margin-bottom:16px;">Votre compte contient déjà un dossier, enregistré le ${quand}. Il est différent de celui de cet appareil. Celui que vous ne gardez pas sera remplacé.</div>
+      <button data-c="compte" style="width:100%;min-height:44px;padding:12px;background:#2d5a27;color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Garder celui du compte</button>
+      <button data-c="appareil" style="width:100%;min-height:44px;margin-top:10px;padding:12px;background:white;color:#2d5a27;border:1.5px solid #2d5a27;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Garder celui de cet appareil</button>
+    </div>`;
+  ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
+  o.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]');
+    if(!b) return;
+    o.remove(); _syncChoix = false;
+    if(b.dataset.c === 'compte'){ _restaurerDossier(row, sid, true); return; }
+    _marquerSync(sid, row.updated_at); _marquerModifie(); _syncOkPour = sid;
+    synchroniser();
+  });
+  document.querySelector('.phone').appendChild(o);
+}
+
+// Supprime la copie serveur. Renvoie false si elle existe peut-etre encore.
+async function effacerServeur(){
+  const jeton = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
+  _syncStop = true;
+  try {
+    for(let i = 0; _syncEnCours && i < 50; i++) await new Promise(f => setTimeout(f, 100));
+    if(!_initSupabase()) throw new Error('sdk');
+    const { data: { session } } = await _supabase.auth.getSession();
+    if(!session){ if(jeton) throw new Error('session'); return true; }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent('user-' + session.user.id)}`,
+      { method: 'DELETE', headers: await getAuthHeaders() });
+    if(!res.ok) throw new Error('suppression ' + res.status);
+    try { await _supabase.auth.signOut(); } catch(e){}
+    return true;
+  } catch(e){
+    if(!jeton) return true; // aucune session : rien n'a jamais ete envoye
+    _syncStop = false;
+    return false;
+  }
+}
+window.addEventListener('online', () => synchroniser());
 
 function showCloudBadge(ok) {
   let b = document.getElementById('cloud-badge');
@@ -8971,9 +9110,9 @@ function rgpdAccept(){
   localStorage.setItem('argicare-rgpd-consent', JSON.stringify({
     accepted: true,
     date: new Date().toISOString(),
-    version: '1.1',
+    version: RGPD_VERSION,
     base_legale: 'consentement art.6.1.a RGPD',
-    finalites: ['profil','commune','parcours','documents']
+    finalites: ['profil','commune','parcours','documents','sauvegarde-serveur','statistique-installation']
   }));
   document.getElementById('rgpd-consent-overlay').classList.add('hidden');
 
@@ -8996,11 +9135,25 @@ function rgpdAccept(){
   if(typeof authInit === 'function' && typeof _supabase !== 'undefined' && _supabase){
     authInit().catch(()=>{});
   }
+  synchroniser();
+  if(_isInstalled) logInstallOnce();
   startFlow();
 }
 function rgpdRefuse(){
-  localStorage.clear();
   const box = document.querySelector('.rgpd-consent-box');
+  // Dossier deja commence : un refus ne doit jamais l'effacer sans le dire.
+  if(box && (dossierRempli(dossierLocal()) || localStorage.getItem('argicare-photo-maison'))){
+    box.innerHTML = `
+      <div style="text-align:center;padding:30px 10px;">
+        <div style="font-size:32px;margin-bottom:12px;">🔒</div>
+        <div style="font-size:15px;font-weight:800;color:#1a2a0e;margin-bottom:10px;">Vous avez refusé</div>
+        <div style="font-size:13px;color:#574a3a;line-height:1.7;">Rien n'a été effacé : votre dossier est toujours sur cet appareil, et plus rien n'est envoyé à nos serveurs.<br><br>Pour continuer à utiliser ArgiQare, il faut accepter la sauvegarde. Vous pouvez aussi tout effacer, sur cet appareil et sur nos serveurs.</div>
+        <button onclick="rgpdRetry()" style="margin-top:16px;width:100%;padding:12px 20px;background:#e8f5e4;border:1.5px solid #2d5a27;border-radius:10px;font-size:13.5px;font-weight:700;color:#2d5a27;cursor:pointer;font-family:inherit;">← Relire le texte</button>
+        <button onclick="rgpdWithdraw()" style="margin-top:10px;width:100%;padding:12px 20px;background:#fef0ec;border:1.5px solid #f0b8b8;border-radius:10px;font-size:13.5px;font-weight:700;color:#c04030;cursor:pointer;font-family:inherit;">Effacer mon dossier partout</button>
+      </div>`;
+    return;
+  }
+  localStorage.clear();
   if(box){
     box.innerHTML = `
       <div style="text-align:center;padding:30px 10px;">
@@ -9017,9 +9170,8 @@ function rgpdRetry(){
   location.reload();
 }
 function rgpdWithdraw(){
-  if(confirm('Êtes-vous sûr de vouloir retirer votre consentement ? Toutes vos données seront effacées.')){
-    localStorage.clear();
-    location.reload();
+  if(confirm('Effacer votre dossier ? Il sera supprimé de cet appareil et de nos serveurs. Cette action est irréversible.')){
+    reinitialiserDonnees();
   }
 }
 
@@ -9038,12 +9190,24 @@ function closePanel(id){
   if(!panel) return;
   panel.classList.remove('open');
   setTimeout(() => panel.classList.add('hidden'), 310);
+  // Textes ouverts depuis l'ecran de consentement : on y revient en fermant.
+  if((id === 'panel-rgpd' || id === 'panel-cgu') && !consentementValide()){
+    document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
+  }
 }
 
+// Coordonnees de Parametres : cle a part. "argicare-profil" contient le numero
+// du profil (1, 2 ou 3) ; y ecrire ces champs ne les enregistrait pas.
+function lireInfos(){
+  try {
+    const o = JSON.parse(localStorage.getItem('argicare-infos') || '{}');
+    return (o && typeof o === 'object') ? o : {};
+  } catch(e){ return {}; }
+}
 function saveProfilField(key, val){
-  const profil = JSON.parse(localStorage.getItem('argicare-profil') || '{}');
-  profil[key] = val;
-  localStorage.setItem('argicare-profil', JSON.stringify(profil));
+  const infos = lireInfos();
+  infos[key] = val;
+  localStorage.setItem('argicare-infos', JSON.stringify(infos));
 }
 function loadRgpdStatus(){
   const c = JSON.parse(localStorage.getItem('argicare-rgpd-consent') || 'null');
@@ -9051,13 +9215,13 @@ function loadRgpdStatus(){
   if(!el) return;
   if(c && c.accepted){
     const d = new Date(c.date).toLocaleDateString('fr-FR', {day:'2-digit',month:'long',year:'numeric'});
-    el.innerHTML = `Consentement donné le <strong>${d}</strong><br>Base légale : ${c.base_legale}<br>Version ArgiQare : ${c.version}`;
+    el.innerHTML = `Consentement donné le <strong>${d}</strong><br>Base légale : ${c.base_legale}<br>Version du texte : ${c.version}`;
   } else {
     el.textContent = 'Aucun consentement enregistré.';
   }
 }
 function loadProfil(){
-  const profil = JSON.parse(localStorage.getItem('argicare-profil') || '{}');
+  const profil = lireInfos();
   ['prenom','nom','tel','email','adresse','cp','ville','contrat','assureur'].forEach(k => {
     const el = document.getElementById('profil-' + k);
     if(el && profil[k]) el.value = profil[k];
@@ -9139,7 +9303,9 @@ function setTaille(btn, label, scale){
 
 function exporterDonnees(){
   const data = {
-    profil: JSON.parse(localStorage.getItem('argicare-profil') || '{}'),
+    informations: lireInfos(),
+    dossier: dossierLocal(),
+    consentement: consentementLu(),
     commune: localStorage.getItem('argicare-commune'),
     dept: localStorage.getItem('argicare-dept'),
     taille: localStorage.getItem('argicare-taille'),
@@ -9169,21 +9335,12 @@ function confirmerReinit(){
   document.querySelector('.phone').appendChild(overlay);
 }
 async function reinitialiserDonnees(){
-  // Si connecté : supprimer aussi les données côté serveur (promesse RGPD)
-  try {
-    if(typeof _supabase !== 'undefined' && _supabase){
-      const { data: { session } } = await _supabase.auth.getSession();
-      if(session){
-        const sessionId = 'user-' + session.user.id;
-        const headers = await getAuthHeaders();
-        await fetch(`${SUPABASE_URL}/rest/v1/dossiers?session_id=eq.${encodeURIComponent(sessionId)}`, {
-          method: 'DELETE',
-          headers
-        });
-        await _supabase.auth.signOut();
-      }
-    }
-  } catch(e) { /* suppression serveur best-effort : le local est toujours effacé */ }
+  // Serveur d'abord : si on vidait l'appareil avant, la copie d'un dossier sans
+  // compte deviendrait impossible a retrouver, donc a supprimer.
+  if(!(await effacerServeur())){
+    alert('La copie de votre dossier sur nos serveurs n\'a pas pu être supprimée. Rien n\'a été effacé sur cet appareil. Vérifiez votre connexion internet puis réessayez.');
+    return;
+  }
   localStorage.clear();
   location.reload();
 }
@@ -9233,20 +9390,8 @@ window.addEventListener('load', () => {
   setTimeout(injectSuccessBadges, 250);
   setTimeout(refreshDashboard, 200);
 
-  // ── Chargement cloud → localStorage → UI ──
-  loadFromSupabase().then(row => {
-    if (row) {
-      try {
-        if (row.profil)       localStorage.setItem('argicare-profil', String(row.profil));
-        if (row.tristate)     localStorage.setItem('argicare-tristate', JSON.stringify(row.tristate));
-        if (row.diagcb)       localStorage.setItem('argicare-diagcb', JSON.stringify(row.diagcb));
-        if (row.fields)       localStorage.setItem('argicare-fields', JSON.stringify(row.fields));
-        if (row.fissure_date) localStorage.setItem('argicare-fissure-date', row.fissure_date);
-        if (row.mode_maison)  localStorage.setItem('argicare-mode-maison', row.mode_maison);
-      } catch(e) {}
-    }
-    setTimeout(loadDiag, 300);
-  });
+  // ── Affichage immediat du dossier local, puis comparaison avec le serveur ──
+  setTimeout(() => { loadDiag(); synchroniser(); }, 300);
 
   const savedPhoto = localStorage.getItem('argicare-photo-maison');
   if(savedPhoto){
@@ -10698,6 +10843,7 @@ if(_isInstalled){ document.documentElement.classList.add('pwa-standalone'); }
 var _installLogged = false;
 function logInstallOnce(){
   try{
+    if(!consentementValide()) return;
     if(_installLogged || localStorage.getItem('argicare-install-logged') === '1') return;
     if(typeof _supabase === 'undefined' || !_supabase) return;
     _installLogged = true;
