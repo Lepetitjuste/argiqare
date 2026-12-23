@@ -66,9 +66,9 @@ if(window.matchMedia('(max-width:600px), (hover:none) and (pointer:coarse)').mat
 <link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-<meta name="description" content="Guide interactif RGA & Cat Nat — comprenez vos droits et pré-constituez votre dossier sinistre.">
+<meta name="description" content="Guide interactif RGA & Cat Nat — comprenez le régime et organisez votre dossier sinistre.">
 <meta property="og:title" content="ArgiQare — Guide sinistre RGA &amp; Cat Nat">
-<meta property="og:description" content="Outil indépendant d'aide aux assurés sinistrés RGA. Sans publicité, sans affiliation assureur.">
+<meta property="og:description" content="Outil indépendant d'information et d'organisation pour les propriétaires concernés par le RGA. Sans publicité, sans affiliation assureur.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr">
 <!-- ══ /PWA ══ -->
@@ -2221,17 +2221,18 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <button class="disclaimer-popup-close" onclick="closeDisclaimer()" title="Fermer">✕</button>
       <div class="disclaimer-popup-icon">👷</div>
       <div class="disclaimer-popup-title">Avant de commencer</div>
-      <div class="disclaimer-popup-text" style="text-align:left;">L'évaluation technique de votre habitation doit être réalisée par un professionnel, tel qu'un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert en assurance</span>, un bureau d'études géotechnique ou un bureau d'études structure.<br><br>Dans la mesure où un expert serait missionné par votre assureur, <strong>ArgiQare vous accompagne dans votre parcours</strong> et vous aide à préparer les différentes étapes pilotées par l'expert, qui détermineront si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)"><strong>cause déterminante</strong></span> de vos dommages.</div>
+      <div class="disclaimer-popup-text" style="text-align:left;">ArgiQare vous aide à <strong>réunir et classer vos informations</strong>. L'évaluation technique de votre habitation relève d'un professionnel, comme un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span> ou un bureau d'études.</div>
       <div class="disclaimer-popup-sep"></div>
       <ul class="disclaimer-popup-detail" style="text-align:left;">
-        <li>Les résultats de ce parcours sont indicatifs et fondés sur vos déclarations</li>
-        <li>Seul un expert mandaté par votre assureur peut déterminer si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> de vos dommages</li>
-        <li>La <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)">reconnaissance Cat Nat</span> est soumise à l'<span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté interministériel</span> de votre commune</li>
+        <li>ArgiQare est un <strong>outil administratif</strong>, sans valeur juridique et non opposable aux tiers (assureur, expert, institution). Il reprend vos seules déclarations</li>
+        <li>ArgiQare ne détermine pas la cause de vos dommages : c'est l'expertise qui examine si le RGA en est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span></li>
+        <li>La <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)">reconnaissance Cat Nat</span> est soumise à l'<span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté interministériel</span> de votre commune. Rien ne garantit qu'un arrêté sera publié</li>
+        <li>Remplir ce parcours ne garantit pas une prise en charge par votre assureur</li>
       </ul>
       <!-- Case "lu et approuvé" -->
       <button type="button" class="asbtn" style="display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;background:#F5F8F4;border-radius:10px;border:1.5px solid #d4e8cc;cursor:pointer;" onclick="toggleLuApprouve(this)">
         <div id="lu-check" style="width:20px;height:20px;border-radius:6px;border:2px solid #4a7c3f;background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14.5px;transition:all .15s;"></div>
-        <div style="font-size:13px;font-weight:700;color:#2d5a27;line-height:1.4;">Lu et approuvé — je comprends que ce parcours est indicatif et ne remplace pas une expertise professionnelle</div>
+        <div style="font-size:13px;font-weight:700;color:#2d5a27;line-height:1.4;">Lu et approuvé — je comprends que ce parcours est administratif et indicatif, qu'il ne remplace pas une expertise et ne garantit pas une prise en charge</div>
       </button>
       <button class="disclaimer-popup-btn" id="disclaimer-btn" onclick="closeDisclaimer()" style="opacity:.45;pointer-events:none;">Accéder au parcours →</button>
     </div>
@@ -2244,7 +2245,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <button class="disclaimer-popup-close" onclick="closeCatnatPopup()" title="Fermer">✕</button>
       <div class="disclaimer-popup-icon" style="background:linear-gradient(135deg,#dce8fe,#b8d0fc);">⚖️</div>
       <div class="disclaimer-popup-title" style="color:#1a3a6e;">Le régime Cat Nat</div>
-      <div class="disclaimer-popup-text" style="color:#2a4a7a;text-align:left;">Institué par la <strong>loi du 13 juillet 1982</strong>, le régime des catastrophes naturelles vous protège face aux événements naturels d'intensité anormale — dont la <strong>sécheresse et le RGA</strong>.<br><br>Cette section vous explique son fonctionnement, les conditions de prise en charge et vos droits en tant qu'assuré.</div>
+      <div class="disclaimer-popup-text" style="color:#2a4a7a;text-align:left;">Institué par la <strong>loi du 13 juillet 1982</strong>, le régime des catastrophes naturelles vous protège face aux événements naturels d'intensité anormale — dont la <strong>sécheresse et le RGA</strong>.<br><br>Cette section vous explique son fonctionnement, les conditions de prise en charge et les règles applicables aux assurés.</div>
       <button class="disclaimer-popup-btn" onclick="closeCatnatPopup()" style="background:linear-gradient(135deg,#1a3a6e,#2a5ca8);color:white;">Consulter le régime →</button>
     </div>
   </div>
@@ -2549,10 +2550,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="rga-divider"></div>
 
             <!-- 6. Mesures de prévention -->
-            <div class="rga-section-title">🛡️ Mesures de prévention recommandées</div>
+            <div class="rga-section-title">🛡️ Mesures de prévention souvent citées</div>
             <div class="rga-prevention-item">
               <div class="rga-prevention-icon">✓</div>
-              <div>Élaguer ou abattre les arbres à moins de 5 m des fondations et privilégier des haies basses</div>
+              <div>Surveiller la végétation proche des fondations. L'abattage d'un arbre peut lui-même faire bouger le sol : un avis professionnel est utile avant toute intervention</div>
             </div>
             <div class="rga-prevention-item">
               <div class="rga-prevention-icon">✓</div>
@@ -2568,37 +2569,37 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
             <div class="rga-prevention-item">
               <div class="rga-prevention-icon">✓</div>
-              <div>En cas de travaux, réaliser une étude géotechnique G2 (mission PRE) avant tout projet</div>
+              <div>En cas de travaux touchant les fondations, une étude géotechnique permet d'adapter le projet au sol</div>
             </div>
 
             <div class="rga-divider"></div>
 
             <!-- BLOC LANGAGE COURANT -->
-            <div class="rga-section-title">🏡 Ce que ça veut dire pour votre maison</div>
+            <div class="rga-section-title">🏡 Le RGA expliqué simplement</div>
             <div style="background:linear-gradient(135deg,#f0f7ec,#e8f4e0);border-radius:12px;padding:12px;border-left:3px solid #c9a23a;">
               <div style="font-size:13px;color:#5a4a00;line-height:1.7;margin-bottom:8px;">
-                <strong>En clair :</strong> votre maison est construite sur un sol qui bouge selon les saisons.
+                <strong>En clair :</strong> un sol argileux change de volume selon les saisons. Cette explication est générale et ne décrit pas votre terrain.
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">☀️</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>En été</strong>, la chaleur assèche la terre sous vos fondations. Le sol rétrécit et vos murs peuvent se fissurer.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>En été</strong>, la chaleur peut assécher la terre sous les fondations. Le sol se rétracte et des murs peuvent se fissurer.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">🌧️</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>En automne</strong>, les pluies regonflent la terre. Les fondations bougent à nouveau dans l'autre sens.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>En automne</strong>, les pluies font regonfler la terre. Les fondations peuvent bouger dans l'autre sens.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">🔁</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Année après année</strong>, ces mouvements répétés fatiguent la structure de votre maison et provoquent des fissures, des portes qui coincent, ou des planchers qui ondulent.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Année après année</strong>, ces mouvements répétés peuvent solliciter la structure d'une maison et s'accompagner de fissures, de portes qui coincent ou de planchers déformés.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">⚠️</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Reportez-vous à votre niveau de risque indiqué plus haut.</strong> Un niveau important ne signifie pas que votre maison sera forcément endommagée — mais il vaut mieux surveiller et documenter tout signe inhabituel.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Reportez-vous à votre niveau de risque indiqué plus haut.</strong> Un niveau important ne signifie pas que votre maison sera endommagée, et un niveau faible n'exclut pas des désordres.</div>
                 </div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   <span style="font-size:16px;flex-shrink:0;">💡</span>
-                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Si vous voyez des fissures</strong> qui s'ouvrent en été et se referment en hiver, c'est le signe typique du RGA. Photographiez-les avec des dates et conservez ces preuves dans votre dossier ArgiQare.</div>
+                  <div style="font-size:13px;color:#5a4a00;line-height:1.6;"><strong>Des fissures qui s'ouvrent en été et se referment en hiver</strong> sont souvent décrites en cas de RGA, mais d'autres causes sont possibles. Seul un professionnel peut en établir l'origine. Des photos datées peuvent être ajoutées à votre dossier ArgiQare.</div>
                 </div>
               </div>
             </div>
@@ -2797,7 +2798,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
       <!-- Bulle d'info (ex-encart jaune), masquée par défaut, ouverte via le « i » du titre -->
       <div id="parcours-info-bubble" style="display:none;background:#fdf6e8;border:1px solid #e3cf9a;border-left:4px solid #c9a23a;border-radius:10px;padding:12px 34px 12px 13px;margin-bottom:12px;font-size:12.5px;color:#8a6a1a;font-weight:600;line-height:1.6;position:relative;">
-        <span style="margin-right:5px;">⚖️</span>ArgiQare est un outil d'accompagnement et d'information, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique, et ne saurait être opposé à votre assureur ou peser sur l'instruction de votre dossier. Il ne remplace pas l'avis d'un professionnel — expert, assureur, avocat ou géotechnicien selon votre situation.
+        <span style="margin-right:5px;">⚖️</span><strong>ArgiQare est un outil administratif</strong> : il sert à ranger vos informations et vos documents. Votre dossier reprend vos seules déclarations. Il n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, mairie, administration ou autre institution).<br><br><strong>Ce dossier ne signifie pas :</strong><br>• que les désordres constatés sont liés à la sécheresse ou au RGA ;<br>• qu'un arrêté de reconnaissance Cat Nat sera publié pour votre commune ;<br>• que votre assureur prendra le sinistre en charge, ni pour quel montant.<br><br>Il ne remplace ni la déclaration de sinistre, ni l'expertise, ni l'avis d'un professionnel.
         <button onclick="toggleParcoursInfo(event)" aria-label="Fermer" style="position:absolute;top:7px;right:9px;background:none;border:none;color:#8a6a1a;font-size:15px;font-weight:700;cursor:pointer;line-height:1;padding:0;">✕</button>
       </div>
 
@@ -2843,7 +2844,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Voir apparaître des fissures sur les murs de chez soi est toujours inquiétant — c'est une réaction normale. La première chose à faire est simplement d'observer et de décrire ce que vous constatez. Plus votre description sera précise, plus votre dossier sera solide face à l'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>.</div>
+          <div class="diag-step-intro">Voir apparaître des fissures sur les murs de chez soi est toujours inquiétant — c'est une réaction normale. La première chose à faire est simplement d'observer et de décrire ce que vous constatez. Une description précise facilitera les échanges avec l'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>.</div>
           <div class="tri-item" id="tri-step1-1">
             <div class="tri-item-header">
               <div class="tri-label">🔍 J'ai observé des fissures sur les murs, façades ou éléments de structure de ma maison</div>
@@ -2910,7 +2911,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Cette étape administrative peut sembler décourageante quand on veut surtout avancer, mais elle est incontournable. Avant toute démarche auprès de votre assureur, vérifiez si votre commune a été officiellement reconnue en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)">catastrophe naturelle</span> pour le phénomène RGA. C'est la condition préalable indispensable à toute indemnisation.</div>
+          <div class="diag-step-intro">Cette étape administrative peut sembler décourageante quand on veut surtout avancer, mais elle est utile pour vous repérer. Il s'agit de savoir si votre commune a été officiellement reconnue en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)">catastrophe naturelle</span> pour le phénomène RGA. Sans arrêté publié pour la commune et la période concernées, la garantie Cat Nat ne peut pas jouer.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:9px;padding:8px 10px;margin-bottom:2px;border-left:3px solid #a05030;">
             <span style="font-size:15px;flex-shrink:0;">⚖️</span>
             <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Retrouvez la FAQ Cat Nat, les textes de loi et les organismes utiles dans l'onglet <strong>Je m'informe</strong>.</span>
@@ -2941,7 +2942,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="tri-detail" id="tri-step2new-2-detail">
-              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Dans ce cas :</div>
+              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Ce qui a été fait, le cas échéant :</div>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai contacté ma mairie pour connaître le statut de la demande</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Je surveille les publications du Journal Officiel</span></label>
             </div>
@@ -2971,7 +2972,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Deux interlocuteurs interviennent à ce stade, chacun avec un rôle distinct : votre <strong>mairie</strong>, qui porte la demande de reconnaissance Cat Nat auprès du préfet, et votre <strong>assureur</strong>, qui pilotera votre indemnisation une fois cette reconnaissance acquise. Choisissez la démarche que vous souhaitez consulter.</div>
+          <div class="diag-step-intro">Deux interlocuteurs interviennent à ce stade, chacun avec un rôle distinct : votre <strong>mairie</strong>, qui porte la demande de reconnaissance Cat Nat auprès du préfet, et votre <strong>assureur</strong>, qui instruit les déclarations de sinistre. Choisissez la démarche que vous souhaitez consulter.</div>
 
           <!-- SOUS-BULLE 1 : MAIRIE -->
           <button type="button" class="asbtn substep-toggle" id="substep-mairie-toggle" onclick="toggleSubstep('substep-mairie')">
@@ -2983,7 +2984,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span class="accordion-arrow substep-arrow" id="substep-mairie-arrow">›</span>
           </button>
           <div class="substep-body" id="substep-mairie">
-          <div class="diag-step-intro">Vous n'êtes pas seul à porter cette démarche : c'est le <strong>maire de votre commune</strong> qui présente la demande de reconnaissance auprès du préfet, au nom de tous les habitants concernés. Il dispose de <strong>24 mois</strong> pour le faire. Signalez-lui vos dommages pour que votre situation soit bien prise en compte dans le dossier communal.</div>
+          <div class="diag-step-intro">C'est le <strong>maire de votre commune</strong> qui présente la demande de reconnaissance auprès du préfet, au nom de tous les habitants concernés. Il dispose de <strong>24 mois</strong> pour le faire. Les habitants peuvent lui signaler leurs dommages, afin qu'il en ait connaissance.</div>
           <div class="tri-item" id="tri-step3new-1">
             <div class="tri-item-header">
               <div class="tri-label">🏛️ J'ai contacté ma mairie pour signaler mes dommages et m'informer du statut de la demande</div>
@@ -3036,12 +3037,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="substep-toggle-ic">🏢</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Démarche auprès de mon assureur</div>
-              <div class="substep-toggle-sub">Prendre les devants, préparer la déclaration à venir</div>
+              <div class="substep-toggle-sub">Échanger avec l'assureur, réunir les pièces</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-assureur-arrow">›</span>
           </button>
           <div class="substep-body" id="substep-assureur">
-          <div class="diag-step-intro">À ce stade, vous n'avez pas encore l'obligation de déclarer un sinistre — celle-ci ne démarre qu'à la publication de l'arrêté Cat Nat (étape 5). Mais rien ne vous empêche de <strong>prendre contact dès maintenant à titre informatif</strong> avec votre assureur, pour préparer le terrain et éviter toute mauvaise surprise le jour de la déclaration officielle.</div>
+          <div class="diag-step-intro">Le Code des assurances (art. L125-2) prévoit une déclaration <strong>dès que l'assuré a connaissance du sinistre</strong>, et au plus tard 30 jours après la publication de l'arrêté Cat Nat (étape 4). Un échange avec l'assureur est donc possible avant l'arrêté. Le contrat précise les modalités de déclaration.</div>
           <div class="tri-item" id="tri-step3ass-1">
             <div class="tri-item-header">
               <div class="tri-label">📞 J'ai contacté mon assureur à titre informatif pour évoquer ma situation</div>
@@ -3089,7 +3090,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
           </div>
 
-          <div class="important-box" style="margin-top:8px;">⏳ Cette démarche est facultative et ne remplace pas la déclaration officielle de sinistre, qui ne peut intervenir qu'une fois l'arrêté Cat Nat publié pour votre commune (voir étape 5). Elle vous permet simplement d'arriver préparé.</div>
+          <div class="important-box" style="margin-top:8px;">⏳ Un simple échange d'information ne vaut pas forcément déclaration de sinistre. L'assureur peut préciser s'il l'enregistre comme telle. La déclaration est traitée à l'étape 4.</div>
 
           <div class="step-feedback" id="fb-step3ass">
             <span>✅</span><span id="fb-step3ass-txt">Démarche assureur renseignée — vous êtes bien préparé.</span>
@@ -3120,10 +3121,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Bonne nouvelle : l'arrêté est publié, votre démarche peut maintenant officiellement démarrer. Vous disposez de <strong>30 jours</strong> pour déclarer votre sinistre à votre assureur — c'est l'acte qui déclenche la procédure d'indemnisation. Mieux vaut ne pas attendre le dernier moment.</div>
+          <div class="diag-step-intro">Cette étape concerne la déclaration de sinistre. Le Code des assurances (art. L125-2) prévoit que l'assuré déclare le sinistre dès qu'il en a connaissance, et <strong>au plus tard 30 jours</strong> après la publication de l'arrêté au Journal Officiel. L'assureur instruit ensuite le dossier.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
             <span style="font-size:14.5px;flex-shrink:0;">⚖️</span>
-            <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Délais, modèles de lettre et FAQ déclaration dans l'onglet <strong>Je m'informe</strong>.</span>
+            <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Délais et questions fréquentes sur la déclaration dans l'onglet <strong>Je m'informe</strong>.</span>
             <button onclick="switchTab('catnat',document.querySelectorAll('.nav-item')[4])" style="background:#a05030;color:white;border:none;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;">Voir →</button>
           </div>
           <div class="tri-item" id="tri-step5new-1">
@@ -3178,7 +3179,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
         <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Un expert est désigné par votre assureur</div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
-          Votre assureur dispose d'<strong>1 mois</strong> à compter de votre déclaration pour mandater un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est bien la cause déterminante.
+          Votre assureur dispose d'<strong>1 mois</strong> à compter de la déclaration (ou de la publication de l'arrêté si elle est postérieure) pour ordonner une expertise lorsqu'il la juge nécessaire. Il mandate alors un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est bien la cause déterminante.
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
@@ -3597,7 +3598,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-icon">📌</div>
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Un expert est désigné pour votre dossier</div>
-          <div class="diag-transition-bubble-text">À partir de cette étape, vous préparez les éléments que l'expert mandaté par votre assureur va examiner. Rassemblez dès maintenant vos photos, factures et documents techniques — un dossier bien préparé accélère significativement la procédure.</div>
+          <div class="diag-transition-bubble-text">À partir de cette étape, vous préparez les éléments que l'expert mandaté par votre assureur va examiner. Photos, factures et documents techniques peuvent être réunis ici pour les retrouver facilement le jour de la visite.</div>
         </div>
       </div>
       <div class="diag-step" id="step-11b">
@@ -3643,7 +3644,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div class="tri-item" id="tri-step11-3">
             <div class="tri-item-header">
-              <div class="tri-label">⚠️ Mon assureur a dépassé le délai d'1 mois sans ordonner d'expertise</div>
+              <div class="tri-label">⏱️ Plus d'1 mois s'est écoulé sans nouvelle d'une expertise</div>
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step11',3,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step11',3,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
@@ -3651,9 +3652,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="tri-detail" id="tri-step11-3-detail">
-              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Dans ce cas :</div>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai relancé mon assureur par écrit (email ou courrier recommandé)</span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai saisi le médiateur de l'assurance si le blocage persiste</span></label>
+              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Ce qui a été fait, le cas échéant :</div>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Échange écrit avec mon assureur à ce sujet (email ou courrier)</span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Dossier transmis au médiateur de l'assurance</span></label>
             </div>
           </div>
           </div><!-- /substep-expertise-avant -->
@@ -3714,12 +3715,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="substep-toggle-ic">📄</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Après la visite</div>
-              <div class="substep-toggle-sub">Rapport, contestation, investigations complémentaires</div>
+              <div class="substep-toggle-sub">Rapport, observations, investigations complémentaires</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-expertise-apres-arrow">›</span>
           </button>
           <div class="substep-body" id="substep-expertise-apres">
-          <div class="diag-step-intro">Une fois la visite terminée, l'expert rédige ses conclusions. Selon les cas, des analyses complémentaires peuvent être nécessaires avant que le rapport définitif ne soit établi — ce n'est pas un mauvais signe, c'est souvent le signe que votre dossier est pris au sérieux.</div>
+          <div class="diag-step-intro">Une fois la visite terminée, l'expert rédige ses conclusions. Selon les cas, des analyses complémentaires peuvent être nécessaires avant que le rapport définitif ne soit établi — cela fait partie du déroulement possible d'une expertise et ne préjuge pas de ses conclusions.</div>
           <div class="tri-item" id="tri-step11-2">
             <div class="tri-item-header">
               <div class="tri-label">📄 J'ai reçu le compte-rendu de visite et/ou le rapport d'expertise</div>
@@ -3732,7 +3733,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="tri-detail" id="tri-step11-2-detail">
               <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Précisez :</div>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai demandé et obtenu une copie du rapport définitif</span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai contesté par écrit les points avec lesquels je suis en désaccord</span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai transmis par écrit mes observations sur le rapport</span></label>
             </div>
           </div>
           <div class="tri-item" id="tri-step8-1">
@@ -3844,14 +3845,14 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
             <div class="tri-detail" id="tri-step13-1-detail">
               <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Précisez :</div>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">La proposition couvre bien tous les désordres identifiés dans le rapport</span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai relu la proposition en la rapprochant des désordres listés dans le rapport</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai comparé la proposition avec les devis d'entreprises spécialisées</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai signé l'accord et conservé le document écrit</span></label>
             </div>
           </div>
           <div class="tri-item" id="tri-step13-2">
             <div class="tri-item-header">
-              <div class="tri-label">⚖️ Je conteste la proposition — elle ne couvre pas l'ensemble de mes dommages</div>
+              <div class="tri-label">⚖️ J'ai fait part à mon assureur d'un désaccord sur la proposition</div>
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step13',2,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step13',2,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
@@ -3859,10 +3860,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="tri-detail" id="tri-step13-2-detail">
-              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Dans ce cas :</div>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai contesté par courrier recommandé avec accusé de réception</span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai mandaté un expert d'assuré pour une <span class="gl" onclick="glOpen('contre-expertise',this)">contre-expertise</span></span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai saisi le <span class="gl" onclick="glOpen('médiateur de l\'assurance',this)">médiateur de l'assurance</span></span></label>
+              <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Ce qui a été fait, le cas échéant :</div>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Désaccord exprimé par courrier recommandé avec accusé de réception</span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Un expert d'assuré a été mandaté pour une <span class="gl" onclick="glOpen('contre-expertise',this)">contre-expertise</span></span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Dossier transmis au <span class="gl" onclick="glOpen('médiateur de l\'assurance',this)">médiateur de l'assurance</span></span></label>
             </div>
           </div>
 
@@ -3886,7 +3887,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-icon">📌</div>
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Étape importante — Après le rapport de l'expert</div>
-          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Lisez-le attentivement : il détermine le montant de l'indemnisation proposée par votre assureur. Vous avez le droit de le contester si vous estimez qu'il sous-évalue les dommages.</div>
+          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Il décrit les constats de l'expert, son analyse des causes et son évaluation des réparations. L'assureur s'appuie sur ce rapport pour formuler sa proposition. Le Code des assurances prévoit que l'assuré peut recourir à une contre-expertise. ArgiQare ne se prononce pas sur l'intérêt de cette démarche dans un dossier donné.</div>
         </div>
       </div>
       <div class="diag-step" id="step-14b">
@@ -3944,9 +3945,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
       <!-- MENTION DE NON-VALEUR JURIDIQUE — masquée par défaut, ouverte via le « i » du titre -->
       <div id="dossier-info-bubble" style="display:none;background:#fdf6e8;border:1px solid #e3cf9a;border-left:4px solid #c9a23a;border-radius:10px;padding:12px 34px 12px 13px;margin-bottom:12px;font-size:12.5px;color:#8a6a1a;font-weight:600;line-height:1.6;position:relative;">
-        <span style="margin-right:5px;">⚖️</span>Ce dossier est un support personnel d'accompagnement, sans valeur juridique. Il ne constitue ni un diagnostic ni un avis juridique. C'est une mise au clair de votre situation pour vous aider à dialoguer avec votre expert et votre assureur — il ne se substitue pas à leur analyse et n'a pas vocation à être opposé à l'assureur.
+        <span style="margin-right:5px;">⚖️</span><strong>ArgiQare est un outil administratif</strong> : il sert à ranger vos informations et vos documents. Votre dossier reprend vos seules déclarations. Il n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, mairie, administration ou autre institution).<br><br><strong>Ce dossier ne signifie pas :</strong><br>• que les désordres constatés sont liés à la sécheresse ou au RGA ;<br>• qu'un arrêté de reconnaissance Cat Nat sera publié pour votre commune ;<br>• que votre assureur prendra le sinistre en charge, ni pour quel montant.<br><br>Il ne remplace ni la déclaration de sinistre, ni l'expertise, ni l'avis d'un professionnel.
         <button onclick="toggleInfoBubble('dossier-info-bubble', event)" aria-label="Fermer" style="position:absolute;top:7px;right:9px;background:none;border:none;color:#8a6a1a;font-size:15px;font-weight:700;cursor:pointer;line-height:1;padding:0;">✕</button>
       </div>
+      <div id="dossier-rappel" style="font-size:12.5px;color:#4a4336;line-height:1.5;margin:0 2px 12px;">Outil administratif, sans valeur juridique et non opposable aux tiers. Ce dossier ne prouve pas l'origine des désordres et ne garantit ni un arrêté Cat Nat, ni une prise en charge.</div>
 
       <!-- POINT 4 — INDICATEUR DE FRAÎCHEUR DES DONNÉES -->
       <div id="dossier-freshness" style="display:none;font-size:12.5px;color:#7a8a6a;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
@@ -4220,7 +4222,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <div class="screen" id="screen-catnat">
       <div class="page-title" style="justify-content:center;position:relative;padding:0 26px;">📚 Ressources & Régime Cat Nat<span class="hdr-search" onclick="openSearch()" role="button" tabindex="0" aria-label="Rechercher un terme" title="Rechercher" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;line-height:1;">🔍</span></div>
       <div class="catnat-hero">
-        <div class="catnat-hero-text">Cet onglet vous présente le fonctionnement du régime des catastrophes naturelles — ce qu'il couvre, comment il s'active, et ce que vous pouvez attendre de votre assureur. Vous y trouverez également les évolutions récentes de la réglementation ainsi que les réponses aux questions les plus fréquentes posées par les assurés.</div>
+        <div class="catnat-hero-text">Cet onglet vous présente le fonctionnement du régime des catastrophes naturelles — ce qu'il couvre, comment il s'active et le rôle de chaque acteur. Vous y trouverez également les évolutions récentes de la réglementation ainsi que les réponses aux questions les plus fréquentes posées par les assurés.</div>
       </div>
       <div class="catnat-tabs-wrap">
         <div class="catnat-tabs" id="catnat-tabs">
@@ -4263,7 +4265,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="catnat-panel" id="cn-evolution">
         <div class="cn-card" style="margin-bottom:10px;">
           <div class="cn-card-title">📜 Une réglementation en constante évolution</div>
-          <div class="cn-card-text">Le régime Cat Nat a connu une modernisation significative depuis 2021, avec plusieurs lois, décrets et arrêtés qui ont renforcé les droits des assurés et fait évoluer les critères de reconnaissance du phénomène RGA. Voici la chronologie complète des textes qui structurent aujourd'hui votre indemnisation.</div>
+          <div class="cn-card-text">Le régime Cat Nat a connu une modernisation significative depuis 2021, avec plusieurs lois, décrets et arrêtés qui ont renforcé les droits des assurés et fait évoluer les critères de reconnaissance du phénomène RGA. Voici la chronologie complète des textes qui structurent aujourd'hui l'indemnisation.</div>
         </div>
 
         <!-- Sous-titre -->
@@ -4417,10 +4419,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                     </div>
                   </div>
                   <div class="acc-event">
-                    <div class="acc-event-year" style="background:#f0ece4;color:#6a5d4c;">2025</div>
+                    <div class="acc-event-year" style="background:#fff3d0;color:#8a6000;">2026</div>
                     <div style="flex:1;">
-                      <div class="acc-event-text" style="color:#6a5d4c;"><strong>Arrêté (non publié)</strong> — conditions de qualification professionnelle des experts mandatés pour les sinistres RGA</div>
-                      <span class="acc-vigueur-pending">En attente de publication</span>
+                      <div class="acc-event-text"><strong>Arrêté du 9 août 2026</strong> — qualification professionnelle des sociétés d'expertise intervenant sur les sinistres RGA</div>
+                      <div class="acc-event-sub">Publié au Journal Officiel du 11 août 2026. Qualification volontaire, selon la réponse ministérielle du 1er septembre 2026</div>
+                      <span class="acc-vigueur">applicable à partir du 12 août 2026</span>
                     </div>
                   </div>
 
@@ -4578,11 +4581,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   <div style="background:white;border-radius:8px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;border-left:3px solid #4a7c3f;">
                     <span style="font-size:15px;flex-shrink:0;">✅</span>
-                    <div style="font-size:13px;color:#2d5a27;font-weight:600;line-height:1.5;"><strong>Commune reconnue</strong> — Un arrêté est publié au JO pour votre commune. Vous pouvez déclarer votre sinistre dans les 30 jours.</div>
+                    <div style="font-size:13px;color:#2d5a27;font-weight:600;line-height:1.5;"><strong>Commune reconnue</strong> — Un arrêté est publié au JO pour votre commune. La déclaration de sinistre intervient au plus tard 30 jours après cette publication.</div>
                   </div>
                   <div style="background:white;border-radius:8px;padding:8px 10px;display:flex;align-items:flex-start;gap:8px;border-left:3px solid #c04030;">
                     <span style="font-size:15px;flex-shrink:0;">❌</span>
-                    <div style="font-size:13px;color:#7a2020;font-weight:600;line-height:1.5;"><strong>Commune non reconnue</strong> — La garantie Cat Nat ne peut pas être mobilisée. En l'absence d'arrêté, rapprochez-vous de votre mairie pour connaître l'état d'avancement.</div>
+                    <div style="font-size:13px;color:#7a2020;font-weight:600;line-height:1.5;"><strong>Commune non reconnue</strong> — La garantie Cat Nat ne peut pas être mobilisée. En l'absence d'arrêté, la mairie peut renseigner sur l'état d'avancement.</div>
                   </div>
                 </div>
               </div>
@@ -4597,7 +4600,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 <div class="blob-num" style="background:#c04030;">5</div>
                 <div class="blob-title" style="color:#c04030;">Vous déclarez votre sinistre</div>
               </div>
-              <div class="blob-text">Si votre commune est reconnue, vous disposez de <strong>30 jours</strong> après la publication de l'arrêté pour déclarer votre sinistre à votre assureur.</div>
+              <div class="blob-text">L'assuré déclare le sinistre dès qu'il en a connaissance, et au plus tard <strong>30 jours</strong> après la publication de l'arrêté.</div>
               <span class="blob-badge" style="background:#c04030;">Vous</span>
             </div>
           </div>
@@ -4678,8 +4681,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cn-card-title">👥 Qui fait quoi dans votre dossier ?</div>
           <div class="cn-card-text">Votre dossier RGA implique plusieurs acteurs, chacun avec son rôle et ses délais propres. Voici un récapitulatif pour mieux vous repérer dans cette collaboration entre vous, votre mairie, votre assureur et l'expert.</div>
         </div>
-        <div class="acteur-card"><div class="acteur-title">👤 Vous, l'assuré</div><div class="acteur-text">Déclarez les dommages à votre assureur dans les <strong>30 jours</strong> suivant la publication de l'arrêté au Journal Officiel. Déclarez également les dommages à votre mairie de manière précise afin qu'elle puisse constituer un dossier de demande de reconnaissance Cat Nat. Vous devrez fournir à l'expert les documents listés par l'arrêté du 24 janvier 2025 ainsi que le permis de construire. Vous devrez utiliser l'indemnité d'assurance pour réparer votre bien conformément aux recommandations du rapport d'expertise.</div></div>
-        <div class="acteur-card"><div class="acteur-title">🏛️ Le maire</div><div class="acteur-text">Le maire dépose un dossier de demande de reconnaissance de l'état de catastrophe naturelle auprès du préfet, dans les <strong>24 mois</strong> suivant l'événement. Il peut également vous renseigner sur l'état d'avancement de la procédure et l'éventuelle publication d'un arrêté concernant votre commune. En l'absence de publication d'un arrêté, rapprochez-vous de votre mairie pour connaître l'état d'avancement.</div></div>
+        <div class="acteur-card"><div class="acteur-title">👤 Vous, l'assuré</div><div class="acteur-text">L'assuré déclare le sinistre à son assureur dès qu'il en a connaissance, et au plus tard <strong>30 jours</strong> après la publication de l'arrêté au Journal Officiel. Il peut aussi signaler ses dommages à la mairie, qui porte la demande de reconnaissance Cat Nat. Il transmet à l'expert les documents listés par l'arrêté du 24 janvier 2025. La règle générale est que l'indemnité sert à réparer le bien, selon les préconisations du rapport d'expertise.</div></div>
+        <div class="acteur-card"><div class="acteur-title">🏛️ Le maire</div><div class="acteur-text">Le maire dépose un dossier de demande de reconnaissance de l'état de catastrophe naturelle auprès du préfet, dans les <strong>24 mois</strong> suivant l'événement. Il peut également vous renseigner sur l'état d'avancement de la procédure et l'éventuelle publication d'un arrêté concernant votre commune. En l'absence de publication d'un arrêté, la mairie peut renseigner sur l'état d'avancement.</div></div>
         <div class="acteur-card"><div class="acteur-title">🏢 L'assureur</div><div class="acteur-text">Si votre commune a fait l'objet d'un <span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté</span> reconnaissant l'état de catastrophe naturelle pour le RGA, l'assureur missionne si nécessaire un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> qui déterminera si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> du <span class="gl" onclick="glOpen('sinistre',this)">sinistre</span>. En fonction des conclusions du <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>, il vous proposera une <span class="gl" onclick="glOpen('indemnisation',this)">indemnisation</span> dans le respect des dispositions de votre contrat. <strong>À noter :</strong> la <span class="gl" onclick="glOpen('franchise légale',this)">franchise légale</span> est fixée à <strong>1 520 €</strong> pour les biens à usage d'habitation et reste à votre charge.</div></div>
         <div class="acteur-card" style="margin-bottom:0;"><div class="acteur-title">🔬 L'expert</div><div class="acteur-text">Missionné par l'assureur, il mène ses opérations selon une méthodologie établie et vous informe, ainsi que votre assureur, de l'état d'avancement de ses opérations. Un compte-rendu de la/des visites vous est adressé. Il détermine si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> des dommages, évalue le montant des réparations et vous remet un <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>. Si le RGA n'est pas la cause déterminante, il vous donnera des orientations sur les autres causes possibles.</div></div>
       </div>
@@ -4705,79 +4708,79 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#eaf0ff;border-radius:12px;padding:10px 12px;margin-bottom:12px;border-left:3px solid #2a5ca8;">
           <div style="font-size:12.5px;font-weight:700;color:#1a3a6e;margin-bottom:2px;">📘 Source</div>
-          <div style="font-size:12.5px;color:#4a5a6a;line-height:1.5;">Questions & réponses issues du <strong>Guide pratique d'indemnisation Cat Nat — Synthèse CCR, mars 2025</strong>. Ces réponses ont pour vocation d'harmoniser les pratiques et ne se substituent pas à une décision faisant autorité.</div>
+          <div style="font-size:12.5px;color:#4a5a6a;line-height:1.5;">Questions & réponses issues du <strong>Guide pratique d'indemnisation Cat Nat — Synthèse CCR, mars 2025</strong>. Ces réponses ont pour vocation d'harmoniser les pratiques et ne se substituent pas à une décision faisant autorité. Elles décrivent les <strong>règles générales</strong> et ne répondent pas à une situation particulière. Pour un avis sur un dossier précis, l'interlocuteur est l'assureur ou un professionnel du droit.</div>
         </div>
 
         <!-- Q1 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🏘️ Comment savoir si ma commune est reconnue en état de catastrophe naturelle ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-q">🏘️ Comment savoir si une commune est reconnue en état de catastrophe naturelle ?<span class="faq-arrow">›</span></div>
           <div class="cn-faq-a">Pour que votre sinistre soit pris en charge au titre des catastrophes naturelles, votre commune doit avoir fait l'objet d'un <strong><span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté interministériel de reconnaissance</span></strong>, publié au <strong>Journal Officiel</strong>, qui couvre précisément la période pendant laquelle vos dommages sont survenus.<br><br>Cet acte réglementaire indique la liste des communes concernées, la nature du phénomène (ici, le RGA) et les dates de l'événement reconnu.<br><br>Tant que cet arrêté n'existe pas pour votre commune, aucune garantie Cat Nat ne peut être activée. Pour vérifier le statut de votre commune, consultez le site <strong>gaspar.developpement-durable.gouv.fr</strong> ou contactez directement votre mairie.</div>
         </div>
 
         <!-- Q2 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">⏱️ Dans quel délai dois-je déclarer mon sinistre à mon assureur ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Dès que l'arrêté est publié au Journal Officiel, vous avez <strong>30 jours</strong> pour adresser votre déclaration de sinistre à votre assureur. Passé ce délai, vous risquez une <strong><span class="gl" onclick="glOpen('déchéance de garantie',this)">déchéance de garantie</span></strong>, c'est-à-dire la perte de votre droit à indemnisation pour cause de déclaration tardive.<br><br>Ce délai de 30 jours — contre 10 jours auparavant — est l'une des avancées de la réforme instaurée par la Loi du 28 décembre 2021, entrée en vigueur pour les sinistres à partir du 1er janvier 2023.</div>
+          <div class="cn-faq-q">⏱️ Quel est le délai de déclaration du sinistre à l'assureur ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">L'assuré déclare le sinistre dès qu'il en a connaissance, et au plus tard <strong>30 jours</strong> après la publication de l'arrêté au Journal Officiel (art. L125-2 Code des assurances). En cas de déclaration tardive, l'assureur peut, sous certaines conditions, opposer une <strong><span class="gl" onclick="glOpen('déchéance de garantie',this)">déchéance de garantie</span></strong>, c'est-à-dire la perte du droit à indemnisation pour ce sinistre. Elle suppose notamment une clause au contrat et un préjudice causé à l'assureur par le retard (art. L113-2).<br><br>Ce délai de 30 jours — contre 10 jours auparavant — est l'une des avancées de la réforme instaurée par la Loi du 28 décembre 2021, entrée en vigueur pour les sinistres à partir du 1er janvier 2023.</div>
         </div>
 
         <!-- Q3 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">📏 Quel est le délai de prescription pour un sinistre RGA ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">En assurance, la <strong><span class="gl" onclick="glOpen('prescription',this)">prescription</span></strong> est le délai au-delà duquel vous ne pouvez plus agir en justice contre votre assureur. Le délai habituel est de <strong>2 ans</strong> à compter de la publication de l'arrêté au Journal Officiel (art. L114-1 Code des assurances).<br><br>Pour les sinistres liés au retrait-gonflement des argiles, ce délai a été allongé à <strong>5 ans</strong> — une disposition introduite par la loi du 28 décembre 2021 et applicable à tous les sinistres survenus à partir du 30 décembre 2021. Cela vous laisse plus de temps pour engager vos démarches si les désordres évoluent lentement.</div>
+          <div class="cn-faq-a">En assurance, la <strong><span class="gl" onclick="glOpen('prescription',this)">prescription</span></strong> est le délai au-delà duquel une action en justice liée au contrat n'est plus recevable. Le délai habituel est de <strong>2 ans</strong> (art. L114-1 Code des assurances).<br><br>Pour les sinistres liés au retrait-gonflement des argiles, ce délai a été allongé à <strong>5 ans</strong> — une disposition introduite par la loi du 28 décembre 2021 et applicable à tous les sinistres survenus à partir du 30 décembre 2021. Le délai court en principe à compter de la publication de l'arrêté. Selon la Cour de cassation (11 juillet 2024, n° 22-21.366), ce point de départ peut être reporté si l'assuré n'a eu connaissance des dommages que plus tard. Le calcul exact dépend de chaque dossier.</div>
         </div>
 
         <!-- Q4 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">💶 Quel est le montant de la franchise légale pour mon habitation en cas de RGA ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Si votre maison est votre résidence ou un bien immobilier non professionnel, la <strong>franchise légale pour le RGA s'élève à 1 520 €</strong>. Cette somme reste dans tous les cas à votre charge : elle est déduite du montant que vous verse votre assureur.<br><br>Contrairement à d'autres franchises, celle-ci <strong>ne peut pas être rachetée</strong> — même si votre contrat prévoit cette option pour d'autres garanties. Elle est fixée par la loi et identique pour tous les assureurs.<br><br>Pour les autres types de catastrophes naturelles comme les inondations, la franchise applicable est celle de votre contrat pour la garantie tempête, avec un plancher de 380 €.</div>
+          <div class="cn-faq-q">💶 Quel est le montant de la franchise légale pour une habitation en cas de RGA ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Pour un bien à usage d'habitation ou non professionnel, la <strong>franchise légale pour le RGA s'élève à 1 520 €</strong>. Cette somme reste à la charge de l'assuré : elle est déduite du montant versé par l'assureur.<br><br>Contrairement à d'autres franchises, celle-ci <strong>ne peut pas être rachetée</strong> — même si votre contrat prévoit cette option pour d'autres garanties. Elle est fixée par la loi et identique pour tous les assureurs.<br><br>Pour les autres types de catastrophes naturelles comme les inondations, la franchise applicable est celle de votre contrat pour la garantie tempête, avec un plancher de 380 €.</div>
         </button>
 
         <!-- Q5 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🔑 Quelle est la différence entre une demande de reconnaissance Cat Nat et une déclaration de sinistre ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Ces deux démarches sont bien distinctes et ne doivent pas être confondues.<br><br>La <strong>demande de reconnaissance</strong> est une procédure administrative portée par le <strong>maire de votre commune</strong> auprès du préfet. Le maire dispose de <strong>24 mois</strong> suivant l'événement pour la déposer. C'est à l'issue de cette procédure qu'un arrêté interministériel peut éventuellement être publié au Journal Officiel.<br><br>La <strong>déclaration de sinistre</strong>, elle, est une démarche que vous accomplissez vous-même auprès de votre assureur, dans les <strong>30 jours suivant la publication de l'arrêté</strong>. L'une ne va pas sans l'autre : sans arrêté préalable, vous ne pouvez pas déclarer un sinistre Cat Nat.</div>
+          <div class="cn-faq-a">Ces deux démarches sont bien distinctes et ne doivent pas être confondues.<br><br>La <strong>demande de reconnaissance</strong> est une procédure administrative portée par le <strong>maire de votre commune</strong> auprès du préfet. Le maire dispose de <strong>24 mois</strong> suivant l'événement pour la déposer. C'est à l'issue de cette procédure qu'un arrêté interministériel peut éventuellement être publié au Journal Officiel.<br><br>La <strong>déclaration de sinistre</strong>, elle, est la démarche de l'assuré auprès de son assureur, dès qu'il a connaissance du sinistre et <strong>au plus tard 30 jours après la publication de l'arrêté</strong>. Une déclaration peut précéder l'arrêté, mais la garantie Cat Nat ne joue que si l'arrêté est publié.</div>
         </button>
 
         <!-- Q6 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🏚️ Quels dommages sont couverts et quels sont les biens exclus pour le RGA ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Le régime Cat Nat couvre les <strong><span class="gl" onclick="glOpen('dommages matériels directs',this)">dommages matériels directs</span></strong> qui compromettent la solidité de votre maison ou qui en empêchent l'utilisation normale, à condition que le RGA soit reconnu comme la cause principale par un arrêté.<br><br>En revanche, pour les sinistres à partir du 1er janvier 2024, certains éléments sont <strong>exclus de la garantie</strong> lorsqu'ils ne font pas partie intégrante de la structure principale :<br>• abris, garages et parkings indépendants<br>• terrasses, clôtures et murs de jardin<br>• piscines, serres et espaces de jeux<br><br>Une nuance importante : si ces éléments sont <em>structurellement liés</em> aux fondations ou à l'ossature de la maison, ils restent couverts.</div>
+          <div class="cn-faq-a">Le régime Cat Nat couvre les <strong><span class="gl" onclick="glOpen('dommages matériels directs',this)">dommages matériels directs</span></strong> susceptibles d'affecter la solidité du bâtiment ou d'empêcher son usage normal, à deux conditions : un arrêté Cat Nat couvre la commune et la période, et l'expertise retient le RGA comme cause déterminante.<br><br>En revanche, pour les sinistres à partir du 1er janvier 2024, certains éléments sont <strong>exclus de la garantie</strong> lorsqu'ils ne font pas partie intégrante de la structure principale :<br>• abris, garages et parkings indépendants<br>• terrasses, clôtures et murs de jardin<br>• piscines, serres et espaces de jeux<br><br>Une nuance importante : si ces éléments sont <em>structurellement liés</em> aux fondations ou à l'ossature de la maison, ils peuvent rester couverts. L'appréciation se fait au cas par cas.</div>
         </div>
 
         <!-- Q7 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🔄 Quels sont les délais de gestion imposés à mon assureur après ma déclaration ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Pour tout sinistre déclaré depuis le <strong>1er janvier 2023</strong>, votre assureur doit respecter des délais réglementaires stricts :<br><br>① Dans le <strong>mois suivant votre déclaration</strong> (ou la publication de l'arrêté si elle est plus tardive), il doit vous informer de la mise en jeu de votre garantie et, si nécessaire, mandater un expert.<br><br>② Dans le <strong>mois suivant la remise du rapport d'expertise ou de votre état estimatif</strong>, il doit vous soumettre une proposition d'indemnisation chiffrée, ou vous proposer une réparation en nature.<br><br>③ Une fois votre accord obtenu, il a <strong>21 jours pour vous verser l'indemnité</strong> — ou un mois pour déclencher les travaux de réparation si la voie en nature est retenue.</div>
+          <div class="cn-faq-q">🔄 Quels sont les délais de gestion prévus pour l'assureur après la déclaration ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Pour tout sinistre déclaré depuis le <strong>1er janvier 2023</strong>, le Code des assurances (art. L125-2) prévoit les délais suivants :<br><br>① Dans le <strong>mois suivant la déclaration</strong> (ou la publication de l'arrêté si elle est plus tardive), l'assureur informe l'assuré des modalités de mise en jeu de la garantie et ordonne une expertise lorsqu'il la juge nécessaire.<br><br>② Dans le <strong>mois suivant la remise du rapport d'expertise définitif ou de l'état estimatif</strong>, il fait une proposition d'indemnisation, ou de réparation en nature.<br><br>③ Après l'accord de l'assuré, il dispose de <strong>21 jours pour verser l'indemnité</strong> — ou un mois pour déclencher les travaux de réparation si la voie en nature est retenue.</div>
         </button>
 
         <!-- Q8 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🏗️ Suis-je obligé d'utiliser l'indemnité pour réparer mon bien ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">En principe, oui. Depuis l'entrée en vigueur de l'ordonnance du 8 février 2023, vous avez l'<strong>obligation légale d'utiliser votre indemnité pour réparer votre bien</strong>, en suivant les préconisations du rapport d'expertise.<br><br>Votre assureur est tenu de vous rappeler cette obligation dans sa proposition d'indemnisation. Une fois votre accord donné, vous devez <strong>lancer les travaux dans les 24 mois</strong> — délai pouvant être étendu de 12 mois en cas de contraintes administratives ou de nécessité d'études préalables.<br><br>À l'issue des travaux, vous devrez adresser à votre assureur les <strong>factures acquittées</strong> en justificatif de leur réalisation effective.</div>
+          <div class="cn-faq-q">🏗️ L'indemnité doit-elle servir à réparer le bien ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Pour les sinistres relevant de l'ordonnance du 8 février 2023, la règle générale est l'<strong>affectation de l'indemnité à la réparation du bien</strong>, selon les préconisations du rapport d'expertise.<br><br>L'assureur rappelle cette obligation dans sa proposition d'indemnisation. Après l'accord de l'assuré, les travaux sont à <strong>engager dans les 24 mois</strong>, délai pouvant être étendu de 12 mois en cas de contraintes administratives ou d'études préalables nécessaires.<br><br>À l'issue des travaux, les <strong>factures acquittées</strong> servent à justifier de leur réalisation auprès de l'assureur.</div>
         </button>
 
         <!-- Q9 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🔬 Mes frais d'étude géotechnique sont-ils pris en charge ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Oui. Le coût d'une étude de sol réalisée par un bureau géotechnique entre dans la catégorie des <strong>dommages matériels directs</strong> pris en charge par le régime Cat Nat (art. L125-1 Code des assurances).<br><br>Plus largement, depuis le <strong>1er janvier 2023</strong>, votre assureur doit également couvrir les honoraires d'architecte et de maître d'œuvre engagés pour la réparation, ainsi que les éventuels frais de démolition partielle et d'évacuation des gravats. Ces postes, autrefois à la charge de l'assuré, font désormais partie intégrante de l'indemnisation.</div>
+          <div class="cn-faq-q">🔬 Les études géotechniques sont-elles prises en charge ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Le régime Cat Nat inclut le coût des études géotechniques <strong>rendues nécessaires pour la remise en état</strong> du bien. Une étude commandée pour une autre raison, par exemple avant toute expertise, n'entre pas automatiquement dans ce cadre.<br><br>Depuis le <strong>1er janvier 2023</strong>, les frais d'architecte et de maîtrise d'œuvre associés à cette remise en état sont aussi couverts lorsqu'ils sont nécessaires. L'assureur précise les frais retenus pour un sinistre donné.</div>
         </button>
 
         <!-- Q10 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🏠 Puis-je être relogé aux frais de mon assurance si mon logement est inhabitable ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Depuis le <strong>1er novembre 2023</strong>, si vos dommages rendent votre logement dangereux ou inutilisable (insalubrité, problème de sécurité, conditions d'hygiène incompatibles avec l'habitation), vos <strong><span class="gl" onclick="glOpen('relogement_urgence',this)">frais de relogement temporaire</span></strong> peuvent être pris en charge par votre assureur dans le cadre du régime Cat Nat.<br><br>Cette prise en charge est limitée à votre <strong>résidence principale</strong> — elle ne s'applique pas aux résidences secondaires — et plafonnée à <strong>6 mois</strong> maximum.<br><br>Pour en bénéficier, le sinistre doit être survenu après le 1er novembre 2023.</div>
+          <div class="cn-faq-q">🏠 Les frais de relogement peuvent-ils être pris en charge ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Depuis le <strong>1er novembre 2023</strong>, lorsque les dommages rendent le logement impropre à l'habitation (insalubrité, sécurité, hygiène), les <strong><span class="gl" onclick="glOpen('relogement_urgence',this)">frais de relogement temporaire</span></strong> peuvent être pris en charge par l'assureur dans le cadre du régime Cat Nat.<br><br>Cette prise en charge est limitée à la <strong>résidence principale</strong> — elle ne s'applique pas aux résidences secondaires — et plafonnée à <strong>6 mois</strong> maximum.<br><br>Elle ne concerne pas les sinistres antérieurs au 1er novembre 2023. L'assureur apprécie chaque situation au regard du contrat.</div>
         </div>
 
         <!-- Q11 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">📅 J'ai changé d'assureur récemment — qui gère mon sinistre RGA ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Si vous avez changé d'assureur, c'est celui qui assurait votre bien <strong>pendant la période couverte par l'arrêté Cat Nat</strong> qui reste compétent pour gérer votre sinistre, même si vous avez souscrit un nouveau contrat depuis.<br><br>La date prise en compte n'est pas celle à laquelle vous avez découvert les fissures, mais bien celle de la <strong>période reconnue par l'arrêté interministériel</strong>. C'est donc vers votre ancien assureur qu'il faut vous tourner si la catastrophe est survenue pendant la durée de son contrat.</div>
+          <div class="cn-faq-q">📅 En cas de changement d'assureur, lequel est concerné par le sinistre RGA ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">En règle générale, le sinistre relève de l'assureur dont le contrat couvrait le bien <strong>pendant la période visée par l'arrêté Cat Nat</strong>, même si un nouveau contrat a été souscrit depuis.<br><br>La date prise en compte n'est en principe pas celle de la découverte des fissures, mais bien celle de la <strong>période reconnue par l'arrêté interministériel</strong>. Le contrat en cours pendant cette période permet donc d'identifier l'assureur concerné. En cas de doute, chaque assureur peut confirmer les dates de son contrat.</div>
         </button>
 
         <!-- Q12 -->
         <div class="cn-faq-item" onclick="toggleFaq(this)">
-          <div class="cn-faq-q">🛡️ Mon assurance me couvre-t-elle intégralement pour tous mes dommages RGA ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Pas forcément. L'étendue de votre indemnisation dépend des <strong>conditions générales et particulières de votre contrat</strong> — notamment les biens garantis, les plafonds prévus et les modalités de calcul — après déduction de la <strong>franchise légale de 1 520 €</strong>.<br><br>Pour être indemnisé, trois conditions doivent être réunies simultanément :<br>① L'arrêté de reconnaissance Cat Nat couvre bien votre commune et la période du sinistre<br>② L'expert confirme que le RGA est la <strong><span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span></strong> de vos désordres<br>③ Votre contrat d'assurance habitation était en vigueur à la date du sinistre<br><br>Il est donc essentiel de relire votre contrat et de vous rapprocher de votre assureur pour connaître précisément l'étendue de votre couverture.</div>
+          <div class="cn-faq-q">🛡️ Tous les dommages RGA sont-ils couverts intégralement ?<span class="faq-arrow">›</span></div>
+          <div class="cn-faq-a">Pas nécessairement. L'étendue de l'indemnisation dépend des <strong>conditions générales et particulières du contrat</strong> — notamment les biens garantis, les plafonds prévus et les modalités de calcul — après déduction de la <strong>franchise légale de 1 520 €</strong>.<br><br>Trois conditions sont à réunir :<br>① L'arrêté de reconnaissance Cat Nat couvre la commune et la période du sinistre<br>② L'expertise retient que le RGA est la <strong><span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span></strong> des désordres<br>③ Le contrat d'assurance habitation était en vigueur à la date du sinistre<br><br>Le contrat et l'assureur sont les seules sources qui précisent l'étendue de la couverture d'un logement donné.</div>
         </div>
 
       </div>
@@ -5037,7 +5040,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div style="background:#e8f5e4;border-radius:12px;padding:12px 14px;">
             <div style="font-size:13.5px;font-weight:800;color:#2d5a27;margin-bottom:6px;">① Onglet Cat Nat</div>
-            <div style="font-size:13px;color:#3a5a32;line-height:1.6;">Comprenez les bases du régime des catastrophes naturelles et vos droits en tant qu'assuré. Consultez la chronologie des lois récentes et la FAQ.</div>
+            <div style="font-size:13px;color:#3a5a32;line-height:1.6;">Comprenez les bases du régime des catastrophes naturelles et les règles applicables aux assurés. Consultez la chronologie des lois récentes et la FAQ.</div>
           </div>
           <div style="background:#eaf0ff;border-radius:12px;padding:12px 14px;">
             <div style="font-size:13.5px;font-weight:800;color:#1a3a6e;margin-bottom:6px;">② Onglet Ma Maison</div>
@@ -5066,12 +5069,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="param-panel-title">Contacter le support</div>
       </div>
       <div class="param-panel-body">
-        <div style="font-size:13px;color:#574a3a;line-height:1.6;margin-bottom:14px;">Une question, une suggestion d'amélioration ou un problème technique ? Décrivez votre demande ci-dessous.</div>
+        <div style="font-size:13px;color:#574a3a;line-height:1.6;margin-bottom:14px;">Une suggestion d'amélioration, une erreur à signaler ou un problème technique ? Décrivez votre demande ci-dessous.<br><strong>Le support ne donne pas d'avis sur un dossier ou un litige.</strong> Pour cela, adressez-vous à votre assureur ou à un professionnel du droit.</div>
         <div class="param-field-group">
           <div class="param-field-label">Sujet</div>
           <select class="param-field-input" id="contact-sujet" style="cursor:pointer;">
             <option value="">— Choisir un sujet —</option>
-            <option>Question sur le contenu RGA / Cat Nat</option>
+            <option>Remarque sur un texte de l'application</option>
             <option>Problème technique dans l'application</option>
             <option>Suggestion d'amélioration</option>
             <option>Signaler une erreur</option>
@@ -5145,7 +5148,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="cgu-article">
           <div class="cgu-article-title">Article 1 — Présentation de l'application</div>
           <div class="cgu-article-body">
-            ArgiQare est une application web progressive (PWA) gratuite conçue et développée par Adil Qsiyer, entrepreneur individuel, spécialiste des risques naturels et du droit des assurances IARD, ci-après désigné « l'Éditeur ».<br><br>
+            ArgiQare est une application web progressive (PWA) gratuite conçue et développée par Adil Qsiyer, entrepreneur individuel, professionnel des risques naturels et de l'assurance, ci-après désigné « l'Éditeur ».<br><br>
             ArgiQare a pour objet d'accompagner les propriétaires de biens immobiliers dans la compréhension du phénomène de Retrait-Gonflement des Argiles (RGA) et du régime des catastrophes naturelles (Cat Nat), et de les aider à pré-constituer un dossier en vue d'une éventuelle démarche auprès de leur assureur ou d'un expert.<br><br>
             L'application est accessible à l'adresse : <strong>www.argiqare.fr</strong> (ou tout autre domaine communiqué par l'Éditeur).
           </div>
@@ -5168,10 +5171,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <strong>3.1 Outil d'information et d'aide à la pré-constitution de dossier</strong><br>
             ArgiQare est un outil d'information, de sensibilisation et d'aide à la pré-constitution de dossier. Il ne constitue en aucun cas :<br><br>
             • Un diagnostic technique ou géotechnique au sens de la norme NFP 94-500<br>
-            • Un avis juridique ou une consultation juridique<br>
+            • Un avis juridique ou une consultation juridique : les contenus décrivent des règles générales, sans analyse de la situation personnelle de l'utilisateur ni recommandation sur les décisions à prendre<br>
             • Une expertise d'assurance au sens des articles L111-1 et suivants du Code des assurances<br>
-            • Une garantie de reconnaissance de l'état de catastrophe naturelle<br>
-            • Une garantie d'indemnisation par un assureur<br><br>
+            • Une preuve que les désordres constatés sont liés à la sécheresse ou au retrait-gonflement des argiles<br>
+              • Une garantie de reconnaissance de l'état de catastrophe naturelle<br>
+            • Une garantie de prise en charge ou d'indemnisation par un assureur<br>
+              • Une déclaration de sinistre<br><br>
+              ArgiQare est un outil administratif d'organisation. Le dossier généré reprend les seules déclarations de l'utilisateur, n'a pas de valeur juridique et n'est pas opposable aux tiers, notamment aux assureurs, experts, communes, administrations et autres institutions.<br><br>
             <strong>3.2 Décisions de l'utilisateur</strong><br>
             Les informations fournies par ArgiQare sont données à titre indicatif. L'utilisateur reste seul responsable des décisions qu'il prend sur la base de ces informations. L'Éditeur ne saurait être tenu responsable des conséquences d'une décision prise par l'utilisateur.<br><br>
             <strong>3.3 Exactitude des informations</strong><br>
@@ -5285,11 +5291,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.6;">
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">✍️ Conception & expertise métier</div>
-            <div style="color:#4a5a3a;">Conçu par Adil Qsiyer, entrepreneur individuel, spécialiste des risques naturels et du droit des assurances (IARD), du régime Cat Nat et de la politique de prévention des risques naturels en France.</div>
+            <div style="color:#4a5a3a;">Conçu par Adil Qsiyer, entrepreneur individuel, professionnel des risques naturels et de l'assurance, familier du régime Cat Nat et de la prévention des risques naturels en France.</div>
           </div>
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">🎯 Objectif</div>
-            <div style="color:#4a5a3a;">Permettre à tout assuré, même sans connaissance préalable du RGA, de comprendre sa situation et d'organiser ses informations de façon claire avant l'intervention d'un expert.</div>
+            <div style="color:#4a5a3a;">Permettre à tout assuré, même sans connaissance préalable du RGA, de comprendre le régime et d'organiser ses informations de façon claire avant l'intervention d'un expert.</div>
           </div>
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">📚 Sources scientifiques</div>
@@ -5297,7 +5303,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="padding:12px 14px;background:#fdf6e8;border-radius:10px;">
             <div style="font-weight:800;color:#c06000;margin-bottom:4px;">⚠️ Avertissement légal</div>
-            <div style="color:#8a4000;">ArgiQare est un outil d'information et d'aide à la pré-constitution de dossier. Il ne se substitue pas à une expertise professionnelle et ne constitue ni un diagnostic ni un avis juridique. Il accompagne l'assuré de façon neutre et n'a pas vocation à être opposé à l'assureur.</div>
+            <div style="color:#8a4000;">ArgiQare est un outil d'information et d'aide à la pré-constitution de dossier. Il ne constitue ni un diagnostic ni un avis juridique.<br><br><strong>ArgiQare est un outil administratif</strong> : il sert à ranger vos informations et vos documents. Votre dossier reprend vos seules déclarations. Il n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, mairie, administration ou autre institution).<br><br><strong>Ce dossier ne signifie pas :</strong><br>• que les désordres constatés sont liés à la sécheresse ou au RGA ;<br>• qu'un arrêté de reconnaissance Cat Nat sera publié pour votre commune ;<br>• que votre assureur prendra le sinistre en charge, ni pour quel montant.<br><br>Il ne remplace ni la déclaration de sinistre, ni l'expertise, ni l'avis d'un professionnel.</div>
           </div>
           <div style="padding:12px 14px;background:#fef0ec;border-radius:10px;">
             <div style="font-weight:800;color:#8a1a1a;margin-bottom:4px;">©️ Propriété intellectuelle</div>
@@ -5634,7 +5640,7 @@ function _authEtape(e){
   document.getElementById('auth-etape-code').style.display = e === 'code' ? 'block' : 'none';
   document.querySelectorAll('.auth-accord').forEach(x => { x.style.display = consentementValide() ? 'none' : ''; });
   document.getElementById('auth-maj').style.display = consentementLu() ? 'block' : 'none';
-  document.getElementById('auth-pied').textContent = 'ArgiQare n\'a pas de valeur juridique.';
+  document.getElementById('auth-pied').textContent = 'Outil administratif, sans valeur juridique et non opposable aux tiers.';
   document.getElementById('auth-decouvrir').style.display = e === 'mail' ? '' : 'none';
   majBoutonInstaller();
   authMessage('', '');
@@ -6398,7 +6404,7 @@ function checkSharedViewOnLoad(){
           <div style="font-size:12.5px;color:#7a8a6a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Avancement du dossier</div>
           <div style="font-size:22px;font-weight:900;color:#1a3a6e;">${data.pct ?? 0}%</div>
         </div>
-        <div style="font-size:11.5px;color:#b0a090;line-height:1.5;">Instantané généré le ${data.date || '—'}<br>ArgiQare — document indicatif sans valeur juridique</div>
+        <div style="font-size:11.5px;color:#b0a090;line-height:1.5;">Instantané généré le ${data.date || '—'}<br>ArgiQare — document administratif, sans valeur juridique, non opposable aux tiers</div>
       </div>`;
     document.body.appendChild(overlay);
   } catch(e){ /* lien invalide, on ignore silencieusement */ }
@@ -7193,7 +7199,7 @@ const RGA_NIVEAUX = {
   moyen:  { txt:'Risque modéré', cell:'Modéré', cls:'rga-alea-moyen',  icon:'⚡', bar:'66%',  color:'#8a6200',
             desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>modéré</strong> (« exposition moyenne » sur la carte réglementaire)." },
   faible: { txt:'Risque faible', cell:'Faible',  cls:'rga-alea-faible', icon:'ℹ️', bar:'33%',  color:'#2d7a27',
-            desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>faible</strong> (« exposition faible » sur la carte réglementaire). Des désordres restent possibles : surveillez l'apparition de fissures." },
+            desc:"D'après Géorisques, le risque de retrait-gonflement des argiles à votre adresse est <strong>faible</strong> (« exposition faible » sur la carte réglementaire). Ce niveau n'exclut pas des désordres." },
   aucune: { txt:'Non cartographié',   cell:'Aucune exposition cartographiée', cls:'rga-alea-nul', icon:'ℹ️', bar:'0%', color:'#574a3a',
             desc:"Géorisques ne renvoie <strong>aucune exposition cartographiée</strong> à cette adresse." },
   indispo:{ txt:'Niveau indisponible', cell:'Indisponible', cls:'rga-alea-nul', icon:'❔', bar:'0%', color:'#574a3a',
@@ -7350,20 +7356,20 @@ const GL={
   'sinistre':{badge:'Terme assurantiel',def:'Réalisation du risque couvert par le contrat d\'assurance. Dans le cadre Cat Nat RGA, le sinistre est constitué par les dommages matériels directs causés au bâti dont la cause déterminante est le retrait-gonflement des argiles.',src:'Source : Art. L125-1 Code des assurances'},
   'cause déterminante':{badge:'Critère d\'indemnisation',def:'Condition essentielle : le phénomène naturel reconnu par l\'arrêté doit être la cause principale des dommages subis. L\'expert d\'assurance détermine si le RGA est bien la cause déterminante des désordres constatés.',src:'Source : Art. L125-1 Code des assurances'},
   'dommages matériels directs':{badge:'Notion légale',def:'Dommages portant atteinte directement à un bien assuré dont la cause déterminante est l\'événement Cat Nat. Incluent les frais géotechniques, d\'architecte, de démolition. N\'incluent pas les éléments annexes non indissociables du bâti.',src:'Source : Art. L125-1 al. 3 Code des assurances'},
-  'déchéance de garantie':{badge:'Sanction contractuelle',def:'Perte du droit à indemnisation due au non-respect d\'une obligation par l\'assuré. En matière Cat Nat, ne pas déclarer son sinistre dans les 30 jours suivant la publication de l\'arrêté expose à une déchéance de garantie.',src:'Source : Guide CCR 2025'},
+  'déchéance de garantie':{badge:'Sanction contractuelle',def:'Perte du droit à indemnisation due au non-respect d\'une obligation par l\'assuré. En matière Cat Nat, une déclaration faite plus de 30 jours après la publication de l\'arrêté peut y exposer, sous les conditions prévues par le contrat et la loi.',src:'Source : Guide CCR 2025'},
   'MRH':{badge:'Type de contrat',def:'Multirisques Habitation : contrat couvrant le logement contre incendie, dégât des eaux, vol, responsabilité civile… La garantie Cat Nat est obligatoirement incluse dans tout contrat MRH comportant une garantie incendie.',src:'Source : Art. L125-1 Code des assurances'},
   'relogement_urgence':{badge:'Prestation légale',def:'Depuis le 1er novembre 2023, les frais de relogement d\'urgence sont pris en charge au titre du régime Cat Nat si la résidence principale est impropre à l\'habitation. Limité à 6 mois, résidences principales uniquement.',src:'Source : Loi Baudu 28/12/2021'},
   'rga — retrait-gonflement des argiles':{badge:'Phénomène naturel',def:'Mouvement différentiel du sol argileux lié aux variations d\'humidité : retrait en période sèche, gonflement après les pluies. Ces cycles provoquent des désordres sur les bâtiments dont les fondations reposent sur argile.',src:'Source : BRGM / Art. L125-1 Code des assurances'},
   'cat nat — catastrophe naturelle':{badge:'Régime légal',def:'Régime de couverture des catastrophes naturelles institué par la loi du 13 juillet 1982. La garantie Cat Nat est obligatoire dans tout contrat MRH. Elle s\'active après publication d\'un arrêté interministériel au Journal Officiel.',src:'Source : Loi n° 82-600 du 13 juillet 1982'},
   'arrêté de reconnaissance':{badge:'Acte administratif',def:'Arrêté interministériel publié au Journal Officiel reconnaissant l\'état de catastrophe naturelle pour une commune et une période données. Condition sine qua non pour toute indemnisation Cat Nat.',src:'Source : Art. L125-1 Code des assurances'},
   'déclaration de sinistre':{badge:'Acte assurantiel',def:'Démarche par laquelle l\'assuré informe son assureur de la survenance d\'un sinistre. En matière Cat Nat, elle doit être effectuée dans les 30 jours suivant la publication de l\'arrêté au Journal Officiel.',src:'Source : Art. L125-1 Code des assurances'},
-  'expert d\'assurance':{badge:'Professionnel',def:'Professionnel mandaté par l\'assureur pour évaluer les dommages, en déterminer la cause et proposer une indemnisation. Distinct de l\'expert d\'assuré, mandaté par l\'assuré pour défendre ses intérêts en cas de désaccord.',src:'Source : Art. L125-2 Code des assurances'},
-  'contre-expertise':{badge:'Procédure',def:'Expertise ordonnée à la demande de l\'assuré, réalisée par un expert indépendant qu\'il mandate. Elle permet de contester les conclusions de l\'expert de l\'assureur. En cas de désaccord persistant, un troisième expert est désigné.',src:'Source : Art. L125-2 Code des assurances'},
+  'expert d\'assurance':{badge:'Professionnel',def:'Professionnel mandaté par l\'assureur pour évaluer les dommages, en déterminer la cause et proposer une indemnisation. Distinct de l\'expert d\'assuré, mandaté et rémunéré par l\'assuré.',src:'Source : Art. L125-2 Code des assurances'},
+  'contre-expertise':{badge:'Procédure',def:'Expertise ordonnée à la demande de l\'assuré, réalisée par un expert indépendant qu\'il mandate. Elle donne un second avis technique sur les conclusions de l\'expert de l\'assureur. En cas de désaccord persistant, un troisième expert peut être désigné.',src:'Source : Art. L125-2 Code des assurances'},
   'franchise légale':{badge:'Terme assurantiel',def:'Montant restant à la charge de l\'assuré, fixé par la loi et non rachetable. Pour le RGA, elle s\'élève à 1 520 € pour les habitations non professionnelles. Pour les autres Cat Nat, le minimum est de 380 €.',src:'Source : Art. A125-1 Code des assurances'},
   'indemnisation':{badge:'Terme assurantiel',def:'Versement par l\'assureur d\'une somme compensant les dommages subis, après déduction de la franchise légale. L\'assuré a l\'obligation légale depuis 2023 d\'affecter cette somme à la réparation effective de son bien.',src:'Source : Ordonnance 2023-78'},
   'indemnité':{badge:'Terme assurantiel',def:'Somme versée par l\'assureur en réparation du préjudice subi. En Cat Nat RGA, son montant est déterminé par le rapport d\'expertise et déduit de la franchise légale de 1 520 €.',src:'Source : Art. L125-2 Code des assurances'},
   'mrh — multirisques habitation':{badge:'Type de contrat',def:'Contrat d\'assurance global couvrant le logement et son contenu. La garantie Cat Nat est obligatoirement intégrée dès lors que le contrat couvre les dommages aux biens. C\'est ce contrat qui permet l\'indemnisation RGA.',src:'Source : Art. L125-1 Code des assurances'},
-  'médiateur de l\'assurance':{badge:'Recours amiable',def:'Instance indépendante permettant de résoudre à l\'amiable un litige entre un assuré et son assureur. Gratuit pour l\'assuré. À saisir après échec de la réclamation auprès du service client. Délai de réponse : 90 jours.',src:'Source : Directive européenne 2013/11/UE'},
+  'médiateur de l\'assurance':{badge:'Recours amiable',def:'Instance indépendante permettant de résoudre à l\'amiable un litige entre un assuré et son assureur. Gratuit pour l\'assuré. Il peut être saisi après une réclamation écrite auprès de l\'assureur. Délai de réponse : 90 jours.',src:'Source : Directive européenne 2013/11/UE'},
   'surprime cat nat':{badge:'Terme assurantiel',def:'Cotisation additionnelle obligatoire intégrée à votre prime d\'assurance, destinée à financer le régime Cat Nat. Son taux est fixé par l\'État et identique pour tous les assureurs. Il s\'élève à 20 % pour les contrats MRH depuis le 1er janvier 2025.',src:'Source : Art. L125-2 Code des assurances'},
   'facteur de prédisposition':{badge:'Notion technique',def:'Caractéristique du terrain ou du bâti qui accroît la vulnérabilité au RGA : sol très argileux, fondations superficielles, arbres à proximité, remblai, terrain en pente. Évalué par l\'expert lors de sa visite.',src:'Source : Guide CCR 2025 / BRGM'},
   'fissure (types de —)':{badge:'Classification technique',def:'Niveau 1 : < 2 mm (capillaire). Niveau 2 : 2-5 mm (modérée, joints). Niveau 3 : 5-15 mm (traversante, portes coincées). Niveau 4 : > 15 mm (grave, sécurité compromise). Grille définie par l\'arrêté du 24 janvier 2025.',src:'Source : Arrêté du 24 janvier 2025'},
@@ -7371,11 +7377,11 @@ const GL={
   'drainage (système de —)':{badge:'Notion technique',def:'Dispositif destiné à évacuer les eaux de pluie ou de nappe loin des fondations. Un drainage défaillant favorise l\'accumulation d\'eau contre les fondations et amplifie les mouvements du sol argileux.',src:'Source : Guide CCR 2025'},
   'dommages ouvrages (assurance —)':{badge:'Type de contrat',def:'Assurance obligatoire souscrite avant le début des travaux de construction. Couvre les dommages compromettant la solidité de l\'ouvrage pendant 10 ans après réception. Distincte de la garantie Cat Nat, elle peut se combiner avec elle.',src:'Source : Art. L242-1 Code des assurances'},
   'ppr — plan de prévention des risques':{badge:'Document réglementaire',def:'Document établi par l\'État délimitant les zones exposées aux risques naturels et prescrivant des mesures de prévention. Le PPR RGA peut imposer des règles de construction dans les zones à risque identifiées.',src:'Source : Art. L562-1 Code de l\'environnement'},
-  'prescription (délai de —)':{badge:'Délai légal',def:'Pour les sinistres RGA, le délai de prescription a été porté à 5 ans depuis la Loi Baudu du 28 décembre 2021. Il court à compter de la publication de l\'arrêté Cat Nat au Journal Officiel.',src:'Source : Art. L114-1 Code des assurances'},
+  'prescription (délai de —)':{badge:'Délai légal',def:'Pour les sinistres RGA, le délai de prescription a été porté à 5 ans depuis la Loi Baudu du 28 décembre 2021. Il court en principe à compter de la publication de l\'arrêté Cat Nat au Journal Officiel ; ce point de départ peut être reporté dans certains cas.',src:'Source : Art. L114-1 Code des assurances'},
   'relogement d\'urgence':{badge:'Prestation légale',def:'Prise en charge des frais de relogement temporaire lorsque la résidence principale est rendue impropre à l\'habitation par les dommages. Applicable depuis le 1er novembre 2023, dans la limite de 6 mois.',src:'Source : Loi Baudu 28/12/2021'},
-  'expertise (rapport d\'—)':{badge:'Document clé',def:'Document rédigé par l\'expert mandaté par l\'assureur, récapitulant ses constats, l\'analyse des causes et la proposition d\'indemnisation. L\'assuré peut en demander une copie et le contester via une contre-expertise.',src:'Source : Art. L125-2 Code des assurances'},
+  'expertise (rapport d\'—)':{badge:'Document clé',def:'Document rédigé par l\'expert mandaté par l\'assureur, récapitulant ses constats, l\'analyse des causes et la proposition d\'indemnisation. L\'assureur communique le rapport définitif à l\'assuré, qui peut recourir à une contre-expertise.',src:'Source : Art. L125-2 Code des assurances'},
   'brgm':{badge:'Institution',def:'Bureau de Recherches Géologiques et Minières. Établissement public qui cartographie les aléas naturels en France, notamment l\'aléa RGA (carte nationale disponible sur Géorisques). Ses données sont utilisées par les experts et les assureurs.',src:'Source : BRGM — georisques.gouv.fr'},
-  'étude géotechnique g2':{badge:'Investigation technique',def:'Mission d\'étude de sol réalisée par un bureau géotechnique. La G2 (mission de base) comprend des sondages pour analyser la nature et le comportement du sol sous les fondations. Les frais sont pris en charge par le régime Cat Nat.',src:'Source : Norme NF P94-500 / Art. L125-1 Code des assurances'},
+  'étude géotechnique g2':{badge:'Investigation technique',def:'Mission d\'étude de sol réalisée par un bureau géotechnique. La G2 (mission de base) comprend des sondages pour analyser la nature et le comportement du sol sous les fondations. Le régime Cat Nat inclut les études rendues nécessaires pour la remise en état.',src:'Source : Norme NF P94-500 / Art. L125-1 Code des assurances'},
   'attestation d\'assurance':{badge:'Document contractuel',def:'Document délivré par l\'assureur certifiant l\'existence et les caractéristiques du contrat en vigueur. Elle prouve que le bien était bien assuré à la date du sinistre reconnu par l\'arrêté Cat Nat.',src:'Source : Art. L112-2 Code des assurances'},
   'indemnisation':{badge:'Terme assurantiel',def:'Versement par l\'assureur d\'une somme compensant les dommages subis, après déduction de la franchise légale. Depuis l\'ordonnance de 2023, l\'assuré a l\'obligation d\'affecter cette somme à la réparation effective de son bien.',src:'Source : Ordonnance 2023-78'}
 };
@@ -7584,7 +7590,7 @@ function generatePDF(opts){
   function pageBG(){doc.setFillColor(...CR);doc.rect(0,0,W,H,'F');frame();}
   function topLogo(){serifLogo(W/2,24,13);}
   let curLabel='';
-  function footer(){doc.setDrawColor(...LN);doc.setLineWidth(0.2);doc.line(ML,H-24,W-MR,H-24);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text("Réf. "+dossierRef+"  ·  "+curLabel,ML,H-18);}
+  function footer(){doc.setDrawColor(...LN);doc.setLineWidth(0.2);doc.line(ML,H-27.5,W-MR,H-27.5);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text("Réf. "+dossierRef+"  ·  "+curLabel,ML,H-23.6);doc.text("Document administratif, sans valeur juridique, non opposable aux tiers",ML,H-20.2);}
   function newInner(label){doc.addPage();curLabel=label;pageBG();topLogo();footer();return 44;}
   function sectionHead(num,title,lead){const y=50;doc.setFont('helvetica','bold');doc.setFontSize(38);doc.setTextColor(...GLD);doc.text(num,ML,y);const nw=doc.getTextWidth(num);doc.setFontSize(23);doc.setTextColor(...VD);doc.text(title,ML+nw+8,y-2);doc.setDrawColor(...GLD);doc.setLineWidth(0.4);doc.line(ML,y+6,W-MR,y+6);doc.setFont('helvetica','normal');if(lead){doc.setFontSize(9.5);doc.setTextColor(...GY);doc.text(lead,ML,y+15);return y+24;}return y+16;}
   function contHead(title){doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...SG);doc.text(title+" (suite)",ML,44);doc.setDrawColor(...GLD);doc.setLineWidth(0.3);doc.line(ML,48,W-MR,48);doc.setFont('helvetica','normal');return 58;}
@@ -7605,10 +7611,10 @@ function generatePDF(opts){
   yc+=28;doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text('DOSSIER DE SYNTHÈSE',cx,yc,{align:'center'});doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('RETRAIT-GONFLEMENT DES ARGILES (RGA)',cx,yc+8.5,{align:'center'});
   yc+=32;doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('ASSURÉ',cx,yc,{align:'center'});doc.setFontSize(17);doc.setTextColor(...INK);doc.text(nomA,cx,yc+8,{align:'center'});doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(adresse||'—',cx,yc+15,{align:'center'});
   yc+=32;doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('SITUATION',cx,yc,{align:'center'});doc.setFontSize(12);doc.setTextColor(...VD);const ptl=doc.splitTextToSize(profilTitle,CW-6);doc.text(ptl,cx,yc+8,{align:'center'});let sy=yc+8+(ptl.length-1)*5.5;doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(departNote,cx,sy+6,{align:'center'});
-  drawSommaire(cx,sy+6+20);
-  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text(dossierRef+"  ·  "+dateGen,cx,H-34,{align:'center'});
-  doc.setFontSize(7);doc.setTextColor(...VD);doc.text("Document d'accompagnement — sans valeur juridique.",cx,H-27,{align:'center'});
-  doc.setFontSize(6.3);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(doc.splitTextToSize("Reprend les informations renseignées par "+civiliteNom+" avec l'application ArgiQare. Ne constitue ni un diagnostic ni un avis juridique ; ne remplace pas l'analyse d'un professionnel.",CW-8),cx,H-22,{align:'center'});
+  drawSommaire(cx,Math.min(sy+6+20,192));
+  doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text(dossierRef+"  ·  "+dateGen,cx,H-47,{align:'center'});
+  doc.setFontSize(7.5);doc.setTextColor(...VD);doc.text("Outil administratif — sans valeur juridique — non opposable aux tiers",cx,H-41.5,{align:'center'});
+  doc.setFontSize(7.8);doc.setFont('helvetica','normal');doc.setTextColor(...INK);doc.text(doc.splitTextToSize("Ce document reprend les seules déclarations de "+civiliteNom+", saisies dans l'application ArgiQare. Il n'est pas opposable aux tiers (assureur, expert, mairie, administration ou autre institution). Il ne signifie pas que les désordres constatés sont liés à la sécheresse, et ne garantit ni la publication d'un arrêté Cat Nat, ni une prise en charge par l'assureur. Il ne remplace ni la déclaration de sinistre, ni l'expertise, ni l'avis d'un professionnel.",CW-6),cx,H-37,{align:'center'});
 
   const pageOf={};
   const UPLBL={'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux'};
@@ -7748,7 +7754,7 @@ function generatePDF(opts){
   Object.keys(tocPos).forEach(k=>{if(tocMap[k]){doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(...SG);doc.text(String(tocMap[k]),tocPos[k].x,tocPos[k].y,{align:'right'});}});
   // ---- numéros de page (sauf couverture) ----
   const tp=doc.internal.getNumberOfPages();
-  for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text("p. "+pp+" / "+tp,W-MR,H-18,{align:'right'});}
+  for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text("p. "+pp+" / "+tp,W-MR,H-23.6,{align:'right'});}
 
   _deliverPDF(doc, 'ArgiQare_Synthese.pdf', !!(opts && opts.share));
   try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);localStorage.setItem('argicare-last-pdf-pages',String(tp));}catch(e){}
@@ -8351,8 +8357,8 @@ function previewDossierContent(){
         </div>
       </div>
       <div style="position:absolute;left:${P(6)};right:${bandW + Math.round(6*S)}px;bottom:${P(5)};background:${VL};border:1px solid ${OR};border-radius:3px;padding:${P(3)};">
-        <div style="font-size:${F(6.5)};font-weight:800;color:${VD};">OUTIL D'ACCOMPAGNEMENT — SANS VALEUR JURIDIQUE</div>
-        <div style="font-size:${F(6)};color:${GY};margin-top:${P(1)};line-height:1.4;">Document constitué par ${esc(civiliteNom)} avec l'application ArgiQare. Ne constitue ni un diagnostic ni un avis juridique ; ne remplace pas l'analyse d'un professionnel.</div>
+        <div style="font-size:${F(6.5)};font-weight:800;color:${VD};">OUTIL ADMINISTRATIF — SANS VALEUR JURIDIQUE — NON OPPOSABLE AUX TIERS</div>
+        <div style="font-size:${F(6)};color:${GY};margin-top:${P(1)};line-height:1.4;">Reprend les seules déclarations de ${esc(civiliteNom)}. Ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté Cat Nat, ni une prise en charge par l'assureur. Ne remplace ni la déclaration de sinistre, ni l'expertise.</div>
       </div>
     </div>`;
 
@@ -8728,12 +8734,12 @@ const GLOSSAIRE = [
   {
     term: "Prescription (délai de —)",
     tag: "Droit", tagColor: "#fee8e8", tagText: "#8a1a1a",
-    def: "Durée au-delà de laquelle une action en justice ou une réclamation n'est plus recevable. En matière d'assurance, le délai général est de 2 ans. Pour les sinistres RGA spécifiquement, la loi Baudu de 2021 l'a porté à 5 ans à compter de la publication de l'arrêté."
+    def: "Durée au-delà de laquelle une action en justice ou une réclamation n'est plus recevable. En matière d'assurance, le délai général est de 2 ans. Pour les sinistres RGA spécifiquement, la loi Baudu de 2021 l'a porté à 5 ans, en principe à compter de la publication de l'arrêté."
   },
   {
     term: "Déchéance de garantie",
     tag: "Droit", tagColor: "#fee8e8", tagText: "#8a1a1a",
-    def: "Perte du droit à indemnisation due au non-respect d'une obligation contractuelle, notamment le délai de déclaration de sinistre. Si l'assuré ne déclare pas son sinistre dans les 30 jours suivant la publication de l'arrêté, l'assureur peut refuser de prendre en charge les dommages."
+    def: "Perte du droit à indemnisation due au non-respect d'une obligation contractuelle, notamment le délai de déclaration de sinistre. Pour une déclaration tardive, elle suppose notamment une clause au contrat et un préjudice causé à l'assureur par le retard (art. L113-2 Code des assurances)."
   },
   {
     term: "Cause déterminante",
@@ -8753,7 +8759,7 @@ const GLOSSAIRE = [
   {
     term: "Expert d'assurance",
     tag: "Acteur", tagColor: "#e8f5e4", tagText: "#2d5a27",
-    def: "Professionnel mandaté par l'assureur (ou l'assuré) pour évaluer les dommages et établir un rapport technique. Dans le cadre du RGA, il doit désormais respecter des critères de qualification professionnelle définis par arrêté et utiliser un rapport normalisé."
+    def: "Professionnel mandaté par l'assureur (ou l'assuré) pour évaluer les dommages et établir un rapport technique. Dans le cadre du RGA, il utilise un modèle de rapport normalisé. Une qualification professionnelle des sociétés d'expertise RGA a été créée par un arrêté du 9 août 2026."
   },
   {
     term: "Indemnisation",
@@ -8783,7 +8789,7 @@ const GLOSSAIRE = [
   {
     term: "Surprime Cat Nat",
     tag: "Assurance", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Cotisation additionnelle perçue par tous les assureurs sur les contrats d'assurance dommages, à un taux unique fixé par l'État (12 % pour les MRH). Ce mécanisme de solidarité nationale garantit que tous les assurés contribuent à l'indemnisation des catastrophes naturelles, quel que soit leur niveau d'exposition."
+    def: "Cotisation additionnelle perçue par tous les assureurs sur les contrats d'assurance dommages, à un taux unique fixé par l'État (20 % pour les contrats habitation depuis le 1er janvier 2025). Ce mécanisme de solidarité nationale garantit que tous les assurés contribuent à l'indemnisation des catastrophes naturelles, quel que soit leur niveau d'exposition."
   },
   {
     term: "Relogement d'urgence (frais de —)",
@@ -8829,7 +8835,7 @@ const GLOSSAIRE = [
   {
     term: "IHS — Indice d'Humidité des Sols",
     tag: "Météorologie", tagColor: "#e8f5e4", tagText: "#2d5a27",
-    def: "Indicateur calculé par Météo-France mesurant le degré de dessèchement des premiers centimètres du sol à l'échelle communale. Il est l'un des critères de la circulaire du 15 mai 2024 pour caractériser un épisode de sécheresse anormal : une période de retour de l'IHS minimum annuel supérieure ou égale à 10 ans déclenche la reconnaissance Cat Nat."
+    def: "Indicateur calculé par Météo-France mesurant le degré de dessèchement des premiers centimètres du sol à l'échelle communale. Il est l'un des critères de la circulaire du 15 mai 2024 pour caractériser un épisode de sécheresse anormal : une période de retour de l'IHS minimum annuel supérieure ou égale à 10 ans est l'un des critères examinés pour la reconnaissance Cat Nat."
   },
   {
     term: "Période de retour",
@@ -8904,7 +8910,7 @@ const GLOSSAIRE = [
   {
     term: "Vétusté",
     tag: "Évaluation", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Dépréciation de la valeur d'un bien liée à son ancienneté, son usure ou son état d'entretien. Sauf contrat spécifique 'valeur à neuf', l'assureur peut appliquer un coefficient de vétusté sur l'indemnisation, réduisant ainsi le montant perçu par l'assuré. Ce point doit être vérifié dans les conditions particulières du contrat."
+    def: "Dépréciation de la valeur d'un bien liée à son ancienneté, son usure ou son état d'entretien. Sauf contrat spécifique 'valeur à neuf', l'assureur peut appliquer un coefficient de vétusté sur l'indemnisation, réduisant ainsi le montant perçu par l'assuré. Les conditions du contrat précisent ce point."
   },
   {
     term: "Maîtrise d'œuvre",
@@ -8919,7 +8925,7 @@ const GLOSSAIRE = [
   {
     term: "Garantie décennale",
     tag: "Construction", tagColor: "#f0ece4", tagText: "#5a4a30",
-    def: "Garantie légale d'une durée de 10 ans à compter de la réception des travaux, couvrant les dommages compromettant la solidité de l'ouvrage ou le rendant impropre à sa destination. Dans le cadre du RGA, la garantie décennale peut être invoquée si les fissures sont liées à un vice de construction des fondations, indépendamment du régime Cat Nat."
+    def: "Garantie légale d'une durée de 10 ans à compter de la réception des travaux, couvrant les dommages compromettant la solidité de l'ouvrage ou le rendant impropre à sa destination. Dans le cadre du RGA, cette garantie est distincte du régime Cat Nat : elle vise les désordres liés à la construction. L'origine des désordres est appréciée au cas par cas par un professionnel."
   },
   {
     term: "Pertes d'exploitation",
@@ -8960,7 +8966,7 @@ const GLOSSAIRE = [
   {
     term: "Délai de déclaration",
     tag: "Procédure", tagColor: "#e8f0fe", tagText: "#1a5a8a",
-    def: "Durée légale dont vous disposez pour déclarer un sinistre à votre assureur après sa survenance ou après la publication de l'arrêté. Pour le RGA, ce délai est de 30 jours après la parution de l'arrêté au Journal Officiel. Passé ce délai, votre assureur peut refuser de prendre en charge le sinistre — c'est ce qu'on appelle la déchéance de garantie."
+    def: "Durée légale dont vous disposez pour déclarer un sinistre à votre assureur après sa survenance ou après la publication de l'arrêté. Pour le RGA, ce délai est de 30 jours après la parution de l'arrêté au Journal Officiel. En cas de retard, l'assureur peut, sous certaines conditions, opposer une déchéance de garantie."
   },
   {
     term: "Compte-rendu de visite",
@@ -9000,12 +9006,12 @@ const GLOSSAIRE = [
   {
     term: "Conditions générales",
     tag: "Contrat", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Document standard remis par l'assureur lors de la souscription, définissant les règles générales applicables à tous les contrats de même type. Il précise les garanties proposées, les exclusions, les obligations de l'assuré (entretien, déclarations), les délais, et les modalités d'indemnisation. À lire attentivement avant de signer."
+    def: "Document standard remis par l'assureur lors de la souscription, définissant les règles générales applicables à tous les contrats de même type. Il précise les garanties proposées, les exclusions, les obligations de l'assuré (entretien, déclarations), les délais, et les modalités d'indemnisation."
   },
   {
     term: "Conditions particulières",
     tag: "Contrat", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Document personnalisé qui complète les conditions générales et précise les caractéristiques propres à votre contrat : adresse du bien assuré, montants garantis, montant de la franchise, options choisies, coordonnées. En cas de litige, les conditions particulières prévalent sur les conditions générales si elles sont plus favorables à l'assuré."
+    def: "Document personnalisé qui complète les conditions générales et précise les caractéristiques propres à votre contrat : adresse du bien assuré, montants garantis, montant de la franchise, options choisies, coordonnées. En cas de contradiction, elles l'emportent en principe sur les conditions générales."
   },
   {
     term: "Mairie (rôle de la —)",
@@ -9045,12 +9051,12 @@ const GLOSSAIRE = [
   {
     term: "Forclusion",
     tag: "Droit", tagColor: "#fee8e8", tagText: "#8a1a1a",
-    def: "Situation dans laquelle une personne perd le droit d'agir en justice ou de formuler une réclamation pour avoir laissé passer un délai légal sans agir. En assurance, si vous déclarez votre sinistre après le délai réglementaire (30 jours après l'arrêté pour le Cat Nat), votre assureur peut opposer la forclusion et refuser toute indemnisation. Différent de la prescription qui court sur une durée plus longue."
+    def: "Situation dans laquelle une personne perd le droit d'agir en justice ou de formuler une réclamation pour avoir laissé passer un délai légal sans agir. Elle se distingue de la prescription, qui peut être suspendue ou interrompue, et de la déchéance de garantie, qui sanctionne le non-respect d'une obligation du contrat, comme une déclaration de sinistre tardive."
   },
   {
     term: "Résiliation de contrat",
     tag: "Contrat", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Fin anticipée d'un contrat d'assurance avant son terme normal. Elle peut être à l'initiative de l'assuré (déménagement, changement de situation) ou de l'assureur (non-paiement, aggravation du risque). À noter : un assureur ne peut pas résilier un contrat MRH au motif que l'assuré a déclaré un sinistre Cat Nat — cette pratique est interdite par la loi."
+    def: "Fin anticipée d'un contrat d'assurance avant son terme normal. Elle peut être à l'initiative de l'assuré (déménagement, changement de situation) ou de l'assureur (non-paiement, aggravation du risque). Après un sinistre, l'assureur peut aussi résilier si le contrat le prévoit, dans les conditions fixées par le Code des assurances."
   },
   {
     term: "Stress hydrique",
@@ -9080,7 +9086,7 @@ const GLOSSAIRE = [
   {
     term: "Accord amiable",
     tag: "Procédure", tagColor: "#e8f0fe", tagText: "#1a5a8a",
-    def: "Résolution d'un litige entre l'assuré et l'assureur sans recours au tribunal. Dans le cadre d'un sinistre RGA, si vous n'êtes pas d'accord avec la proposition d'indemnisation de votre assureur, vous pouvez demander une contre-expertise amiable ou saisir le médiateur de l'assurance avant tout recours judiciaire. C'est une démarche plus rapide et moins coûteuse qu'un procès."
+    def: "Résolution d'un litige entre l'assuré et l'assureur sans recours au tribunal. Dans le cadre d'un sinistre RGA, les voies amiables existantes sont notamment la réclamation auprès de l'assureur, la contre-expertise et la médiation de l'assurance. Le choix d'une démarche dépend de chaque situation et relève de l'assuré, le cas échéant avec un professionnel du droit."
   },
   {
     term: "Médiateur de l'assurance",
@@ -9090,7 +9096,7 @@ const GLOSSAIRE = [
   {
     term: "Contre-expertise",
     tag: "Procédure", tagColor: "#e8f0fe", tagText: "#1a5a8a",
-    def: "Expertise réalisée à la demande de l'assuré par un expert de son choix pour contester les conclusions de l'expert mandaté par l'assureur. Elle est à la charge de l'assuré (sauf si le contrat prévoit une garantie défense-recours). En cas de désaccord persistant entre les deux experts, un troisième expert est désigné d'un commun accord pour trancher."
+    def: "Expertise réalisée à la demande de l'assuré par un expert de son choix, afin d'obtenir un second avis technique. Son coût est en principe à la charge de l'assuré, sauf si une garantie du contrat le prévoit. En cas de désaccord persistant entre les deux experts, un troisième expert peut être désigné d'un commun accord."
   },
   {
     term: "Franchise (principe de la —)",
@@ -9469,7 +9475,7 @@ const TUTO_STEPS = [
     iconBg: 'linear-gradient(135deg,#1a3a6e,#2a5ca8)',
     title: 'Onglet Cat Nat',
     sub: 'Le régime des catastrophes naturelles',
-    body: 'Cet onglet vous explique comment fonctionne le régime Cat Nat en France, vos droits en tant qu\'assuré, et les évolutions récentes de la réglementation pour le RGA. Consultez aussi la FAQ et la chronologie des lois.'
+    body: 'Cet onglet vous explique comment fonctionne le régime Cat Nat en France, les règles applicables aux assurés et les évolutions récentes de la réglementation pour le RGA. Consultez aussi la FAQ et la chronologie des lois.'
   },
   {
     navIdx: null,
@@ -9992,7 +9998,7 @@ function refreshDashboard(){
     } else if(daysSinceLastAction <= 2){
       tone = 'tone-warm';
       icon = '👏';
-      text = "Vous progressez bien sur votre dossier. Continuez à ce rythme, chaque étape vous rapproche d'un dossier solide.";
+      text = "Vous progressez bien sur votre dossier. Continuez à ce rythme, chaque étape complète votre dossier.";
     } else if(daysSinceLastAction >= 14){
       tone = 'tone-gentle';
       icon = '💛';
@@ -10654,13 +10660,13 @@ function updateFeedback(stepId){
 
   const stepToasts = {
     step1:    '🔍 Fissures documentées — bonne base pour la suite !',
-    step2:    '📋 Arrêté Cat Nat vérifié — vous pouvez passer à la déclaration.',
-    step3:    '🏛️ Contacts identifiés — prochaine étape : déclarer à votre assureur.',
+    step2:    '📋 Arrêté Cat Nat renseigné — étape suivante du parcours disponible.',
+    step3:    '🏛️ Contacts renseignés — bien noté.',
     step5:    "🌍 Environnement documenté — ces infos seront utiles à l'expert.",
     step6:    '⚡ Facteurs déclencheurs renseignés — bon travail !',
     step7:    '🛡️ Historique complété — votre dossier prend forme.',
     step8:    '🔎 Désordres décrits — étape clé pour votre dossier.',
-    step9:    "📎 Documents listés — vous êtes prêt pour l'expert.",
+    step9:    "📎 Documents listés — bien noté.",
     step10:   '🧑‍💼 Expertise documentée — la fin est proche !',
     step11:   '💶 Indemnisation renseignée — encore une étape.',
     step12:   '🏗️ Travaux renseignés — dossier complet !',
