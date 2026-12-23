@@ -49,6 +49,38 @@
   .nav-cta{font-size:12.5px;color:#fff;background:var(--green);font-weight:600;padding:7px 15px;border-radius:980px;transition:background .2s,transform .15s}
   .nav-cta:hover{background:var(--green-d);transform:scale(1.03)}
 
+  .nav-act{display:flex;align-items:center;gap:8px}
+  .nav-tuto{position:relative;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.5;letter-spacing:-.01em;color:var(--green);background:#fff;border:1.5px solid var(--green);padding:5.5px 12px;border-radius:980px;white-space:nowrap;cursor:pointer}
+  .nav-tuto::after,.nav-cta::after{content:"";position:absolute;inset:-7px -3px}
+  .nav-cta{position:relative;white-space:nowrap}
+  @media(max-width:600px){.nav{padding:0 16px}}
+  @media(max-width:374px){.nav-tuto span{display:none}}
+  /* TUTORIEL D'INSTALLATION */
+  .inst-tuto{min-height:48px;padding:0 24px;border:1.5px solid var(--green);border-radius:980px;background:#fff;color:var(--green);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  .tuto{width:min(440px,100vw);max-width:none;height:min(780px,100dvh);max-height:none;margin:auto;border:0;padding:0;border-radius:26px;background:#fff;color:var(--ink);overflow:hidden}
+  .tuto::backdrop{background:rgba(20,30,15,.55)}
+  .tuto-in{display:flex;flex-direction:column;height:100%;padding:16px 20px 20px}
+  .tuto-top{display:flex;align-items:center;justify-content:space-between}
+  .tuto-sys{display:flex;background:var(--grey);border-radius:980px;padding:3px}
+  .tuto-sys button{min-height:40px;padding:0 18px;border:0;border-radius:980px;background:none;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+  .tuto-sys button[aria-pressed=true]{background:var(--green);color:#fff}
+  .tuto-n{font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+  .tuto-x{min-height:44px;padding:0 4px;border:0;background:none;font-family:inherit;font-size:15px;font-weight:600;color:var(--green);cursor:pointer}
+  .tuto-bar{display:flex;gap:6px;margin:12px 0 14px}
+  .tuto-bar i{flex:1;height:5px;border-radius:9px;background:var(--grey2)}
+  .tuto-bar i.on{background:var(--green)}
+  .tuto h3{font-size:22px;line-height:1.2;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+  .tuto-t{margin-top:8px;font-size:16px;line-height:1.45;min-height:4.4em}
+  .tuto-img{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:10px 0 18px}
+  .tuto-img img{max-width:100%;max-height:100%;border-radius:20px;border:1px solid var(--line)}
+  .tuto-b{display:flex;gap:10px}
+  .tuto-b button{min-height:52px;border-radius:980px;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;border:1.5px solid var(--green)}
+  #tuto-prec{padding:0 20px;background:#fff;color:var(--green)}
+  #tuto-suiv{flex:1;background:var(--green);color:#fff}
+  .tuto-b [hidden]{display:none}
+  .tuto button:focus-visible,.nav-tuto:focus-visible,.inst-tuto:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  @media(max-width:600px){.tuto{width:100vw;height:100dvh;border-radius:0}}
+
   /* HERO */
   .hero{text-align:center;padding:48px 0 46px;background:var(--white)}
   .hero h1{font-size:clamp(30px,9.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.06;max-width:16em;margin:0 auto}
@@ -178,7 +210,7 @@
 <nav><div class="nav">
   <div class="brand">argi<b>Q</b>are</div>
   <div class="nav-links"><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#apercu">Aperçu</a></div>
-  <a class="nav-cta" href="#installer" data-installer>Installer</a>
+  <div class="nav-act"><button type="button" class="nav-tuto" data-tuto>Tutoriel<span> installation</span></button><a class="nav-cta" href="#installer">Installer</a></div>
 </div></nav>
 
 <header class="hero">
@@ -260,6 +292,7 @@
     <div class="inst-actions">
       <button type="button" class="inst-btn" id="inst-btn" data-installer hidden>Installer l'application</button>
       <p class="inst-msg" id="inst-msg" role="status" hidden></p>
+      <button type="button" class="inst-tuto" data-tuto>Tutoriel installation</button>
     </div>
     <div class="install-grid">
       <div class="inst-card rv" id="inst-android">
@@ -274,7 +307,7 @@
       <div class="inst-card rv" id="inst-ios">
         <div class="inst-head"><span class="inst-ic">🍏</span><h3>Sur iPhone / iPad (Safari)</h3></div>
         <ol>
-          <li>Sur cette page, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li>
+          <li>Sur cette page, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). S'il n'est pas visible, touchez d'abord les <b>trois points</b> à droite de l'adresse.</li>
           <li>Faites défiler, puis choisissez <b>« Sur l'écran d'accueil »</b>.</li>
           <li>Touchez <b>Ajouter</b> — ArgiQare s'installe comme une app.</li>
         </ol>
@@ -301,6 +334,43 @@
   </div>
 </div></footer>
 
+<dialog class="tuto" id="tuto" aria-labelledby="tuto-h"><div class="tuto-in">
+  <div class="tuto-top"><div class="tuto-sys" role="group" aria-label="Votre téléphone"><button type="button" data-sys="android">Android</button><button type="button" data-sys="iphone">iPhone</button></div><button type="button" class="tuto-x" id="tuto-x">Fermer</button></div>
+  <div class="tuto-bar" id="tuto-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div aria-live="polite"><p class="tuto-n" id="tuto-n"></p><h3 id="tuto-h"></h3><p class="tuto-t" id="tuto-t"></p></div>
+  <div class="tuto-img"><img id="tuto-i" alt=""></div>
+  <div class="tuto-b"><button type="button" id="tuto-prec">Retour</button><button type="button" id="tuto-suiv">Suivant</button></div>
+</div></dialog>
+<script>
+  // Tutoriel d'installation, en 5 images
+  (function(){
+    var T={android:[
+      ["Touchez « Installer »","Le bouton vert est en haut à droite de cette page."],
+      ["Touchez « Installer l'application »","La page descend jusqu'à ce bouton. S'il n'apparaît pas, suivez les instructions placées juste en dessous."],
+      ["Touchez « Installer » pour confirmer","C'est votre téléphone qui pose la question. L'aspect peut varier d'un modèle à l'autre."],
+      ["Attendez ce message","Il n'y a rien à toucher. Quittez ensuite le navigateur pour revenir à l'écran d'accueil du téléphone."],
+      ["Touchez l'icône ArgiQare","Elle se trouve sur l'écran d'accueil ou parmi vos applications. C'est terminé."]
+    ],iphone:[
+      ["Touchez les trois points","Dans Safari, ils sont à droite de l'adresse. Si vous voyez déjà le bouton Partager (un carré avec une flèche), passez à l'étape 2."],
+      ["Touchez « Partager »","C'est la ligne avec un carré et une flèche vers le haut."],
+      ["Touchez « Sur l'écran d'accueil »","Faites défiler la liste vers le bas pour trouver cette ligne."],
+      ["Touchez « Ajouter »","Le bouton est en haut à droite. Laissez les réglages proposés tels quels."],
+      ["Touchez l'icône ArgiQare","Elle se trouve sur l'écran d'accueil de votre iPhone. C'est terminé."]
+    ]},ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1),sys=ios?'iphone':'android',k=0,$=function(i){return document.getElementById(i);},d=$('tuto');
+    function voir(){
+      $('tuto-n').textContent='Étape '+(k+1)+' sur 5';$('tuto-h').textContent=T[sys][k][0];$('tuto-t').textContent=T[sys][k][1];
+      $('tuto-i').src='tuto/'+(sys==='iphone'?'i':'')+(k+1)+'.webp';
+      Array.prototype.forEach.call(d.querySelectorAll('[data-sys]'),function(b){b.setAttribute('aria-pressed',b.dataset.sys===sys);});
+      $('tuto-prec').hidden=k===0;$('tuto-suiv').textContent=k===4?"Commencer l'installation":'Suivant';
+      Array.prototype.forEach.call($('tuto-bar').children,function(b,i){b.className=i<=k?'on':'';});
+    }
+    document.querySelectorAll('[data-tuto]').forEach(function(b){b.addEventListener('click',function(){k=0;voir();d.showModal();$('tuto-suiv').focus({preventScroll:true});});});
+    var Y=d.querySelectorAll('[data-sys]');Y.forEach(function(b){b.onclick=function(){sys=b.dataset.sys;k=0;voir();};});
+    $('tuto-x').onclick=function(){d.close();};
+    $('tuto-prec').onclick=function(){k--;voir();};
+    $('tuto-suiv').onclick=function(){if(k<4){k++;voir();}else{d.close();$('installer').scrollIntoView();}};
+  })();
+</script>
 <script>
   // Installation directe depuis la vitrine. Chrome fournit la fenetre d'installation ;
   // ailleurs (iPhone, Firefox...), on amene aux instructions.
