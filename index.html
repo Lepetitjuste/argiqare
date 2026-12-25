@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ArgiQare — votre dossier sinistre RGA</title>
-<meta name="description" content="ArgiQare est un outil administratif qui vous accompagne pas à pas dans l'organisation de votre dossier de sinistre lié aux fissures (RGA / Cat Nat). Sans valeur juridique.">
+<title>ArgiQare : organiser son dossier fissures et Cat Nat</title>
+<meta name="description" content="Fissures sur votre maison ? ArgiQare vous aide à vous informer et à organiser votre dossier de sinistre (sécheresse, RGA, Cat Nat), étape par étape. Sans valeur juridique.">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,10 +12,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ArgiQare">
-<meta property="og:title" content="ArgiQare — votre dossier sinistre RGA">
+<link rel="canonical" href="https://argiqare.fr/">
+<meta property="og:title" content="ArgiQare : organiser son dossier fissures et Cat Nat">
 <meta property="og:description" content="Un outil administratif qui vous accompagne pas à pas, à votre rythme, sans jargon.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr/">
+<meta property="og:site_name" content="ArgiQare">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://argiqare.fr/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ArgiQare : des fissures sur votre maison ? Organisez votre dossier, étape par étape.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://argiqare.fr/#site", "url": "https://argiqare.fr/", "name": "ArgiQare", "inLanguage": "fr-FR", "publisher": {"@id": "https://argiqare.fr/#editeur"}}, {"@type": "Organization", "@id": "https://argiqare.fr/#editeur", "name": "ArgiQare", "url": "https://argiqare.fr/", "logo": "https://argiqare.fr/icon-512.png", "email": "argiqare@gmail.com", "founder": {"@type": "Person", "name": "Adil Qsiyer"}}, {"@type": "WebApplication", "@id": "https://argiqare.fr/#app", "name": "ArgiQare", "url": "https://argiqare.fr/", "image": "https://argiqare.fr/apercu.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "inLanguage": "fr-FR", "creativeWorkStatus": "Version bêta", "description": "Outil administratif d'organisation et d'information pour les dossiers de sinistre liés aux fissures et au régime Cat Nat. Sans valeur juridique, sans diagnostic.", "publisher": {"@id": "https://argiqare.fr/#editeur"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -361,7 +370,7 @@
 
 <footer><div class="wrap">
   <div class="fnote">ArgiQare est un outil administratif d'organisation et d'information. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté de reconnaissance Cat Nat, ni une prise en charge par l'assureur. Il ne remplace pas l'avis d'un professionnel.</div>
-  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</div>
+  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails et à Google, qui gère la messagerie de l'éditeur. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr). Les visites du site sont comptées par jour et par provenance, sans cookie, sans adresse IP enregistrée et sans identifiant.</div>
   <div class="frow">
     <div>Outil indépendant · indicatif · sans affiliation institutionnelle</div>
     <div><a href="mailto:argiqare@gmail.com">argiqare@gmail.com</a> &nbsp; Copyright © 2026 Adil Qsiyer. Tous droits réservés.</div>
@@ -375,6 +384,21 @@
   <div class="tuto-img"><img id="tuto-i" alt=""></div>
   <div class="tuto-b"><button type="button" id="tuto-prec">Retour</button><button type="button" id="tuto-suiv">Suivant</button></div>
 </div></dialog>
+<script>
+  // Comptage des visites : un simple total par jour et par provenance. Ni cookie, ni stockage, ni identifiant.
+  (function(){
+    try{
+      if(navigator.webdriver||/bot|crawl|spider|preview|lighthouse/i.test(navigator.userAgent)||location.hostname!=='argiqare.fr')return;
+      var n=performance.getEntriesByType('navigation')[0];
+      if(n&&n.type!=='navigate')return; // rechargement ou retour en arriere : pas une nouvelle visite
+      var h='';try{h=document.referrer?new URL(document.referrer).hostname:'';}catch(e){}
+      if(h==='argiqare.fr'||/[?&](confirmer|retirer)=/.test(location.search))return;
+      var s=/(^|\.)google\./.test(h)||/googlequicksearchbox/.test(document.referrer)?'Google':/bing|duckduckgo|qwant|ecosia|yahoo|lilo/.test(h)?'Autre moteur':/facebook|fb\.|messenger/.test(h)?'Facebook':/instagram/.test(h)?'Instagram':/whatsapp/.test(h)?'WhatsApp':/tiktok/.test(h)?'TikTok':/linkedin|lnkd/.test(h)?'LinkedIn':h?'Autre site':'Direct';
+      var C='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
+      fetch('https://kkwxxthagvvwmopdotls.supabase.co/rest/v1/rpc/compter_visite',{method:'POST',keepalive:true,headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:JSON.stringify({p_source:s})}).catch(function(){});
+    }catch(e){}
+  })();
+</script>
 <script>
   // Inscription pour etre prevenu de la sortie, puis confirmation par mail. La cle ci-dessous est publique.
   (function(){
