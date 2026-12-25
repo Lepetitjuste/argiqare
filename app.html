@@ -2273,18 +2273,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     <h1 class="auth-title" id="auth-titre">Bienvenue sur ArgiQare</h1>
     <p class="auth-sub" id="auth-accroche">Un outil d'accompagnement pour documenter votre situation, étape par étape, jusqu'à l'avis d'un professionnel. Tout est réuni au même endroit : vous gagnez du temps.</p>
     <button type="button" class="auth-installer" id="auth-installer" style="display:none;" onclick="openInstallGuide()">Installer l'application d'abord</button>
-    <p class="auth-installer-note" id="auth-installer-note" style="display:none;">Sur iPhone et iPad, installez avant de saisir votre code et votre adresse : sinon, ils vous seront redemandés.</p>
+    <p class="auth-installer-note" id="auth-installer-note" style="display:none;">Sur iPhone et iPad, installez avant de saisir votre adresse : sinon, elle vous sera redemandée.</p>
     <button type="button" class="auth-decouvrir" id="auth-decouvrir" onclick="openStory()">Découvrir ArgiQare en 1 minute ›</button>
     <div class="auth-corps">
-      <div id="auth-etape-essai" style="display:none;">
-        <div class="auth-carte">
-          <label class="auth-carte-titre" for="essai-code">Je saisis mon code d'accès</label>
-          <p class="auth-aide" id="essai-aide">ArgiQare est en version d'essai, réservée aux personnes invitées. Le code figure dans votre invitation.</p>
-          <input class="auth-input auth-code" id="essai-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" aria-describedby="essai-aide auth-msg">
-          <button type="button" class="auth-btn" id="essai-btn" onclick="essaiValider()"><span id="essai-btn-txt">Continuer</span></button>
-        </div>
-        <p class="auth-aide" style="text-align:center;margin-top:12px;">Pas de code ? <a href="https://argiqare.fr/#sortie" style="color:#2D5A27;font-weight:700;text-underline-offset:3px;">Être prévenu de la sortie</a></p>
-      </div>
       <div id="auth-etape-mail">
         <div class="auth-carte auth-accord">
           <div class="auth-carte-titre"><span class="auth-num" aria-hidden="true">1</span><span>Je découvre l'usage de mes données</span></div>
@@ -2323,14 +2314,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
   (function(){
     var u = null;
     try { u = (JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token')) || {}).user; } catch(e){}
-    if(!u || u.is_anonymous){
-      document.getElementById('screen-auth').style.display = 'flex';
-      var c = null; try { c = localStorage.getItem('argicare-essai'); } catch(e){}
-      if(!c){
-        document.getElementById('auth-etape-mail').style.display = 'none';
-        document.getElementById('auth-etape-essai').style.display = 'block';
-      }
-    }
+    if(!u || u.is_anonymous) document.getElementById('screen-auth').style.display = 'flex';
   })();
   </script>
   <!-- ══ FIN AUTH ══ -->
@@ -5516,7 +5500,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="cgu-article-body">
             Le traitement des données personnelles collectées par ArgiQare est régi par la Politique de Confidentialité accessible depuis Paramètres › Politique de confidentialité, conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et aux recommandations de la CNIL (délibération n° 2024-061 du 18 juillet 2024).<br><br>
             Le responsable du traitement des données est Adil Qsiyer, entrepreneur individuel, éditeur d'ArgiQare.<br><br>
-            Les données saisies par l'utilisateur sont enregistrées sur son appareil et copiées automatiquement chez Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Les photos et documents restent sur l'appareil. L'adresse e-mail, nécessaire à la connexion, est également conservée. Pendant la période d'essai, le code d'accès utilisé pour créer le compte est enregistré avec lui, afin de réserver l'application aux personnes invitées. Il est effacé avec le compte. Les e-mails de connexion sont envoyés par Brevo, également sous-traitant. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
+            Les données saisies par l'utilisateur sont enregistrées sur son appareil et copiées automatiquement chez Supabase Inc., sous-traitant au sens de l'article 28 du RGPD, sur une infrastructure située dans l'Union européenne. Les photos et documents restent sur l'appareil. L'adresse e-mail, nécessaire à la connexion, est également conservée. Les e-mails de connexion sont envoyés par Brevo, également sous-traitant. Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.
           </div>
         </div>
 
@@ -5895,7 +5879,6 @@ function _authErreur(error){
   const t = ((error && (error.code || '')) + ' ' + (error && error.message || '')).toLowerCase();
   if(t.includes('expired') || t.includes('invalid')) return 'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
   if(t.includes('rate') || t.includes('security purposes')) return 'Trop de demandes. Patientez quelques minutes avant de réessayer.';
-  if(t.includes('database error')) return "Aucun nouveau compte ne peut être créé avec ce code d'accès. Adressez-vous à la personne qui vous a invité.";
   if(t.includes('fetch') || t.includes('network')) return 'Pas de connexion internet. Vérifiez votre réseau puis réessayez.';
   return 'L\'envoi n\'a pas fonctionné. Réessayez dans quelques minutes.';
 }
@@ -5929,7 +5912,7 @@ async function authEnvoyerCode() {
   let error = null;
   try {
     if(!_initSupabase()) throw new Error('network');
-    ({ error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { code_essai: essaiCode() } } }));
+    ({ error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
   } catch(e){ error = e; }
   btn.disabled = false; txt.textContent = 'Recevoir le code';
   if (error) { authMessage('error', _authErreur(error)); return; }
@@ -5945,8 +5928,6 @@ async function authEnvoyerCode() {
   maj(); _authMinuteur = setInterval(maj, 1000);
 }
 function _authEtape(e){
-  if(e === 'mail' && ESSAI_FERME && !essaiCode()) e = 'essai';
-  document.getElementById('auth-etape-essai').style.display = e === 'essai' ? 'block' : 'none';
   document.getElementById('auth-etape-mail').style.display = e === 'mail' ? 'flex' : 'none';
   document.getElementById('auth-etape-code').style.display = e === 'code' ? 'block' : 'none';
   document.querySelectorAll('.auth-accord').forEach(x => { x.style.display = consentementValide() ? 'none' : ''; });
@@ -5956,85 +5937,6 @@ function _authEtape(e){
   majBoutonInstaller();
   authMessage('', '');
   document.getElementById('screen-auth').scrollTop = 0;
-  if(e === 'essai') essaiDepuisLien();
-}
-
-// ── Version d'essai : code d'acces ──
-// Le serveur refuse la creation d'un compte sans code valable (trigger controler_essai).
-// A la sortie publique : ESSAI_FERME = false ici, et essai_ferme = 'non' dans app_config.
-const ESSAI_FERME = true;
-function essaiCode(){ try { return localStorage.getItem('argicare-essai-fini') ? '' : localStorage.getItem('argicare-essai') || ''; } catch(e){ return ''; } }
-function _essaiNettoyer(v){ return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-async function _essaiEtat(code){
-  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/etat_essai', {
-    method: 'POST',
-    headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_code: code })
-  });
-  if(!r.ok) throw new Error('network');
-  return r.json();
-}
-async function essaiValider(){
-  const champ = document.getElementById('essai-code'), btn = document.getElementById('essai-btn'), txt = document.getElementById('essai-btn-txt');
-  if(btn.disabled) return;
-  const code = _essaiNettoyer(champ.value);
-  if(code.length !== 8){ authMessage('error', 'Le code comporte 8 lettres et chiffres.'); champ.focus(); return; }
-  btn.disabled = true; txt.textContent = 'Vérification…'; authMessage('', '');
-  let etat = '';
-  try { etat = await _essaiEtat(code); } catch(e){}
-  btn.disabled = false; txt.textContent = 'Continuer';
-  if(etat !== 'ok'){
-    authMessage('error', etat === 'fini' ? "Ce code n'est plus actif. Adressez-vous à la personne qui vous a invité."
-      : etat === 'inconnu' ? 'Ce code est incorrect. Vérifiez-le dans votre invitation.'
-      : 'La vérification n\'a pas fonctionné. Vérifiez votre connexion puis réessayez.');
-    return;
-  }
-  localStorage.setItem('argicare-essai', code);
-  localStorage.removeItem('argicare-essai-fini');
-  champ.value = '';
-  if(compteConnecte()){ document.getElementById('screen-auth').style.cssText = 'display:none;'; authMessage('', ''); }
-  else _authEtape('mail');
-}
-// Lien d'invitation : app.html#essai=XXXXXXXX
-let _essaiLien = '';
-(function(){
-  const m = /[#&]essai=([A-Za-z0-9-]{8,14})/.exec(location.hash);
-  if(!m) return;
-  _essaiLien = _essaiNettoyer(m[1]);
-  history.replaceState(null, '', location.pathname + location.search);
-})();
-function essaiDepuisLien(){
-  if(!_essaiLien) return;
-  document.getElementById('essai-code').value = _essaiLien;
-  _essaiLien = '';
-  essaiValider();
-}
-// Personne deja connectee : si son code a ete coupe, l'acces se ferme. Son dossier reste sur l'appareil.
-// Sans reseau ou en cas de panne du serveur, l'application reste ouverte.
-async function essaiControler(){
-  const code = localStorage.getItem('argicare-essai');
-  if(!ESSAI_FERME || !code || !compteConnecte()) return;
-  const ferme = !!localStorage.getItem('argicare-essai-fini');
-  if(ferme) essaiFermer();
-  if(!navigator.onLine) return;
-  let etat = '';
-  try { etat = await _essaiEtat(code); } catch(e){ return; }
-  if(etat === 'fini' || etat === 'inconnu'){
-    localStorage.setItem('argicare-essai-fini', '1');
-    if(!ferme) essaiFermer();
-  } else if(ferme && etat === 'ok'){
-    localStorage.removeItem('argicare-essai-fini');
-    document.getElementById('screen-auth').style.cssText = 'display:none;';
-  }
-}
-function essaiFermer(){
-  document.getElementById('auth-titre').textContent = "Votre période d'essai est terminée";
-  document.getElementById('auth-accroche').textContent = "Votre dossier n'a pas été effacé. Pour le récupérer ou le faire supprimer, écrivez à argiqare@gmail.com.";
-  document.getElementById('essai-aide').textContent = 'Si vous avez reçu un nouveau code, saisissez-le ici.';
-  const ecran = document.getElementById('screen-auth');
-  ecran.style.zIndex = '960'; // au-dessus des fenetres deja ouvertes (tutoriel, choix de fichier)
-  ecran.style.display = 'flex';
-  _authEtape('essai');
 }
 function authChangerMail(){
   _authEtape('mail');
@@ -6093,7 +5995,6 @@ document.addEventListener('keydown', e => {
   if(e.key !== 'Enter') return;
   if(e.target.id === 'auth-email') authEnvoyerCode();
   if(e.target.id === 'auth-code') authVerifierCode();
-  if(e.target.id === 'essai-code') essaiValider();
 });
 
 function authOpen() {
@@ -6138,7 +6039,7 @@ function entrerDansApp(){
   if(!compteConnecte()) authOpen();
   else if(tutoAProposer()){ openDashboard(); proposerTuto(); }
   else launchSplash();
-  if(compteConnecte()){ setTimeout(reprendreDepot, 600); setTimeout(essaiControler, localStorage.getItem('argicare-essai-fini') ? 0 : 1500); }
+  if(compteConnecte()) setTimeout(reprendreDepot, 600);
 }
 
 async function authLogout() {
@@ -11305,7 +11206,7 @@ window.addEventListener('beforeinstallprompt', function(e){
 function majBoutonInstaller(){
   const b = document.getElementById('auth-installer');
   if(!b) return;
-  const voir = !_isInstalled && (_isIOS || !!_pwaPrompt || _isSamsung) && document.getElementById('auth-etape-code').style.display === 'none' && !compteConnecte();
+  const voir = !_isInstalled && (_isIOS || !!_pwaPrompt || _isSamsung) && document.getElementById('auth-etape-mail').style.display !== 'none';
   b.style.display = voir ? '' : 'none';
   document.getElementById('auth-installer-note').style.display = voir && _isIOS ? '' : 'none';
 }
