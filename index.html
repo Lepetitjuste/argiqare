@@ -229,6 +229,14 @@
   .aussi h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
   .aussi p{font-size:16px;line-height:1.5;color:var(--ink2);margin-top:4px}
   @media(max-width:820px){.fx{grid-template-columns:1fr;gap:22px;margin-top:48px}.fx:nth-of-type(even) .fx-img{order:0}.fx-img{padding:20px 20px 0}.fx-img img{height:270px}.aussi{grid-template-columns:1fr;gap:24px}}
+  /* TEXTES OFFICIELS */
+  .textes{border-top:1px solid var(--line)}
+  .textes-g{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px;margin:36px auto 0;text-align:left}
+  .textes-g div{background:var(--grey);border-radius:var(--r);padding:28px}
+  .textes-g h3{font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+  .textes-g p{font-size:16px;line-height:1.5;color:var(--ink2);margin-top:8px}
+  .textes-n{font-size:15px;line-height:1.5;color:var(--ink2);max-width:40em;margin:24px auto 0}
+  @media(max-width:820px){.textes-g{grid-template-columns:1fr}.textes-g div{padding:24px}}
   /* INSTALLATION */
   .inst-actions{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
   .inst-btn{min-height:52px;padding:0 30px;border:0;border-radius:980px;background:var(--green);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
@@ -349,6 +357,18 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="sec textes" id="textes">
+  <div class="wrap">
+    <h2>Construite à partir<br><span class="m">des textes officiels.</span></h2>
+    <p class="sub">Le contenu d'ArgiQare s'appuie notamment sur les deux arrêtés du 24 janvier 2025 consacrés à l'expertise des sinistres liés au retrait-gonflement des argiles (RGA).</p>
+    <div class="textes-g">
+      <div><h3>Les documents pour l'expert</h3><p>Le premier arrêté fixe la liste des pièces et informations que l'assuré transmet à l'expert d'assurance.</p></div>
+      <div><h3>Le rapport d'expertise</h3><p>Le second définit le modèle de rapport utilisé par l'expert d'assurance.</p></div>
+    </div>
+    <p class="textes-n">ArgiQare est un outil indépendant. Il n'a été ni validé ni approuvé par l'administration.</p>
   </div>
 </section>
 
