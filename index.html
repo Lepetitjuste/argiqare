@@ -71,10 +71,11 @@
   h1 span{display:block;font-size:.72em;font-weight:700;line-height:1.15;margin-top:.35em;letter-spacing:-.025em}
   .hero .chapo{max-width:27em}
   .pour{margin-top:16px;font-weight:600;color:var(--vert);text-wrap:balance}
-  .hero-act{margin-top:28px}
+  .hero-act{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
   .hero-img{grid-column:2;grid-row:1/6;align-self:center;padding-bottom:48px}.hero-img img,.scene img{width:100%;border-radius:32px}
   .hero-f{margin-top:30px;padding-top:26px;border-top:1px solid var(--trait);scroll-margin-top:90px}
-  .quand{margin-bottom:14px}
+  .quand{margin-top:14px;font-size:16px;color:var(--gris)}
+  .btn.sec-b{background:none;border:1.5px solid var(--vert);color:var(--vert)}.btn.sec-b:hover{background:#fff}
   .cadre{font-size:15px;line-height:1.5;color:var(--gris);margin:20px 0 48px;max-width:38em}
   /* formulaire */
   .sortie form{display:flex;gap:10px;max-width:460px}
@@ -169,7 +170,7 @@
   <div class="nav-links"><a href="#demo">L'application</a><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#confiance">Confiance</a></div>
   <div class="nav-d">
     <button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som"><span aria-hidden="true"></span>Sommaire</button>
-    <a class="btn" href="#sortie">Me prévenir</a>
+    <a class="btn sec-b" href="#prevenir">Me prévenir</a>
   </div>
 </div>
 <div class="som" id="som" hidden><div class="wrap"><ol>
@@ -194,21 +195,10 @@
     <p class="chapo">ArgiQare vous accompagne à chaque étape pour vous repérer dans les démarches, organiser vos documents et préparer votre dossier.</p>
     <p class="pour">Pour les particuliers, et pour les communes qui les accompagnent.</p>
     <p class="nuance">ArgiQare facilite la gestion de votre dossier, sans garantir une prise en charge. <a href="#savoir">À savoir avant de commencer</a></p>
-    <p class="hero-act"><a class="btn" href="#demo">Découvrir l'application</a></p>
+    <p class="hero-act"><a class="btn" href="#demo">Découvrir l'application</a><a class="btn sec-b" href="#prevenir">Me prévenir à la sortie</a></p>
+    <p class="quand">Lancement prévu sur Android et iPhone à l'été&nbsp;2027.</p>
   </div>
-  <div class="hero-img"><img src="ecrans/scene-dossier.webp" width="1200" height="1140" alt="ArgiQare sur un téléphone, à l'onglet Mon Dossier, devant les pages du dossier de synthèse en PDF"></div>
-  <div class="hero-f" id="sortie">
-    <p class="quand"><b>Recevez un e-mail à sa sortie.</b> Lancement prévu sur Android et iPhone à l'été&nbsp;2027.</p>
-    <div class="sortie">
-        <form novalidate>
-          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="info-haut">
-          <input type="text" class="piege" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit">Me prévenir</button>
-        </form>
-        <p class="sortie-msg" role="status"></p>
-        <p class="sortie-info" id="info-haut">En validant, vous acceptez de recevoir un e&#8209;mail de confirmation, puis un e&#8209;mail à la sortie de l'application. Votre adresse ne sert qu'à cela. <a href="#donnees">Vos&nbsp;données</a></p>
-      </div>
-  </div>
+  <div class="hero-img"><img src="ecrans/scene-synthese.webp" width="1200" height="1248" alt="L'onglet Mon Dossier sur un téléphone, devant la page de garde du PDF. La carte du dossier de synthèse est agrandie."></div>
   <p class="cadre">Outil d'organisation et d'information, sans valeur juridique. Il ne remplace pas un professionnel. <a href="#limites">Ce que fait ArgiQare et ses limites</a></p>
 </div></header>
 
@@ -236,7 +226,7 @@
 <section class="sec ivoire" id="solution"><div class="wrap">
   <div class="scene"><div><h2>ArgiQare vous accompagne.</h2>
   <p class="chapo">Du constat de la fissure à la remise d'un avis par un professionnel, un parcours clair pour savoir où vous en êtes à chaque étape.</p></div>
-  <img src="ecrans/scene-parcours.webp" width="1200" height="1140" loading="lazy" alt="Deux téléphones montrant le tableau de bord et l'étape d'observation d'une fissure"></div>
+  <img src="ecrans/scene-question.webp" width="1200" height="1248" loading="lazy" alt="L'étape 1 sur un téléphone. Une question est agrandie : J'ai observé des fissures, avec les réponses Oui, Non et Bloqué."></div>
   <ol class="trois">
     <li><h3>Décrivez votre situation</h3><p>Répondez à des questions simples, photographiez les fissures et notez les informations importantes sur votre maison.</p></li>
     <li><h3>Avancez dans vos démarches</h3><p>Suivez un parcours adapté à votre situation, avec les informations utiles et les documents à préparer.</p></li>
@@ -373,7 +363,7 @@
     if(q){
       history.replaceState(null,'',location.pathname);
       f.hidden=true;info.hidden=true;
-      document.getElementById('sortie').scrollIntoView({block:'center',behavior:'instant'});
+      document.getElementById('prevenir').scrollIntoView({block:'center',behavior:'instant'});
       var rate="La demande n'a pas fonctionné. Vérifiez votre connexion et rouvrez le lien de l'e-mail.";
       if(q[1].toLowerCase()==='confirmer'){
         r.textContent='Un instant…';
