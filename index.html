@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Préparer son dossier à un éventuel sinistre lié au retrait-gonflement des argiles reconnu par un arrêté de catastrophe naturelle</title>
-<meta name="description" content="Fissures sur votre maison ? ArgiQare vous accompagne, du constat à la remise d'un avis par un professionnel : parcours guidé, photos, glossaire, dossier PDF.">
+<title>Fissures et sécheresse : préparer son dossier | ArgiQare</title>
+<meta name="description" content="Fissures liées au retrait-gonflement des argiles ? ArgiQare vous accompagne, du constat à l'avis d'un professionnel : parcours guidé, photos, dossier PDF.">
 <meta name="theme-color" content="#f2f0e9">
 <!-- Installation retiree jusqu'a la sortie. Section, tutoriel en images et manifeste : voir la version 92dbda7 dans l'historique. -->
 <link rel="icon" href="icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ArgiQare">
 <link rel="canonical" href="https://argiqare.fr/">
-<meta property="og:title" content="Préparer son dossier à un éventuel sinistre lié au retrait-gonflement des argiles reconnu par un arrêté de catastrophe naturelle">
+<meta property="og:title" content="Fissures et sécheresse : préparer son dossier | ArgiQare">
 <meta property="og:description" content="Du constat de la fissure à la remise d'un avis par un professionnel : un parcours guidé, à votre rythme.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr/">
@@ -46,11 +46,20 @@
   .btn:hover{background:#0e2b28}
   :focus-visible{outline:3px solid var(--sable);outline-offset:3px}
   /* menu */
-  nav{position:sticky;top:0;z-index:20;background:rgba(242,240,233,.94);border-bottom:1px solid var(--trait)}
+  nav{position:sticky;top:0;z-index:20;background:var(--ivoire);border-bottom:1px solid var(--trait)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:58px}
   .brand{font-family:'Manrope',sans-serif;font-size:25px;font-weight:700;letter-spacing:-.03em;color:var(--vert);text-decoration:none}.brand b{color:#a8741c;font-weight:800}
   .nav-links{display:flex;gap:30px}.nav-links a{font-size:15px;font-weight:500;text-decoration:none}.nav-links a:hover{text-decoration:underline}
   .nav .btn{min-height:42px;padding:0 18px;font-size:15px;border-radius:12px}
+  .nav-d{display:flex;align-items:center;gap:10px}
+  .som-b{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px;border:1.5px solid var(--vert);border-radius:12px;background:none;color:var(--vert);font:600 15px 'Inter',sans-serif;cursor:pointer}
+  .som-b span{width:15px;height:11px;border-top:2px solid;border-bottom:2px solid;position:relative}.som-b span::after{content:"";position:absolute;left:0;right:0;top:2.5px;border-top:2px solid}
+  .som{position:absolute;left:0;right:0;top:100%;background:var(--ivoire);border-bottom:1px solid var(--trait);box-shadow:0 24px 40px -24px rgba(10,30,28,.4);max-height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain}
+  .som[hidden]{display:none}
+  .som ol{list-style:none;columns:3;column-gap:32px;padding:18px 0 24px}
+  .som a{display:flex;align-items:center;min-height:48px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--trait);break-inside:avoid}.som a:hover{text-decoration:underline}
+  .bloc.teinte{background:var(--ivoire)}.teinte p{color:var(--gris);margin-top:8px}
+  .ecrire{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:22px}.ecrire span{color:var(--gris)}
   /* telephone */
   .tel{width:100%;max-width:300px;margin:0 auto;padding:9px;border-radius:44px;background:#101917;box-shadow:0 0 0 1.5px #3c4b48,0 30px 60px -28px rgba(10,30,28,.6)}
   .tel img{width:100%;border-radius:35px}
@@ -129,7 +138,8 @@
   .fnote{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--trait)}.fnote b{color:var(--vert)}
   .frow{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
   @media(max-width:860px){
-    .sec,.final{padding:56px 0}.nav-links{display:none}
+    .sec,.final{padding:56px 0}.nav-links{display:none}.som ol{columns:1;padding:6px 0 16px}
+    .nav{padding:0 16px}.nav-d{gap:8px}.nav .btn,.som-b{padding:0 12px;font-size:14.5px}
     .hero-g{display:block;padding-top:30px}.hero-img{height:330px;margin-top:28px;padding:24px 24px 0;border-radius:28px}.hero-img .tel{max-width:250px}
     .hero-act .btn{width:100%}.hero-act{margin-top:22px}.hero-f{border-top:0;padding-top:0}.cadre{margin-bottom:40px}
     .quatre{grid-template-columns:1fr 1fr;gap:24px 18px;margin-top:30px}.quatre h3{font-size:17.5px}
@@ -142,6 +152,7 @@
     .deux,.ref{grid-template-columns:1fr;gap:12px}.bloc{padding:22px}.deux{margin-top:28px}.st{margin-top:44px}
     dl div{grid-template-columns:1fr;padding:13px 0}
   }
+  @media(max-width:359px){.som-b span{display:none}.brand{font-size:21px}.nav .btn,.som-b{padding:0 9px;font-size:13.5px}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -149,8 +160,25 @@
 <nav><div class="wrap nav">
   <a class="brand" href="#haut" aria-label="ArgiQare, haut de page">argi<b>Q</b>are</a>
   <div class="nav-links"><a href="#demo">L'application</a><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#confiance">Confiance</a></div>
-  <a class="btn" href="#sortie">Me prévenir</a>
-</div></nav>
+  <div class="nav-d">
+    <button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som"><span aria-hidden="true"></span>Sommaire</button>
+    <a class="btn" href="#sortie">Me prévenir</a>
+  </div>
+</div>
+<div class="som" id="som" hidden><div class="wrap"><ol>
+  <li><a href="#probleme">Les difficultés</a></li>
+  <li><a href="#solution">Ce qu'apporte ArgiQare</a></li>
+  <li><a href="#demo">L'application en images</a></li>
+  <li><a href="#outils">Les outils</a></li>
+  <li><a href="#parcours">Votre situation</a></li>
+  <li><a href="#dossier">Le dossier de synthèse</a></li>
+  <li><a href="#limites">Ce que fait ArgiQare et ses limites</a></li>
+  <li><a href="#donnees">Vos données</a></li>
+  <li><a href="#textes">Le cadre réglementaire</a></li>
+  <li><a href="#auteur">Qui a créé ArgiQare&nbsp;?</a></li>
+  <li><a href="#pros">Communes et courtiers</a></li>
+  <li><a href="#prevenir">Être informé du lancement</a></li>
+</ol></div></div></nav>
 
 <header class="hero" id="haut"><div class="wrap hero-g">
   <h1>Des fissures dans votre maison&nbsp;? <span>Ne restez pas seul face aux démarches.</span></h1>
@@ -269,6 +297,16 @@
   </div>
 </div></section>
 
+<section class="sec" id="pros"><div class="wrap">
+  <h2>Vous accompagnez des sinistrés&nbsp;?</h2>
+  <div class="deux">
+    <div class="bloc teinte"><h3>Communes</h3><p>Orientez vos habitants vers un outil qui les aide à s'informer et à réunir leurs documents.</p></div>
+    <div class="bloc teinte"><h3>Courtiers</h3><p>Proposez à vos clients un moyen simple de préparer un dossier clair et ordonné.</p></div>
+  </div>
+  <p class="fin">ArgiQare reste indépendant. Ni la commune ni le courtier n'ont accès aux dossiers&nbsp;: chaque personne choisit à qui elle envoie le sien.</p>
+  <p class="ecrire"><a class="btn" href="mailto:argiqare@gmail.com?subject=ArgiQare%20%3A%20demande%20d%27information">Nous écrire</a> <span>argiqare@gmail.com</span></p>
+</div></section>
+
 <section class="final" id="prevenir"><div class="wrap">
   <h2>Soyez informé du lancement d'ArgiQare.</h2>
   <p class="chapo">Un message le jour où l'application sera disponible sur Android et iPhone. Lancement prévu à l'été&nbsp;2027.</p>
@@ -360,6 +398,15 @@
   })();
 </script>
 <script>
+  // Sommaire
+  (function(){
+    var b=document.getElementById('som-b'),s=document.getElementById('som');
+    function etat(o){s.hidden=!o;b.setAttribute('aria-expanded',o);}
+    b.addEventListener('click',function(){etat(s.hidden);});
+    s.addEventListener('click',function(e){if(e.target.closest('a'))etat(false);});
+    document.addEventListener('click',function(e){if(!e.target.closest('nav'))etat(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!s.hidden){etat(false);b.focus();}});
+  })();
   // Defilement des ecrans
   (function(){
     var r=document.getElementById('rail');
