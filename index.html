@@ -65,14 +65,14 @@
   .tel img{width:100%;border-radius:35px}
   /* accroche */
   .hero{background:var(--ivoire);overflow:hidden}
-  .hero-g{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:56px;padding-top:64px}
+  .hero-g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:52px;padding-top:64px}
   .hero-g>*{grid-column:1}
   h1{font-size:clamp(34px,4.7vw,56px);font-weight:800;line-height:1.06;letter-spacing:-.035em}
   h1 span{display:block;font-size:.72em;font-weight:700;line-height:1.15;margin-top:.35em;letter-spacing:-.025em}
   .hero .chapo{max-width:27em}
   .pour{margin-top:16px;font-weight:600;color:var(--vert);text-wrap:balance}
   .hero-act{margin-top:28px}
-  .hero-img{grid-column:2;grid-row:1/6;align-self:end;position:relative;padding:36px 36px 0;height:670px;overflow:hidden;border-radius:36px 36px 0 0;background:var(--doux)}
+  .hero-img{grid-column:2;grid-row:1/6;align-self:center;padding-bottom:48px}.hero-img img,.scene img{width:100%;border-radius:32px}
   .hero-f{margin-top:30px;padding-top:26px;border-top:1px solid var(--trait);scroll-margin-top:90px}
   .quand{margin-bottom:14px}
   .cadre{font-size:15px;line-height:1.5;color:var(--gris);margin:20px 0 48px;max-width:38em}
@@ -94,6 +94,7 @@
   .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;list-style:none;counter-reset:n}
   .trois li{counter-increment:n;background:#fff;border-radius:var(--r);padding:28px}
   .trois li::before{content:counter(n);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--vert);color:#fff;font:700 19px 'Manrope',sans-serif;margin-bottom:18px}
+  .scene{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
   /* demonstration */
   .demo{background:var(--vert);color:#dfe9e6}
   .demo h2,.demo h3{color:#fff}.demo .chapo{color:#c9d8d4}
@@ -128,6 +129,7 @@
   .ref p{color:var(--gris);font-size:16px;margin:8px 0 12px}.ref h4{font:700 18px/1.3 'Manrope',sans-serif;color:var(--vert)}
   .ref a{font-weight:600;font-size:16px}
   .bio{font-size:19px;color:var(--gris);max-width:36em;margin-top:14px}.bio b{color:var(--vert)}
+  .lk a{display:inline-flex;align-items:center;min-height:48px;margin-top:18px;padding:0 20px;border:1.5px solid var(--vert);border-radius:14px;font-weight:600;text-decoration:none}.lk a:hover{background:#fff}
   /* inscription */
   .final{background:var(--vert);color:#dfe9e6;padding:84px 0}
   .final h2{color:#fff}.final .chapo{color:#c9d8d4;margin-bottom:26px}
@@ -139,9 +141,10 @@
   @media(max-width:860px){
     .sec,.final{padding:56px 0}.nav-links{display:none}.som ol{columns:1;padding:6px 0 16px}
     .nav{padding:0 16px}.nav-d{gap:8px}.nav .btn,.som-b{padding:0 12px;font-size:14.5px}
-    .hero-g{display:block;padding-top:30px}.hero-img{height:330px;margin-top:28px;padding:24px 24px 0;border-radius:28px}.hero-img .tel{max-width:250px}
+    .hero-g{display:block;padding-top:30px}.hero-img{margin-top:28px;padding:0}.hero-img img,.scene img{border-radius:24px}
     .hero-act .btn{width:100%}.hero-act{margin-top:22px}.hero-f{border-top:0;padding-top:0}.cadre{margin-bottom:40px}
     .quatre{grid-template-columns:1fr 1fr;gap:24px 18px;margin-top:30px}.quatre h3{font-size:17.5px}
+    .scene{grid-template-columns:1fr;gap:26px}
     .trois,.profils{grid-template-columns:1fr;gap:12px;margin-top:28px}
     .trois li{display:grid;grid-template-columns:42px 1fr;column-gap:16px;padding:22px}.trois li::before{grid-row:1/3;margin:0}
     .profils div{padding:22px}.profils b{margin-bottom:10px}
@@ -186,7 +189,7 @@
     <p class="pour">Pour les particuliers, et pour les communes qui les accompagnent.</p>
     <p class="hero-act"><a class="btn" href="#demo">Découvrir l'application</a></p>
   </div>
-  <div class="hero-img"><div class="tel"><img src="ecrans/accueil.webp" width="600" height="1298" alt="Écran d'accueil d'ArgiQare : la situation de l'assuré et la prochaine étape"></div></div>
+  <div class="hero-img"><img src="ecrans/scene-dossier.webp" width="1200" height="1140" alt="ArgiQare sur un téléphone, à l'onglet Mon Dossier, devant les pages du dossier de synthèse en PDF"></div>
   <div class="hero-f" id="sortie">
     <p class="quand"><b>Recevez un e-mail à sa sortie.</b> Lancement prévu sur Android et iPhone à l'été&nbsp;2027.</p>
     <div class="sortie">
@@ -214,8 +217,9 @@
 </div></section>
 
 <section class="sec ivoire" id="solution"><div class="wrap">
-  <h2>ArgiQare vous accompagne.</h2>
-  <p class="chapo">Du constat de la fissure à la remise d'un avis par un professionnel, un parcours clair pour savoir où vous en êtes à chaque étape.</p>
+  <div class="scene"><div><h2>ArgiQare vous accompagne.</h2>
+  <p class="chapo">Du constat de la fissure à la remise d'un avis par un professionnel, un parcours clair pour savoir où vous en êtes à chaque étape.</p></div>
+  <img src="ecrans/scene-parcours.webp" width="1200" height="1140" loading="lazy" alt="Deux téléphones montrant le tableau de bord et l'étape d'observation d'une fissure"></div>
   <ol class="trois">
     <li><h3>Décrivez votre situation</h3><p>Répondez à des questions simples, photographiez les fissures et notez les informations importantes sur votre maison.</p></li>
     <li><h3>Avancez dans vos démarches</h3><p>Suivez un parcours adapté à votre situation, avec les informations utiles et les documents à préparer.</p></li>
@@ -293,6 +297,7 @@
 
   <div class="st" id="auteur"><h3>Qui a créé ArgiQare&nbsp;?</h3>
     <p class="bio">Je m'appelle <b>Adil Qsiyer</b>. Titulaire d'un master 2 en droit des assurances, j'ai travaillé dans l'assurance, notamment sur le régime des catastrophes naturelles (Cat&nbsp;Nat). J'ai créé ArgiQare à titre indépendant, pour aider chacun à comprendre les démarches et à réunir son dossier.</p>
+    <p class="lk"><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p>
   </div>
 </div></section>
 
