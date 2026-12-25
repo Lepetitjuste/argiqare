@@ -250,23 +250,32 @@ window.addEventListener('resize', corrigerBas);
 document.addEventListener('DOMContentLoaded', () => { corrigerBas(); setTimeout(corrigerBas, 800); });
 
 // ── Ajouter un fichier : appareil photo, galerie ou document ──
-// Android n'ouvre que la galerie. Sur iPhone, le systeme propose deja les trois choix.
+// Android n'ouvre que la galerie. Sur iPhone, le second bouton ouvre le menu du systeme.
 let _choixFait = false;
 function choixFichierUtile(){
-  return !/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
+  return matchMedia('(pointer: coarse)').matches;
 }
+// Date du jour (heure du telephone) si la photo vient d'etre prise depuis l'app, sinon vide :
+// pour une image de la galerie, la date reelle n'est pas connue de facon fiable.
+function dateSiCamera(input){
+  if(!input.hasAttribute('capture')) return '';
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dateLisible(iso){ return iso ? iso.split('-').reverse().join('/') : ''; }
 function fermerChoixFichier(){ const o = document.getElementById('choix-fichier'); if(o) o.remove(); }
 function ouvrirChoixFichier(input){
   fermerChoixFichier();
   if(!input.dataset.accept) input.dataset.accept = input.accept;
-  const doc = /pdf/i.test(input.dataset.accept);
+  const doc = /pdf/i.test(input.dataset.accept), ios = /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent);
   const o = document.createElement('div');
   o.id = 'choix-fichier'; o.className = 'choix-fichier';
   o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'choix-fichier-titre');
   o.innerHTML = '<div><h2 id="choix-fichier-titre">' + (doc ? 'Ajouter une photo ou un document' : 'Ajouter une photo') + '</h2>'
     + '<button type="button" data-f="camera"><span aria-hidden="true">📷</span>Prendre une photo</button>'
-    + '<button type="button" data-f="galerie"><span aria-hidden="true">🖼️</span>Choisir dans la galerie</button>'
-    + (doc ? '<button type="button" data-f="doc"><span aria-hidden="true">📄</span>Choisir un document (PDF)</button>' : '')
+    + (ios ? '<button type="button" data-f="tout"><span aria-hidden="true">🖼️</span>' + (doc ? 'Choisir une photo ou un fichier' : 'Choisir une photo existante') + '</button>'
+           : '<button type="button" data-f="galerie"><span aria-hidden="true">🖼️</span>Choisir dans la galerie</button>')
+    + (doc && !ios ? '<button type="button" data-f="doc"><span aria-hidden="true">📄</span>Choisir un document (PDF)</button>' : '')
     + '<button type="button" class="annuler">Annuler</button></div>';
   ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
   o.addEventListener('click', e => {
@@ -275,7 +284,7 @@ function ouvrirChoixFichier(input){
     fermerChoixFichier();
     const f = b && b.dataset.f;
     if(!f) return;
-    input.accept = f === 'doc' ? 'application/pdf' : 'image/*';
+    input.accept = f === 'doc' ? 'application/pdf' : f === 'tout' ? input.dataset.accept : 'image/*';
     if(f === 'camera') input.setAttribute('capture', 'environment'); else input.removeAttribute('capture');
     _choixFait = true;
     try { input.click(); } finally { _choixFait = false; }
@@ -352,7 +361,7 @@ async function restaurerPieces(){
     const p = vals[i], id = cle.slice(cle.indexOf(':') + 1);
     if(!p || !p.data) return;
     if(cle.indexOf('etape:') === 0){ if(!diagUploads[id]){ diagUploads[id] = p; afficherUpload(id, p.name); } }
-    else if(cle.indexOf('face:') === 0) afficherFace(id, p.data);
+    else if(cle.indexOf('face:') === 0) afficherFace(id, p.data, p.priseLe);
     else if(cle === 'plan' && !planFile){ planFile = p; _afficherFichier('plan-upload', 'plan-fname', p.name, 'removePlanFile(event)');
       const b = document.getElementById('plan-add-btn'); if(b) b.style.display = 'block'; }
     else if(cle === 'plan2' && !planFile2){ planFile2 = p; showSlot2('plan', 'main'); _afficherFichier('plan-upload2', 'plan-fname2', p.name, 'removePlanFile2(event)'); }
@@ -374,10 +383,10 @@ function afficherUpload(uid, nom){
   if(p) p.style.display = 'flex';
   if(n) n.textContent = nom;
 }
-function afficherFace(face, d){
+function afficherFace(face, d, prise){
   const img = document.getElementById('img-' + face);
   if(!img) return;
-  img.src = d; img.style.display = 'block';
+  img.src = d; img.style.display = 'block'; img.dataset.prise = prise || '';
   document.getElementById('prev-' + face).querySelector('.face-placeholder').style.display = 'none';
   document.getElementById('face-' + face).classList.add('has-photo');
 }
@@ -7285,14 +7294,14 @@ function removeDiagFile2(n,e){
 let planFile2 = null;
 function planFileSelected2(input){
   if(!input.files.length) return;
-  const f0=input.files[0];
+  const f0=input.files[0], prise=dateSiCamera(input);
   const fname=input.files[0].name;
   const fn=document.getElementById('plan-fname2');
   const z=document.getElementById('plan-upload2');
   z.classList.add('filled');
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile2(event)">✕</button>';
-  lireFichier(f0,d=>{planFile2={name:fname,data:d,type:f0.type};garderPiece('plan2',planFile2);});
+  lireFichier(f0,d=>{planFile2={name:fname,data:d,type:f0.type,priseLe:prise};garderPiece('plan2',planFile2);});
 }
 function removePlanFile2(e){
   e.stopPropagation();
@@ -7330,14 +7339,14 @@ function removeEnvironPhoto(key, e){
 let planFile = null;
 function planFileSelected(input){
   if(!input.files.length)return;
-  const f0=input.files[0];
+  const f0=input.files[0], prise=dateSiCamera(input);
   const fname=input.files[0].name;
   const z=document.getElementById('plan-upload');
   const fn=document.getElementById('plan-fname');
   z.classList.add('filled');
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile(event)">✕</button>';
-  lireFichier(f0,d=>{planFile={name:fname,data:d,type:f0.type};garderPiece('plan',planFile);});
+  lireFichier(f0,d=>{planFile={name:fname,data:d,type:f0.type,priseLe:prise};garderPiece('plan',planFile);});
   showToast('📐 Plan joint : '+fname);
   const addBtn=document.getElementById('plan-add-btn');
   if(addBtn) addBtn.style.display='block';
@@ -7397,7 +7406,7 @@ function argiShrink(dataUrl, mime, cb){
 }
 function loadPhoto(input){
   if(!input.files.length) return;
-  const f0 = input.files[0];
+  const f0 = input.files[0], prise = dateSiCamera(input);
   lireFichier(f0, dataUrl => {
       document.getElementById('photo-img').src = dataUrl;
       document.getElementById('photo-preview').classList.add('has-photo');
@@ -7406,6 +7415,7 @@ function loadPhoto(input){
         localStorage.setItem('argicare-photo-maison', dataUrl);
         localStorage.setItem('argicare-photo-maison-name', f0.name || 'Photo du bien');
         localStorage.setItem('argicare-photo-maison-date', new Date().toISOString());
+        localStorage.setItem('argicare-photo-maison-prise', prise);
       } catch(err) { pieceNonGardee(err); }
       finDepot();
   });
@@ -7418,6 +7428,7 @@ function deletePhoto(){
   localStorage.removeItem('argicare-photo-maison');
   localStorage.removeItem('argicare-photo-maison-name');
   localStorage.removeItem('argicare-photo-maison-date');
+  localStorage.removeItem('argicare-photo-maison-prise');
 }
 
 let _leafletLoaded = false;
@@ -7626,10 +7637,10 @@ function fileSelected(n,input){if(!input.files.length)return;const fname=input.f
 function removeFile(n,e){e.stopPropagation();document.getElementById('file-'+n).value='';document.getElementById('upload-'+n).classList.remove('filled');document.getElementById('fname-'+n).style.display='none';document.getElementById('piece-'+n).classList.remove('has-file');delete annexeFiles[n];}
 function loadFacePhoto(face, input){
   if(!input.files.length) return;
-  const f = input.files[0];
+  const f = input.files[0], prise = dateSiCamera(input);
   lireFichier(f, d => {
-    afficherFace(face, d);
-    garderPiece('face:' + face, { name: f.name, data: d, type: f.type });
+    afficherFace(face, d, prise);
+    garderPiece('face:' + face, { name: f.name, data: d, type: f.type, priseLe: prise });
   });
 }
 function shareVia(canal){showToast('📤 Partage via '+canal+' en cours…');}
@@ -8014,8 +8025,8 @@ function generatePDF(opts){
     const sfiles=[];
     step.querySelectorAll('input[type=file]').forEach(fi=>{
       const id=fi.id||'';
-      if(id.indexOf('upload-input-')===0){const uid=id.slice(13);const up=(typeof diagUploads!=='undefined')?diagUploads[uid]:null;if(up){const isImg=up.type&&up.type.indexOf('image/')===0;sfiles.push({label:(UPLBL[uid]||uid),name:up.name||'fichier',img:isImg?up.data:null});}}
-      else if(id.indexOf('file-face-')===0){const face=id.slice(10);const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)sfiles.push({label:'Photo de façade '+face,name:'facade_'+face+'.jpg',img:img.src});}
+      if(id.indexOf('upload-input-')===0){const uid=id.slice(13);const up=(typeof diagUploads!=='undefined')?diagUploads[uid]:null;if(up){const isImg=up.type&&up.type.indexOf('image/')===0;sfiles.push({label:(UPLBL[uid]||uid),name:up.name||'fichier',img:isImg?up.data:null,prise:up.priseLe});}}
+      else if(id.indexOf('file-face-')===0){const face=id.slice(10);const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)sfiles.push({label:'Photo de façade '+face,name:'facade_'+face+'.jpg',img:img.src,prise:img.dataset.prise});}
     });
     if(!rows.length&&!sfiles.length)return;
     parcoursVide=false;
@@ -8035,7 +8046,7 @@ function generatePDF(opts){
     });
     const imgs=sfiles.filter(f=>f.img), docf=sfiles.filter(f=>!f.img);
     docf.forEach(f=>{noteLine('Pièce jointe : '+f.label+" — "+f.name);});
-    if(imgs.length){const nn=Math.min(2,imgs.length);const gap=5,availW=W-MR-TX;const pw2=(nn===2)?((availW-gap)/2):Math.min(70,availW);const maxH=44;ensureP(maxH+10);let ix=TX;imgs.slice(0,nn).forEach(f=>{try{const p=doc.getImageProperties(f.img);let w=pw2,h=w*p.height/p.width;if(h>maxH){h=maxH;w=h*p.width/p.height;}doc.addImage(f.img,p.fileType||'JPEG',ix,y3,w,h);doc.setDrawColor(...LN);doc.setLineWidth(0.3);doc.rect(ix,y3,w,h,'D');doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(doc.splitTextToSize(f.label,pw2)[0],ix,y3+maxH+4);}catch(e){}ix+=pw2+gap;});y3+=maxH+10;}
+    if(imgs.length){const nn=Math.min(2,imgs.length);const gap=5,availW=W-MR-TX;const pw2=(nn===2)?((availW-gap)/2):Math.min(70,availW);const maxH=44;ensureP(maxH+10);let ix=TX;imgs.slice(0,nn).forEach(f=>{try{const p=doc.getImageProperties(f.img);let w=pw2,h=w*p.height/p.width;if(h>maxH){h=maxH;w=h*p.width/p.height;}doc.addImage(f.img,p.fileType||'JPEG',ix,y3,w,h);doc.setDrawColor(...LN);doc.setLineWidth(0.3);doc.rect(ix,y3,w,h,'D');doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);if(f.prise){doc.setFontSize(8);doc.setTextColor(...INK);doc.text(dateLisible(f.prise),ix,y3+h+4);doc.setFontSize(7);doc.setTextColor(...GY);}doc.text(doc.splitTextToSize(f.label,pw2)[0],ix,y3+(f.prise?h+7.5:maxH+4));}catch(e){}ix+=pw2+gap;});y3+=maxH+10;}
     stepSep();
   });
   if(parcoursVide){doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(...GY);doc.text("Aucune information de parcours renseignée pour le moment.",ML,y3+2);doc.setFont('helvetica','normal');}
@@ -8047,8 +8058,8 @@ function generatePDF(opts){
   if(typeof diagUploads!=='undefined')for(const k in diagUploads){if(diagUploads[k])afiles.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]});}
   if(typeof planFile!=='undefined'&&planFile)afiles.push({cat:'Plan',label:'Plan de la maison',f:planFile});
   if(typeof planFile2!=='undefined'&&planFile2)afiles.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
-  ['nord','sud','est','ouest'].forEach(face=>{const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg'}});});
-  if(photoDataUrl)afiles.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg'}});
+  ['nord','sud','est','ouest'].forEach(face=>{const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg',priseLe:img.dataset.prise}});});
+  if(photoDataUrl)afiles.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg',priseLe:localStorage.getItem('argicare-photo-maison-prise')}});
 
   let y4=newInner('3 — Annexes');pageOf.annexes=doc.internal.getNumberOfPages();y4=sectionHead('3','Annexes',"Pièces justificatives jointes au dossier.");
   doc.setFillColor(...VLt);doc.rect(ML,y4-5,CW,9,'F');doc.setFillColor(...OR);doc.rect(ML,y4-5,1.8,9,'F');doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text(afiles.length+" pièce"+(afiles.length>1?'s':'')+" jointe"+(afiles.length>1?'s':''),ML+6,y4+0.6);y4+=15;
@@ -8067,7 +8078,7 @@ function generatePDF(opts){
     let yy=newInner('3 — Annexes');
     doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text(clean(it.label),ML,yy);
     doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text("["+it.cat+"]  "+clean(it.f.name||'—'),ML,yy+5);
-    try{const p=doc.getImageProperties(it.f.data);const maxW=CW,maxH=200;let w=maxW,h=w*p.height/p.width;if(h>maxH){h=maxH;w=h*p.width/p.height;}doc.addImage(it.f.data,p.fileType||'JPEG',ML+(CW-w)/2,yy+10,w,h);}catch(e){doc.setFontSize(8);doc.setTextColor(...GY);doc.text("(aperçu indisponible)",ML,yy+16);}
+    try{const p=doc.getImageProperties(it.f.data);const maxW=CW,maxH=200;let w=maxW,h=w*p.height/p.width;if(h>maxH){h=maxH;w=h*p.width/p.height;}doc.addImage(it.f.data,p.fileType||'JPEG',ML+(CW-w)/2,yy+10,w,h);if(it.f.priseLe){doc.setFontSize(10);doc.setTextColor(...INK);doc.text(dateLisible(it.f.priseLe),ML+CW/2,yy+16+h,{align:'center'});}}catch(e){doc.setFontSize(8);doc.setTextColor(...GY);doc.text("(aperçu indisponible)",ML,yy+16);}
   });
 
   // ---- TOC (2e passe : n° de page) ----
@@ -8672,7 +8683,7 @@ function previewDossierContent(){
           <div style="font-size:${F(10)};font-weight:800;color:${VD};margin-top:${P(0.5)};line-height:1.25;">${esc(profilTitle)}</div>
           ${contratLine?`<div style="font-size:${F(6.5)};font-weight:700;color:${GY};margin-top:${P(4)};letter-spacing:1px;">CONTRAT</div><div style="font-size:${F(8.5)};color:${BK};margin-top:${P(0.5)};">${esc(contratLine)}</div>`:''}
         </div>
-        ${photoDataUrl?`<div style="margin-top:${P(6)};"><img src="${photoDataUrl}" alt="Photo du bien assuré" style="width:${P(58)};max-width:60%;border:1px solid ${LN};display:block;"></div>`:''}
+        ${photoDataUrl?`<div style="margin-top:${P(6)};"><img src="${photoDataUrl}" alt="Photo du bien assuré" style="width:${P(58)};max-width:60%;border:1px solid ${LN};display:block;">${localStorage.getItem('argicare-photo-maison-prise')?`<div style="font-size:${F(8)};color:${BK};margin-top:3px;">${dateLisible(localStorage.getItem('argicare-photo-maison-prise'))}</div>`:''}</div>`:''}
         <div style="margin-top:${P(7)};">
           <div style="display:flex;align-items:center;gap:${P(2)};margin-bottom:${P(2)};"><span style="width:${Math.round(2.5*S)}px;height:${F(11)};background:${OR};"></span><span style="font-size:${F(11)};font-weight:800;color:${VD};">Sommaire</span></div>
           ${[['1','Ma Maison — Informations sur le bien'],['2','Mon Parcours — Démarches réalisées'],['3','Annexes — Pièces & photos']].map(it=>`<div style="display:flex;align-items:center;gap:${P(3)};background:${VL};border-radius:2px;padding:${P(2)} ${P(3)};margin-bottom:${P(1.5)};"><span style="font-size:${F(8)};font-weight:800;color:${VD};min-width:${F(10)};">${it[0]}</span><span style="font-size:${F(8)};font-weight:700;color:${VD};">${it[1]}</span></div>`).join('')}
@@ -8766,8 +8777,8 @@ function previewDossierContent(){
   if(typeof diagUploads!=='undefined') for(const k in diagUploads){ if(diagUploads[k]) afiles.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]}); }
   if(typeof planFile!=='undefined'&&planFile) afiles.push({cat:'Plan',label:'Plan de la maison',f:planFile});
   if(typeof planFile2!=='undefined'&&planFile2) afiles.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
-  ['nord','sud','est','ouest'].forEach(face=>{ const img=document.getElementById('img-'+face); if(img&&img.src&&String(img.src).indexOf('data:')===0) afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg'}}); });
-  if(photoDataUrl) afiles.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg'}});
+  ['nord','sud','est','ouest'].forEach(face=>{ const img=document.getElementById('img-'+face); if(img&&img.src&&String(img.src).indexOf('data:')===0) afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg',priseLe:img.dataset.prise}}); });
+  if(photoDataUrl) afiles.push({cat:'Photo',label:'Photo du bien',f:{name:'photo_bien.jpg',data:photoDataUrl,type:'image/jpeg',priseLe:localStorage.getItem('argicare-photo-maison-prise')}});
   let annexHtml = pHead('3 — Annexes — Pièces & photos') + sTitle('Fichiers joints au dossier');
   if(!afiles.length){ annexHtml += `<div style="padding:${P(2)} ${P(5)};font-style:italic;color:${GY};font-size:${F(9)};">Aucun fichier joint pour le moment.</div>`; }
   afiles.forEach(it=>{
@@ -8781,7 +8792,7 @@ function previewDossierContent(){
   if(imgs.length){
     annexHtml += sTitle('Aperçu des images');
     annexHtml += `<div style="display:flex;flex-wrap:wrap;gap:${P(2)};padding:0 ${P(5)} ${P(3)};">`;
-    imgs.forEach(it=>{ annexHtml += `<div style="width:${P(58)};"><img src="${it.f.data}" alt="${esc(it.label)}" style="width:100%;border-radius:3px;border:1px solid ${LN};display:block;"><div style="font-size:${F(6)};color:${GY};margin-top:2px;">${esc(it.label)}</div></div>`; });
+    imgs.forEach(it=>{ annexHtml += `<div style="width:${P(58)};"><img src="${it.f.data}" alt="${esc(it.label)}" style="width:100%;border-radius:3px;border:1px solid ${LN};display:block;">${it.f.priseLe?`<div style="font-size:${F(8)};color:${BK};margin-top:3px;">${esc(dateLisible(it.f.priseLe))}</div>`:''}<div style="font-size:${F(6)};color:${GY};margin-top:2px;">${esc(it.label)}</div></div>`; });
     annexHtml += `</div>`;
   }
 
@@ -9998,9 +10009,9 @@ function loadDiag(){
 const diagUploads = {}; // {uid: {name, data, type}}
 function diagUpload(uid, input){
   if(!input.files.length) return;
-  const file = input.files[0];
+  const file = input.files[0], prise = dateSiCamera(input);
   lireFichier(file, d => {
-      diagUploads[uid] = {name: file.name, data: d, type: file.type, uploadedAt: new Date().toISOString()};
+      diagUploads[uid] = {name: file.name, data: d, type: file.type, priseLe: prise, uploadedAt: new Date().toISOString()};
       afficherUpload(uid, file.name);
       garderPiece('etape:'+uid, diagUploads[uid]);
       saveDiag();
