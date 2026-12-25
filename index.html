@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dossier fissures : particuliers et communes | ArgiQare</title>
-<meta name="description" content="Sécheresse et retrait-gonflement des argiles : ArgiQare aide les particuliers à préparer leur dossier, et les communes à orienter leurs habitants.">
-<meta name="theme-color" content="#f2f0e9">
+<meta name="description" content="Fissures dans votre maison ? ArgiQare vous aide à comprendre les étapes, organiser vos documents et préparer votre dossier. Pour les particuliers et les communes.">
+<meta name="theme-color" content="#fafbf9">
 <!-- Installation retiree jusqu'a la sortie. Section, tutoriel en images et manifeste : voir la version 92dbda7 dans l'historique. -->
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,306 +25,247 @@
 <meta property="og:image:alt" content="ArgiQare : des fissures sur votre maison ? Organisez votre dossier, étape par étape.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://argiqare.fr/#site", "url": "https://argiqare.fr/", "name": "ArgiQare", "inLanguage": "fr-FR", "publisher": {"@id": "https://argiqare.fr/#editeur"}}, {"@type": "Organization", "@id": "https://argiqare.fr/#editeur", "name": "ArgiQare", "url": "https://argiqare.fr/", "logo": "https://argiqare.fr/icon-512.png", "email": "argiqare@gmail.com", "founder": {"@type": "Person", "name": "Adil Qsiyer"}}, {"@type": "WebApplication", "@id": "https://argiqare.fr/#app", "name": "ArgiQare", "url": "https://argiqare.fr/", "image": "https://argiqare.fr/apercu.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "inLanguage": "fr-FR", "creativeWorkStatus": "En cours de développement", "description": "Outil administratif d'organisation et d'information pour les dossiers de sinistre liés aux fissures et au régime des catastrophes naturelles (Cat Nat). Sans valeur juridique, sans diagnostic.", "publisher": {"@id": "https://argiqare.fr/#editeur"}}]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="polices/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{--vert:#153c38;--doux:#75a99a;--ivoire:#f2f0e9;--sable:#e7b76c;--encre:#17211f;--gris:#4e5a57;--trait:#d9d6ca;--blanc:#fff;--r:24px}
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-  body{font-family:'Inter',system-ui,sans-serif;font-size:17px;line-height:1.55;color:var(--encre);background:var(--blanc);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  img{display:block;max-width:100%;height:auto}
-  a{color:var(--vert);text-underline-offset:3px}
-  h1,h2,h3{font-family:'Manrope','Inter',system-ui,sans-serif;letter-spacing:-.025em;line-height:1.12;text-wrap:balance;color:var(--vert)}
-  h2{font-size:clamp(29px,4vw,44px);font-weight:700}
-  h3{font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.015em}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  .sec{padding:84px 0}
-  .ivoire{background:var(--ivoire)}
-  .chapo{font-size:clamp(18px,2vw,20px);line-height:1.5;color:var(--gris);max-width:36em;margin-top:16px;text-wrap:pretty}
-  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:14px;background:var(--vert);color:#fff;font-weight:600;font-size:17px;text-decoration:none;transition:background .2s}
-  .btn:hover{background:#0e2b28}
-  :focus-visible{outline:3px solid #8a5a0f;outline-offset:2px}.demo :focus-visible,.final :focus-visible{outline-color:var(--sable)}
-  /* menu */
-  nav{position:sticky;top:0;z-index:20;background:var(--ivoire);border-bottom:1px solid var(--trait)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:58px}
-  .brand{font-family:'Manrope',sans-serif;font-size:25px;font-weight:700;letter-spacing:-.03em;color:var(--vert);text-decoration:none}.brand b{color:#a8741c;font-weight:800}
-  .nav-links{display:flex;gap:24px}.nav-links a{font-size:15px;font-weight:500;text-decoration:none}.nav-links a:hover{text-decoration:underline}
-  .nav .btn{min-height:42px;padding:0 18px;font-size:15px;border-radius:12px}
-  .nav-d{display:flex;align-items:center;gap:10px}
-  .som-b{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px;border:1.5px solid var(--vert);border-radius:12px;background:none;color:var(--vert);font:600 15px 'Inter',sans-serif;cursor:pointer}
-  .som-b span{width:15px;height:11px;border-top:2px solid;border-bottom:2px solid;position:relative}.som-b span::after{content:"";position:absolute;left:0;right:0;top:2.5px;border-top:2px solid}
-  .som{position:absolute;left:0;right:0;top:100%;background:var(--ivoire);border-bottom:1px solid var(--trait);box-shadow:0 24px 40px -24px rgba(10,30,28,.4);max-height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain}
-  .som[hidden]{display:none}
-  .som ol{list-style:none;columns:2;column-gap:32px;padding:18px 0 24px}
-  .som a{display:flex;align-items:center;min-height:48px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--trait);break-inside:avoid}.som a:hover{text-decoration:underline}
-  .bloc.teinte{background:var(--ivoire)}.teinte p{color:var(--gris);margin-top:8px}
-  .ecrire{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:22px}.ecrire span{color:var(--gris)}
-  /* telephone */
-  .tel{width:100%;max-width:300px;margin:0 auto;padding:9px;border-radius:44px;background:#101917;box-shadow:0 0 0 1.5px #3c4b48,0 30px 60px -28px rgba(10,30,28,.6)}
-  .tel img{width:100%;border-radius:35px}
-  /* accroche */
-  .hero{background:var(--ivoire);overflow:hidden}
-  .hero-g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:52px;padding-top:64px}
-  .hero-g>*{grid-column:1}
-  h1{font-size:clamp(34px,4.7vw,56px);font-weight:800;line-height:1.06;letter-spacing:-.035em}
-  h1 span{display:block;font-size:.72em;font-weight:700;line-height:1.15;margin-top:.35em;letter-spacing:-.025em}
-  .hero .chapo{max-width:27em}
-  .pour{margin-top:16px;font-weight:600;color:var(--vert);text-wrap:balance}
-  .hero-act{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
-  .hero-img{grid-column:2;grid-row:1/6;align-self:center;padding-bottom:48px}.hero-img img,.scene img{width:100%;border-radius:32px}
-  .hero-f{margin-top:30px;padding-top:26px;border-top:1px solid var(--trait);scroll-margin-top:90px}
-  .quand{margin-bottom:14px}.voir{margin:18px 0 48px;font-weight:600}.voir a{display:inline-flex;align-items:center;min-height:44px}
-  .aussi{margin-top:36px}.aussi ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 44px;margin-top:12px}.aussi li{padding:13px 0;border-top:1px solid var(--trait);font-size:16px;line-height:1.45;color:var(--gris)}
-  .btn.sec-b{background:none;border:1.5px solid var(--vert);color:var(--vert)}.btn.sec-b:hover{background:#fff}
-  .cadre{font-size:15px;line-height:1.5;color:var(--gris);margin:20px 0 48px;max-width:38em}
-  /* formulaire */
-  .sortie form{display:flex;gap:10px;max-width:460px}
-  .sortie input[type=email]{flex:1;min-width:0;min-height:52px;padding:0 18px;border:1.5px solid #8d9b97;border-radius:14px;background:#fff;color:var(--encre);font:inherit}
-  .sortie input::placeholder{color:#5d6966;opacity:1}
-  .sortie button{min-height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--vert);color:#fff;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
-  .sortie button:hover{background:#0e2b28}.sortie button:disabled{opacity:.6}
-  .piege{position:absolute;left:-9999px}
-  .sortie-info{font-size:14px;line-height:1.5;color:var(--gris);margin-top:12px;max-width:34em}
-  .sortie-msg{margin-top:12px;font-weight:600;color:var(--vert)}
-  .sortie-msg:empty,.sortie [hidden]{display:none}
-  /* probleme */
-  .quatre{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:44px}
-  .quatre div{border-top:3px solid var(--sable);padding-top:16px}
-  .quatre p,.trois p,.outils p{color:var(--gris);margin-top:6px;font-size:16px;line-height:1.5}
-  /* solution */
-  .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;list-style:none;counter-reset:n}
-  .trois li{counter-increment:n;background:#fff;border-radius:var(--r);padding:28px}
-  .trois li::before{content:counter(n);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--vert);color:#fff;font:700 19px 'Manrope',sans-serif;margin-bottom:18px}
-  .scene{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
-  /* demonstration */
-  .demo{background:var(--vert);color:#dfe9e6}
-  .demo h2,.demo h3{color:#fff}.demo .chapo{color:#c9d8d4}
-  .rail{display:flex;gap:30px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:44px;padding:4px max(24px,calc((100vw - 1032px)/2)) 26px;scrollbar-width:none}
-  .rail::-webkit-scrollbar{display:none}
-  .rail figure{flex:0 0 276px;scroll-snap-align:center}
-  .rail figcaption{margin-top:22px;font-size:16px;line-height:1.5;color:#c9d8d4}.rail h3{margin-bottom:4px}
-  .fleches{display:flex;gap:12px;justify-content:center}
-  .fleches button{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--doux);background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}
-  .fleches button:hover{background:rgba(255,255,255,.12)}
-  .outils{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px;margin-top:36px}
-  /* profils */
-  .profils{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
-  .profils div{border-top:3px solid var(--sable);padding-top:18px}
-  .profils b{display:block;font-size:15px;font-weight:600;color:var(--gris);margin-bottom:8px}
-  .profils p{color:var(--gris);font-size:16px;line-height:1.5;margin-top:8px}
-  /* dossier */
-  .pdf{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
-  .pdf img{width:100%;border-radius:8px;border:1px solid var(--trait);box-shadow:0 22px 44px -30px rgba(10,30,28,.55)}
-  .pdf figcaption{margin-top:14px;font-weight:600;color:var(--vert)}
-  .fin{font-size:15px;color:var(--gris);margin-top:22px}
-  /* confiance */
-  .deux{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
-  .bloc{background:#fff;border-radius:var(--r);padding:30px}
-  .bloc ul{list-style:none;margin-top:14px}.bloc li{position:relative;padding:9px 0 9px 32px;font-size:16px;line-height:1.45}
-  .bloc li::before{position:absolute;left:0;top:8px;width:22px;font-weight:700;color:#2c7a63;content:"✓"}.non li::before{content:"✕";color:#a4532f}
-  .st{margin-top:64px}.st h3,.role h3{font-size:clamp(22px,2.6vw,28px)}
-  dl{margin-top:20px;border-top:1px solid var(--trait)}
-  dl div{display:grid;grid-template-columns:15em 1fr;gap:4px 28px;padding:16px 0;border-bottom:1px solid var(--trait)}
-  dt{font-weight:600;color:var(--vert)}dd{color:var(--gris)}
-  .ref{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
-  .ref p{color:var(--gris);font-size:16px;margin:8px 0 12px}.ref h4{font:700 18px/1.3 'Manrope',sans-serif;color:var(--vert)}
-  .ref a{font-weight:600;font-size:16px}
-  .bio{font-size:19px;color:var(--gris);max-width:36em;margin-top:14px}.bio b{color:var(--vert)}
-  .moi{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:center}.moi img{width:100%;height:auto;border-radius:50%}
-  @media(max-width:700px){.moi{grid-template-columns:1fr;gap:22px}.moi img{width:180px}}
-  .lk a{display:inline-flex;align-items:center;min-height:48px;margin-top:18px;padding:0 20px;border:1.5px solid var(--vert);border-radius:14px;font-weight:600;text-decoration:none}.lk a:hover{background:#fff}
-  .nuance{margin-top:14px;font-size:16px;line-height:1.5;color:var(--gris);max-width:34em}.nuance a{color:var(--vert);font-weight:600}
-  .savoir{background:#fbf0dc}.savoir .bloc p{margin-top:12px;color:var(--gris);font-size:17px;line-height:1.5}.savoir .bloc b{color:var(--encre);font-weight:600}
-  .bilan{margin-top:26px;font-size:18px;line-height:1.55;max-width:46em;color:var(--encre)}
-  /* inscription */
-  .final{background:var(--vert);color:#dfe9e6;padding:84px 0}
-  .final h2{color:#fff}.final .chapo{color:#c9d8d4;margin-bottom:26px}
-  .final .sortie button{background:var(--sable);color:#1d1608}.final .sortie button:hover{background:#f0c885}
-  .final .sortie-info{color:#c9d8d4}.final .sortie-info a{color:#fff}.final .sortie-msg{color:#fff}
-  footer{background:var(--ivoire);font-size:14px;line-height:1.6;color:var(--gris);padding:34px 0}
-  .fnote{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--trait)}.fnote b{color:var(--vert)}
-  .frow{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
-  @media(min-width:1041px){.som-b,.som{display:none}}
-  @media(max-width:1040px){.nav-links{display:none}}
-  @media(max-width:860px){
-    .sec,.final{padding:56px 0}.som ol{columns:1;padding:4px 0 10px}.som li:last-child a{border:0}
-    .nav{padding:0 16px}.nav-d{gap:8px}.nav .btn,.som-b{padding:0 12px;font-size:14.5px}
-    .hero-g{display:block;padding-top:30px}.hero-img{margin-top:28px;padding:0}.hero-img img,.scene img{border-radius:24px}
-    .hero-act .btn{width:100%}.hero-act{margin-top:22px}.hero-f{border-top:0;padding-top:0}.cadre{margin-bottom:40px}
-    .quatre{grid-template-columns:1fr 1fr;gap:24px 18px;margin-top:30px}.quatre h3{font-size:17.5px}
-    .scene{grid-template-columns:1fr;gap:26px}.aussi ul{grid-template-columns:1fr}.voir{margin-bottom:0}.hero-img{margin-bottom:44px}
-    .trois,.profils{grid-template-columns:1fr;gap:12px;margin-top:28px}
-    .trois li{display:grid;grid-template-columns:42px 1fr;column-gap:16px;padding:22px}.trois li::before{grid-row:1/3;margin:0}
-    .profils{gap:30px}.profils b{margin-bottom:10px}
-    .rail{gap:20px;margin-top:30px}.rail figure{flex-basis:248px}
-    .outils{grid-template-columns:1fr 1fr;gap:22px 18px;margin-top:26px}.outils h3{font-size:17px}.outils p{font-size:15.5px}
-    .pdf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px -24px 0;padding:0 24px 24px;gap:16px;scrollbar-width:none}.pdf figure{flex:0 0 235px;scroll-snap-align:center}
-    .deux,.ref{grid-template-columns:1fr;gap:12px}.bloc{padding:22px}.deux{margin-top:28px}.st{margin-top:44px}
-    dl div{grid-template-columns:1fr;padding:13px 0}
-  }
-  @media(max-width:359px){.som-b span{display:none}.brand{font-size:21px}.nav .btn,.som-b{padding:0 9px;font-size:13.5px}}
-  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@font-face{font-family:Inter;src:url(polices/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url(polices/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--vert:#236b50;--vif:#328866;--nuit:#143f30;--sauge:#dcebe2;--fond:#fafbf9;--texte:#45534c;--clair:#eef1ed;--trait:#d5ddd7;--or:#a8741c;--r:18px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{font:17px/1.55 Inter,system-ui,sans-serif;color:var(--texte);background:var(--fond);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}ul,ol{list-style:none}
+a{color:var(--vert);text-underline-offset:3px}b{color:var(--nuit);font-weight:600}
+h1,h2,h3{font-family:Manrope,Inter,system-ui,sans-serif;color:var(--nuit);letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h1{text-wrap:wrap;font-size:clamp(35px,4.1vw,52px);font-weight:800;letter-spacing:-.038em;line-height:1.04}
+h1 span{display:block;margin-top:.12em;color:var(--vert)}
+h2{font-size:clamp(30px,4.2vw,48px);font-weight:750;letter-spacing:-.032em}
+h3{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.018em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}.nb{white-space:nowrap}
+.sec{padding:104px 0}.sauge{background:var(--sauge)}.gris{background:var(--clair)}
+.chapo{font-size:clamp(18px,1.7vw,20px);line-height:1.5;max-width:35em;margin-top:18px;text-wrap:pretty}
+.petit{font-size:15px;line-height:1.5;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:var(--vert);border:1.5px solid var(--vert);color:#fff;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;text-align:center;transition:background .2s,transform .15s}
+.btn:hover{background:#1a5640}.btn:active{transform:scale(.98)}
+.btn.clair{background:none;color:var(--vert)}.btn.clair:hover{background:#fff}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:6px}.btn:focus-visible{border-radius:999px}.final :focus-visible{outline-color:#f0cf8c}
+.saut{position:absolute;left:-999px;top:8px;z-index:50;background:#fff;padding:12px 18px}.saut:focus{left:8px}
+/* menu */
+nav{position:sticky;top:0;z-index:20;background:rgba(250,251,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--trait)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
+.brand{font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:400;line-height:1;letter-spacing:.01em;color:var(--nuit);text-decoration:none}.brand b{color:var(--or);font-weight:700;font-size:1.28em}
+.nav-links{display:flex;gap:30px}.nav-links a{font-size:15.5px;font-weight:500;color:var(--nuit);text-decoration:none}.nav-links a:hover{text-decoration:underline}
+.nav-d{display:flex;align-items:center;gap:10px}.nav .btn{min-height:44px;padding:0 20px;font-size:15px}.court{display:none}
+.som-b{display:none;width:44px;height:44px;border:1.5px solid var(--trait);border-radius:50%;background:#fff;cursor:pointer;place-items:center}
+.som-b span,.som-b span::after{display:block;width:16px;border-top:2px solid var(--nuit)}.som-b span{height:7px;border-bottom:2px solid var(--nuit)}.som-b span::after{content:none}
+.som{position:absolute;left:0;right:0;top:100%;background:var(--fond);border-bottom:1px solid var(--trait);box-shadow:0 24px 40px -26px rgba(10,40,30,.4)}.som[hidden]{display:none}
+.som ol{padding:4px 0 10px}.som a{display:flex;align-items:center;min-height:50px;color:var(--nuit);font-weight:500;text-decoration:none;border-bottom:1px solid var(--trait)}.som li:last-child a{border:0}
+/* accroche */
+.hero{background:linear-gradient(var(--fond),var(--fond)) 0 0/60% 100% no-repeat,var(--sauge);overflow:hidden}
+.hero-g{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;min-height:min(780px,calc(100vh - 64px))}
+.hero-t{padding:44px 40px 52px 0}
+.sur{font-weight:600;color:var(--vert);margin-bottom:18px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 20px}
+.hero-v{position:relative;padding:34px 0}
+.tel3d{height:min(690px,calc(100vh - 130px));width:auto;filter:drop-shadow(0 36px 40px rgba(12,50,38,.3))}
+.puces li{position:absolute;display:flex;align-items:center;gap:10px;width:182px;background:#fff;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600;line-height:1.3;color:var(--nuit);box-shadow:0 14px 30px -16px rgba(12,50,38,.45)}
+.puces li{right:-22px}.puces li:nth-child(1){top:11%}.puces li:nth-child(2){top:44%}.puces li:nth-child(3){top:66%}
+svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--vif);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+/* benefices */
+.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:52px}
+.vis{display:flex;align-items:center;height:250px;padding:0 0 0 26px;background:var(--sauge);border-radius:var(--r);overflow:hidden;margin-bottom:22px}
+.vis img{width:100%;max-width:none;border-radius:14px 0 0 14px;box-shadow:0 18px 34px -20px rgba(12,50,38,.5);object-fit:cover;object-position:left}
+.trois h3{display:flex;align-items:center;gap:10px;font-size:23px}.trois article p{margin-top:8px}
+/* a savoir */
+.savoir{background:var(--nuit);color:#d3e2da}.savoir h2,.savoir h3,.savoir b{color:#fff}
+.savoir .deux{gap:56px}.savoir .deux>div{border-top:2px solid #6fa88e;padding-top:22px}.savoir .deux p{margin-top:12px}
+.bilan{margin-top:40px;max-width:46em}.savoir :focus-visible{outline-color:#f0cf8c}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
+/* situations */
+.situ{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:52px}
+.situ>div{border-top:3px solid var(--vif);padding-top:20px}.ou{font-size:15px;font-weight:600;color:var(--vert);margin-bottom:8px}.situ h3{font-size:24px}.situ h3+p{margin-top:10px}
+/* etapes */
+.etapes{position:relative;margin-top:52px;min-height:690px;padding-right:46%}
+.etapes li{border-top:1px solid #b4cebf}.etapes li:last-child{border-bottom:1px solid #b4cebf}
+.etapes button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:76px;border:0;background:none;font:700 27px Manrope,sans-serif;letter-spacing:-.025em;color:#4d6a5d;text-align:left;cursor:pointer}
+.etapes button::after{content:"+";font:400 28px Inter,sans-serif}.etapes .on button{color:var(--nuit)}.etapes .on button::after{content:"–"}.etapes button:hover{color:var(--nuit)}
+.pan{display:none}.on .pan{display:block}.pan p{padding:0 40px 26px 0;max-width:30em}
+.tel{width:100%;max-width:316px;padding:9px;border-radius:46px;background:#101917;box-shadow:0 0 0 1.5px #46554f,0 34px 60px -30px rgba(10,40,30,.6)}.tel img{width:100%;border-radius:37px}
+.etapes .tel{position:absolute;right:7%;top:0}.on .tel{animation:entre .35s ease-out}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}}
+.centre{margin-top:48px}
+/* dossier */
+.cote{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}.cote>img{border-radius:var(--r)}.cote h2{font-size:clamp(29px,3.5vw,42px)}
+.coches{margin-top:26px}.coches li{position:relative;padding:13px 0 13px 36px;border-top:1px solid var(--trait);font-weight:600;color:var(--nuit)}
+.coches li::before{content:"✓";position:absolute;left:4px;color:var(--vif);font-weight:700}
+/* confiance */
+.carte{background:#fff;border-radius:var(--r);padding:32px}.carte p{margin-top:12px}.carte a{line-height:1.9}
+.non{margin-top:12px}.non li{position:relative;padding:8px 0 8px 30px}.non li::before{content:"✕";position:absolute;left:2px;color:#9a4b2c;font-weight:700}
+.moi{display:grid;grid-template-columns:200px 1fr;gap:40px;align-items:center;margin-top:64px}.moi img{border-radius:50%}.moi p{margin-top:12px;max-width:42em}.moi a{font-weight:600}
+.bande{display:flex;align-items:center;justify-content:space-between;gap:48px}.bande h2{font-size:clamp(28px,3.4vw,38px)}.bande .chapo{max-width:40em}.bande .btn{flex:none}
+/* questions */
+.faq{display:grid;grid-template-columns:1fr 1.7fr;gap:56px}details{border-top:1px solid #c8d2cb}details:last-child{border-bottom:1px solid #c8d2cb}
+summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:64px;padding:14px 0;font:700 18.5px/1.35 Manrope,sans-serif;color:var(--nuit);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 26px/1 Inter,sans-serif;color:var(--vert)}[open] summary::after{content:"–"}details p{padding:0 40px 22px 0}
+/* liste d'attente */
+.final{background:var(--vert);color:#e3f0e9;padding:104px 0}.final h2{color:#fff}.final a{color:#fff}
+.sortie{margin-top:32px;max-width:640px}.sortie form{display:flex;gap:10px}
+.sortie input[type=email]{flex:1;min-width:0;min-height:56px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#1d2a24;font:inherit}.sortie input::placeholder{color:#5b6962;opacity:1}
+.sortie button{min-height:56px;padding:0 26px;border:0;border-radius:999px;background:#f3d9a4;color:#2b2008;font:600 17px Inter,sans-serif;cursor:pointer}.sortie button:hover{background:#f9e6bf}.sortie button:disabled{opacity:.6}
+.piege{position:absolute;left:-9999px}.sortie-info{font-size:14.5px;line-height:1.5;margin-top:16px;max-width:40em}.sortie-msg{margin-top:16px;font-weight:600;color:#fff}.sortie-msg:empty,.sortie [hidden]{display:none}
+footer{padding:52px 0 60px;font-size:14.5px;line-height:1.6}.pied{display:flex;justify-content:space-between;gap:32px 48px;flex-wrap:wrap;margin-bottom:28px}.pied p{margin-top:4px}
+.pied ul{display:flex;flex-wrap:wrap;gap:0 26px;max-width:620px}.pied li a{display:inline-flex;align-items:center;min-height:44px;color:var(--nuit)}.leg{max-width:78em;margin-top:10px}
+.colle{display:none}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease-out,transform .5s ease-out}.js .rv.vu{opacity:1;transform:none}
+/* pages de texte */
+.conf{max-width:760px;padding-top:56px;padding-bottom:72px}.conf h1{font-size:clamp(34px,4.4vw,46px)}.conf h2{font-size:clamp(25px,3vw,31px);margin-top:52px}.conf h3{margin-top:28px}.conf p{margin-top:10px}
+@media(max-width:1000px){.nav-links{display:none}.som-b{display:grid}}
+@media(min-width:1001px){.som{display:none}}
+@media(min-width:861px){.centre{position:relative;margin-top:-92px;width:54%}}
+@media(max-width:860px){
+  .sec,.final{padding:68px 0}.nav{padding:0 16px;gap:10px}.long{display:none}.court{display:inline}.nav .btn{padding:0 16px}
+  .hero{background:linear-gradient(var(--fond) 0 58%,var(--sauge) 58%)}
+  .hero-g{display:block;min-height:0}.hero-t{padding:32px 0 34px}.sur{margin-bottom:14px;font-size:15.5px}
+  .act{margin:24px 0 16px}.act .btn{width:100%}
+  .hero-v{display:block;padding:0 0 36px}.tel3d{height:auto;width:min(74%,300px);margin:0 auto}
+  .puces{display:grid;gap:10px;margin-top:26px;position:relative}.puces li,.puces li:nth-child(n){position:static;width:auto}
+  .trois,.situ,.deux,.cote,.faq{grid-template-columns:1fr}.trois{gap:40px;margin-top:36px}.vis{height:220px;margin-bottom:18px}
+  .situ{gap:32px;margin-top:36px}.deux{margin-top:34px;gap:18px}.savoir .deux{gap:34px}
+  .etapes{padding:0;min-height:0;margin-top:34px}.etapes button{min-height:66px;font-size:23px}.pan p{padding:0 0 22px}.etapes .tel{position:static;margin:0 auto 34px;max-width:290px}
+  .centre .btn{width:100%}.cote{gap:36px}.cote>div{order:-1}.carte{padding:24px}
+  .moi{grid-template-columns:1fr;gap:20px;margin-top:48px}.moi img{width:150px}
+  .bande{display:block}.bande .btn{margin-top:22px;width:100%}.faq{gap:26px}details p{padding-right:0}
+  .sortie form{flex-direction:column}.sortie input[type=email]{flex:none;width:100%}
+  .colle{display:block;position:fixed;z-index:15;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(250,251,249,.95);border-top:1px solid var(--trait)}.colle[hidden]{display:none}.colle .btn{width:100%}
+  footer{padding-bottom:110px}.pied ul{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap nav">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<nav aria-label="Navigation principale"><div class="wrap nav">
   <a class="brand" href="#haut" aria-label="ArgiQare, haut de page">argi<b>Q</b>are</a>
-  <div class="nav-links"><a href="#savoir">À savoir</a><a href="#demo">L'application</a><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#confiance">Limites</a><a href="#pros">Communes et courtiers</a></div>
-  <div class="nav-d">
-    <button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som"><span aria-hidden="true"></span>Sommaire</button>
-    <a class="btn sec-b" href="#sortie">Me prévenir</a>
-  </div>
+  <div class="nav-links"><a href="#dossier">L'application</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#demo">Comment ça marche</a><a href="#faq">FAQ</a></div>
+  <div class="nav-d"><a class="btn" href="#prevenir"><span class="long">Rejoindre la liste d'attente</span><span class="court">Liste d'attente</span></a>
+    <button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som" aria-label="Menu"><span aria-hidden="true"></span></button></div>
 </div>
 <div class="som" id="som" hidden><div class="wrap"><ol>
+  <li><a href="#dossier">L'application</a></li>
+  <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+  <li><a href="#demo">Comment ça marche</a></li>
+  <li><a href="#faq">FAQ</a></li>
   <li><a href="#savoir">À savoir avant de commencer</a></li>
-  <li><a href="#demo">L'application en images</a></li>
-  <li><a href="#parcours">Votre situation</a></li>
-  <li><a href="#dossier">Le dossier de synthèse</a></li>
-  <li><a href="#confiance">Limites, données et auteur</a></li>
   <li><a href="#pros">Communes et courtiers</a></li>
 </ol></div></div></nav>
+<main id="contenu">
 
 <header class="hero" id="haut"><div class="wrap hero-g">
-  <h1>Des fissures dans votre maison&nbsp;? <span>Ne restez pas seul face aux démarches.</span></h1>
-  <div>
-    <p class="chapo">Vos fissures sont peut-être liées à la sécheresse. Seul un professionnel peut l'établir. ArgiQare vous aide à suivre les démarches et à réunir vos documents.</p>
-    <p class="pour">Pour les particuliers, et pour les communes qui les accompagnent.</p>
-    <p class="nuance">Sans garantie de reconnaissance ni de prise en charge. <a href="#savoir">À savoir avant de commencer</a></p>
+  <div class="hero-t">
+    <p class="sur">Pour les propriétaires, et pour les communes qui les accompagnent</p>
+    <h1>Votre maison présente des fissures&nbsp;? <span>Ne restez pas seul face aux démarches.</span></h1>
+    <p class="chapo">ArgiQare vous aide à comprendre les étapes à suivre, organiser vos documents et préparer votre dossier.</p>
+    <p class="act"><a class="btn" href="#prevenir">Rejoindre la liste d'attente</a><a class="btn clair" href="#demo">Découvrir l'application</a></p>
+    <p class="petit">Depuis votre smartphone. Sortie prévue à l'été&nbsp;2027 sur Android et iPhone.</p>
+    <p class="petit">Sans garantie de reconnaissance ni de prise en charge. <a href="#savoir">À savoir avant de commencer</a></p>
   </div>
-  <div class="hero-f" id="sortie">
-    <p class="quand"><b>Lancement prévu à l'été&nbsp;2027 sur Android et iPhone.</b></p>
-    <div class="sortie">
-        <form novalidate>
-          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="info-haut">
-          <input type="text" class="piege" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit">Me prévenir</button>
-        </form>
-        <p class="sortie-msg" role="status"></p>
-        <p class="sortie-info" id="info-haut">En validant, vous acceptez de recevoir un e&#8209;mail de confirmation, puis un e&#8209;mail à la sortie de l'application. Votre adresse ne sert qu'à cela. <a href="confidentialite.html">Vos&nbsp;données</a></p>
-      </div>
-    <p class="voir"><a href="#demo">Voir l'application en images</a></p>
-  </div>
-  <div class="hero-img"><img src="ecrans/scene-synthese.webp" width="1200" height="1248" alt="L'onglet Mon Dossier sur un téléphone, devant la page de garde du PDF. La carte du dossier de synthèse est agrandie."></div>
+  <div class="hero-v"><img class="tel3d" src="ecrans/telephone-accueil.webp" width="673" height="1346" fetchpriority="high" alt="Le tableau de bord d'ArgiQare sur un téléphone : la situation choisie et la prochaine étape">
+    <ul class="puces"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Un parcours adapté à votre situation</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2.500 2.500H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Vos documents centralisés</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500ZM12 6.500V20"/></svg>Votre dossier organisé</li></ul></div>
 </div></header>
+
+<section class="sec" id="fonctionnalites"><div class="wrap">
+  <h2>Pour avancer, chaque étape compte.</h2>
+  <p class="chapo">ArgiQare vous accompagne dans l'organisation et la compréhension de votre situation.</p>
+  <div class="trois">
+    <article class="rv"><div class="vis"><img src="ecrans/extrait-question.webp" width="822" height="432" loading="lazy" alt="Question de l'application : J'ai observé des fissures, réponses Oui, Non ou Bloqué"></div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Observer</h3><p>Gardez une trace des fissures, avec vos observations et vos photos.</p></article>
+    <article class="rv"><div class="vis"><img src="ecrans/extrait-glossaire.webp" width="804" height="351" loading="lazy" alt="Extrait du glossaire : accord amiable, aléa, argile gonflante"></div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500ZM12 6.500V20"/></svg>Comprendre</h3><p>Des explications claires sur les étapes et sur les mots techniques.</p></article>
+    <article class="rv"><div class="vis"><img src="ecrans/extrait-dossier.webp" width="888" height="592" loading="lazy" alt="Carte du dossier de synthèse : Ma Maison, Mon Parcours et annexes"></div><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2.500 2.500H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Organiser</h3><p>Rassemblez vos justificatifs et préparez la synthèse de votre dossier.</p></article>
+  </div>
+</div></section>
 
 <section class="sec savoir" id="savoir"><div class="wrap">
   <h2>Une fissure n'est pas toujours prise en charge.</h2>
   <p class="chapo">Au départ, deux questions restent sans réponse. ArgiQare ne peut pas y répondre à votre place.</p>
   <div class="deux">
-    <div class="bloc"><h3>Votre commune <span style="white-space:nowrap">sera-t-elle</span> reconnue&nbsp;?</h3><p>Il faut un arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat). Il peut ne jamais être publié, ou ne pas retenir votre commune.</p><p><b>Sans reconnaissance, la garantie catastrophe naturelle ne s'applique pas.</b></p></div>
-    <div class="bloc"><h3>La sécheresse <span style="white-space:nowrap">est-elle</span> en cause&nbsp;?</h3><p>Une fissure peut avoir une autre origine. C'est l'expert missionné par l'assureur qui l'examine.</p><p><b>Même si votre commune est reconnue, il peut conclure que la sécheresse n'est pas la cause déterminante.</b></p></div>
+    <div><h3>Votre commune <span class="nb">sera-t-elle</span> reconnue&nbsp;?</h3><p>Il faut un arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat). Il peut ne jamais être publié, ou ne pas retenir votre commune.</p><p><b>Sans reconnaissance, la garantie catastrophe naturelle ne s'applique pas.</b></p></div>
+    <div><h3>La sécheresse <span class="nb">est-elle</span> en cause&nbsp;?</h3><p>Une fissure peut avoir une autre origine. C'est l'expert missionné par l'assureur qui l'examine.</p><p><b>Même si votre commune est reconnue, il peut conclure que la sécheresse n'est pas la cause déterminante.</b></p></div>
   </div>
-  <p class="bilan">Votre parcours peut donc s'arrêter à l'étape&nbsp;4, sans reconnaissance, ou après l'expertise. ArgiQare n'influence pas ces décisions&nbsp;: sa synthèse réunit vos réponses, photos et documents, pour gérer votre dossier plus simplement.</p>
+  <p class="bilan">Votre parcours peut donc s'arrêter à l'étape&nbsp;4, sans reconnaissance, ou après l'expertise. ArgiQare n'influence pas ces décisions&nbsp;: sa synthèse vous aide à gérer votre dossier plus simplement.</p>
 </div></section>
-
-<section class="sec ivoire" id="solution"><div class="wrap">
-  <div class="scene"><div><h2>ArgiQare vous accompagne.</h2>
-  <p class="chapo">Découvrir une fissure inquiète. ArgiQare vous aide à savoir où vous en êtes, étape par étape.</p></div>
-  <img src="ecrans/scene-question.webp" width="1200" height="1248" loading="lazy" alt="L'étape 1 sur un téléphone. Une question est agrandie : J'ai observé des fissures, avec les réponses Oui, Non et Bloqué."></div>
-  <ol class="trois">
-    <li><h3>Décrivez votre situation</h3><p>Répondez à des questions simples et photographiez les fissures.</p></li>
-    <li><h3>Avancez dans vos démarches</h3><p>Voyez les informations utiles et les documents à préparer.</p></li>
-    <li><h3>Constituez votre dossier</h3><p>Réunissez réponses, photos et justificatifs. Vous choisissez à qui l'envoyer.</p></li>
-  </ol>
-  <div class="aussi"><h3>Et aussi</h3><ul>
-    <li>Photos datées, quand elles sont prises dans l'application</li>
-    <li>Coordonnées de l'expert à portée de main</li>
-    <li>Questions fréquentes sur le régime des catastrophes naturelles (Cat&nbsp;Nat)</li>
-    <li>Taille du texte réglable et mode sombre</li>
-    <li>Vos réponses vous suivent sur un autre appareil. Vos photos et documents restent sur le premier.</li>
-  </ul></div>
-</div></section>
-
-<section class="sec demo" id="demo">
-  <div class="wrap"><h2>Découvrez ArgiQare en images.</h2><p class="chapo">De vrais écrans de l'application, avec des informations fictives.</p></div>
-  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Écrans de l'application">
-    <figure><div class="tel"><img src="ecrans/constat.webp" width="600" height="1298" loading=lazy alt="Écran de l'étape 1, observation d'une fissure"></div><figcaption><h3>Observer</h3>Des questions simples pour décrire la fissure. Vous répondez par oui ou par non, ou « Bloqué » si vous ne savez pas.</figcaption></figure><figure><div class="tel"><img src="ecrans/glossaire.webp" width="600" height="1298" loading=lazy alt="Écran du glossaire et de ses définitions"></div><figcaption><h3>Comprendre</h3>Les mots techniques sont soulignés. Vous touchez le mot, sa définition s'affiche.</figcaption></figure><figure><div class="tel"><img src="ecrans/pieces.webp" width="600" height="1298" loading=lazy alt="Écran des pièces demandées par l'arrêté du 24 janvier 2025"></div><figcaption><h3>Réunir</h3>Les pièces à fournir sont listées, avec le cas où chacune vous concerne.</figcaption></figure><figure><div class="tel"><img src="ecrans/visite.webp" width="600" height="1298" loading=lazy alt="Écran de la liste à cocher pour la visite de l'expert"></div><figcaption><h3>Préparer</h3>Une liste à cocher pour le jour de la visite de l'expert.</figcaption></figure><figure><div class="tel"><img src="ecrans/dossier.webp" width="600" height="1298" loading=lazy alt="Écran Mon Dossier, avec le dossier de synthèse"></div><figcaption><h3>Retrouver</h3>Vos réponses et vos documents sont rassemblés dans « Mon Dossier ».</figcaption></figure>
-  </div>
-  <div class="fleches"><button type="button" data-sens="-1" aria-label="Écran précédent">‹</button><button type="button" data-sens="1" aria-label="Écran suivant">›</button></div>
-</section>
 
 <section class="sec" id="parcours"><div class="wrap">
-  <h2>Trois points d'entrée dans le parcours</h2>
-  <p class="chapo">Dans l'application, le parcours de 12 étapes s'ouvre selon votre situation.</p>
-  <div class="profils">
-    <div><b>Dès l'étape 1</b><h3>Je viens de constater une fissure</h3><p>Je ne sais pas encore si c'est le retrait-gonflement des argiles (RGA). Je constitue mon dossier depuis le début.</p></div>
-    <div><b>À partir de l'étape 4</b><h3>J'ai déclaré mon sinistre</h3><p>J'attends l'arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat) pour ma commune. Je prépare mon dossier pendant ce temps, sans savoir si elle sera reconnue.</p></div>
-    <div><b>À partir de l'étape 10</b><h3>Un expert est missionné</h3><p>L'expertise est en cours ou terminée. Je garde une trace de la visite et de la suite.</p></div>
+  <h2>Parce que chaque situation est différente.</h2>
+  <p class="chapo">Vous choisissez votre situation. Le parcours de 12 étapes s'ouvre à l'endroit qui vous concerne.</p>
+  <div class="situ">
+    <div class="rv"><p class="ou">Dès l'étape 1</p><h3>Je constate des fissures</h3><p>Observez les désordres et organisez vos premières informations.</p></div>
+    <div class="rv"><p class="ou">À partir de l'étape 4</p><h3>J'ai déclaré un sinistre</h3><p>Suivez les démarches et réunissez les justificatifs utiles, sans savoir encore si votre commune sera reconnue.</p></div>
+    <div class="rv"><p class="ou">À partir de l'étape 10</p><h3>Une expertise est programmée</h3><p>Organisez les éléments du dossier et préparez la visite de l'expert.</p></div>
   </div>
 </div></section>
 
-<section class="sec ivoire" id="dossier"><div class="wrap">
-  <h2>Toutes vos informations réunies dans un dossier de synthèse.</h2>
-  <p class="chapo">Vous créez le PDF quand vous le décidez. Voici de vraies pages, remplies avec un exemple fictif.</p>
-  <div class="pdf">
-    <figure><img src="ecrans/pdf-garde.webp" width="700" height="990" loading="lazy" alt="Page de garde du dossier de synthèse, avec le sommaire"><figcaption>La page de garde et le sommaire</figcaption></figure>
-    <figure><img src="ecrans/pdf-parcours.webp" width="700" height="990" loading="lazy" alt="Page du dossier reprenant les réponses étape par étape, avec une photo de fissure"><figcaption>Vos réponses, étape par étape</figcaption></figure>
-    <figure><img src="ecrans/pdf-annexes.webp" width="700" height="990" loading="lazy" alt="Page des annexes, avec la liste des pièces jointes"><figcaption>Vos photos et vos pièces en annexe</figcaption></figure>
-  </div>
+<section class="sec sauge" id="demo"><div class="wrap">
+  <h2>Tout votre accompagnement au même endroit.</h2>
+  <p class="chapo">De vrais écrans de l'application, avec des informations fictives.</p>
+  <ol class="etapes" id="etapes">
+    <li class=on><button type="button" aria-expanded="true" aria-controls="ec-0">Observer</button><div class="pan" id="ec-0"><p>Vous décrivez les fissures par des questions simples. Les photos prises dans l'application sont datées.</p><div class="tel"><img src="ecrans/constat.webp" width="600" height="1298" loading="lazy" alt="Étape 1 de l'application, observation d'une fissure"></div></div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="ec-1">Comprendre</button><div class="pan" id="ec-1"><p>Les mots techniques sont soulignés. Vous touchez le mot, sa définition s'affiche.</p><div class="tel"><img src="ecrans/glossaire.webp" width="600" height="1298" loading="lazy" alt="Glossaire de l'application"></div></div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="ec-2">Réunir</button><div class="pan" id="ec-2"><p>Les pièces utiles sont listées, avec le cas où chacune vous concerne.</p><div class="tel"><img src="ecrans/pieces.webp" width="600" height="1298" loading="lazy" alt="Liste des pièces demandées par l'arrêté du 24 janvier 2025"></div></div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="ec-3">Préparer</button><div class="pan" id="ec-3"><p>Une liste à cocher pour le jour de la visite de l'expert.</p><div class="tel"><img src="ecrans/visite.webp" width="600" height="1298" loading="lazy" alt="Liste à cocher pour la visite de l'expert"></div></div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="ec-4">Retrouver</button><div class="pan" id="ec-4"><p>Tout est rassemblé dans « Mon Dossier ». Vous créez la synthèse PDF et vous choisissez à qui l'envoyer.</p><div class="tel"><img src="ecrans/dossier.webp" width="600" height="1298" loading="lazy" alt="Onglet Mon Dossier de l'application"></div></div></li>
+  </ol>
+  <p class="centre"><a class="btn" href="#prevenir">Rejoindre la liste d'attente</a></p>
 </div></section>
 
-<section class="sec" id="confiance"><div class="wrap">
+<section class="sec" id="dossier"><div class="wrap cote">
+  <img src="ecrans/scene-dossier-pdf.webp" width="1200" height="1416" loading="lazy" alt="L'onglet Mon Dossier sur un téléphone, devant deux pages de la synthèse PDF. La carte du dossier est agrandie.">
+  <div><h2>Moins de démarches dispersées. Plus de visibilité sur votre dossier.</h2>
+    <p class="chapo">Retrouvez au même endroit les informations et documents utiles, sans perdre le fil.</p>
+    <ul class="coches"><li>Vos informations regroupées</li><li>Les étapes de votre parcours suivies</li><li>Votre synthèse PDF, à envoyer à qui vous voulez</li></ul></div>
+</div></section>
+
+<section class="sec gris" id="confiance"><div class="wrap">
   <h2>Une application indépendante, pensée pour les assurés.</h2>
   <p class="chapo">Sans lien avec un assureur, un cabinet d'expertise ou un organisme public.</p>
-  <div class="deux" id="limites">
-    <div class="bloc"><h3>Ce que fait ArgiQare</h3><ul><li>Vous guide dans les étapes administratives</li><li>Explique les mots techniques</li><li>Réunit vos réponses, photos et documents</li><li>Crée un dossier de synthèse en PDF</li></ul></div>
-    <div class="bloc non"><h3>Ses limites</h3><ul><li>Pas de diagnostic, ni de recherche de la cause des fissures</li><li>Pas d'avis juridique</li><li>Pas de garantie d'une reconnaissance ou d'une prise en charge</li><li>Ne remplace ni l'expert, ni un professionnel</li></ul></div>
+  <div class="deux">
+    <div class="carte" id="textes"><h3>Construite sur les textes de janvier 2025</h3><p>Les étapes et la liste des pièces suivent les deux arrêtés du 24 janvier 2025 sur l'expertise des sinistres liés au retrait-gonflement des argiles (RGA).</p><p><a href="https://aida.ineris.fr/sites/aida/files/2025-02/a20250124_Annexe_1.pdf" target="_blank" rel="noopener">Le modèle de rapport (PDF, site de l'Ineris)</a><br><a href="https://aida.ineris.fr/node/43708" target="_blank" rel="noopener">Les pièces à transmettre (site de l'Ineris)</a></p><p class="petit">ArgiQare n'est ni validé ni approuvé par l'administration.</p></div>
+    <div class="carte" id="limites"><h3>Ce que l'application ne fait pas</h3><ul class="non"><li>Pas de diagnostic, ni de recherche de la cause des fissures</li><li>Pas d'avis juridique</li><li>Pas de garantie d'une reconnaissance ou d'une prise en charge</li><li>Ne remplace ni l'expert, ni un professionnel</li></ul></div>
   </div>
-
-  <div class="st" id="donnees"><h3>Où vont vos données&nbsp;?</h3>
-    <dl>
-      <div><dt>Vos photos et documents</dt><dd>Ils restent sur votre appareil.</dd></div>
-      <div><dt>Vos réponses</dt><dd>Elles sont sauvegardées dans l'Union européenne, pour les retrouver sur un autre appareil.</dd></div>
-      <div><dt>Votre dossier PDF</dt><dd>Il est créé sur votre appareil. Personne ne le reçoit, sauf si vous l'envoyez vous-même.</dd></div>
-      <div><dt>Votre e-mail d'inscription</dt><dd>Confirmé&nbsp;: gardé 12 mois au plus. Non confirmé&nbsp;: effacé au bout de 30 jours. <a href="confidentialite.html">Lire le détail</a></dd></div>
-    </dl>
-  </div>
-
-  <div class="st" id="textes"><h3>Une organisation inspirée du cadre réglementaire</h3>
-    <p class="chapo">ArgiQare suit la structure des deux arrêtés du 24 janvier 2025 sur l'expertise des sinistres liés au retrait-gonflement des argiles (RGA).</p>
-    <div class="ref">
-      <div class="bloc"><h4>Le modèle de rapport d'expertise</h4><p>Environnement, facteurs possibles, entretien, désordres&nbsp;: les étapes reprennent ses grandes rubriques.</p><a href="https://aida.ineris.fr/sites/aida/files/2025-02/a20250124_Annexe_1.pdf" target="_blank" rel="noopener">Consulter le modèle (PDF, site de l'Ineris)</a></div>
-      <div class="bloc"><h4>Les pièces à transmettre à l'expert</h4><p>Études de sol, acte d'achat, permis, factures&nbsp;: vous ajoutez celles qui vous concernent.</p><a href="https://aida.ineris.fr/node/43708" target="_blank" rel="noopener">Consulter l'arrêté (site de l'Ineris)</a></div>
-    </div>
-    <p class="fin">ArgiQare n'est ni validé ni approuvé par l'administration. Le dossier ne remplace pas le rapport de l'expert.</p>
-  </div>
-
-  <div class="st" id="auteur"><div class="moi"><img src="ecrans/adil-qsiyer.webp" width="480" height="480" loading="lazy" alt="Portrait d'Adil Qsiyer, créateur d'ArgiQare"><div><h3>Qui a créé ArgiQare&nbsp;?</h3>
-    <p class="bio">Je m'appelle <b>Adil Qsiyer</b>. Titulaire d'un master 2 en droit des assurances, j'ai travaillé dans l'assurance, notamment sur le régime des catastrophes naturelles (Cat&nbsp;Nat). J'ai créé ArgiQare à titre indépendant, pour aider chacun à comprendre les démarches et à réunir son dossier.</p>
-    <p class="lk"><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p></div></div>
-  </div>
+  <div class="moi" id="auteur"><img src="ecrans/adil-qsiyer.webp" width="480" height="480" loading="lazy" alt="Portrait d'Adil Qsiyer, créateur d'ArgiQare"><div><h3>Qui a créé ArgiQare&nbsp;?</h3>
+    <p>Je m'appelle <b>Adil Qsiyer</b>. Titulaire d'un master 2 en droit des assurances, j'ai travaillé dans l'assurance, notamment sur le régime des catastrophes naturelles (Cat&nbsp;Nat). J'ai créé ArgiQare à titre indépendant, pour aider chacun à comprendre les démarches et à réunir son dossier.</p>
+    <p><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p></div></div>
 </div></section>
 
-<section class="sec ivoire" id="pros"><div class="wrap">
-  <h2>Vous accompagnez des sinistrés&nbsp;?</h2>
-  <div class="deux">
-    <div class="bloc teinte"><h3>Maires et communes</h3><p>Orientez vos habitants vers un outil qui les aide à s'informer, à suivre leurs démarches et à réunir leurs documents.</p></div>
-    <div class="bloc teinte"><h3>Courtiers</h3><p>Proposez à vos clients un moyen simple de préparer un dossier clair et ordonné.</p></div>
-  </div>
-  <p class="fin">ArgiQare reste indépendant. Ni la commune ni le courtier n'ont accès aux dossiers&nbsp;: chaque personne choisit à qui elle envoie le sien.</p>
-  <p class="ecrire"><a class="btn" href="mailto:argiqare@gmail.com?subject=ArgiQare%20%3A%20demande%20d%27information">Nous écrire</a> <span>argiqare@gmail.com</span></p>
+<section class="sec" id="pros"><div class="wrap bande">
+  <div><h2>Vous accompagnez des sinistrés&nbsp;?</h2><p class="chapo"><b>Maires et communes</b>, orientez vos habitants vers un outil qui les aide à suivre leurs démarches. <b>Courtiers</b>, proposez à vos clients un moyen simple de préparer un dossier ordonné.</p><p class="petit">Ni la commune ni le courtier n'ont accès aux dossiers&nbsp;: chaque personne choisit à qui elle envoie le sien.</p></div>
+  <a class="btn clair" href="mailto:argiqare@gmail.com?subject=ArgiQare%20%3A%20demande%20d%27information">Nous écrire</a>
+</div></section>
+
+<section class="sec gris" id="faq"><div class="wrap faq">
+  <h2>Questions fréquentes</h2>
+  <div><details><summary>À qui s'adresse ArgiQare&nbsp;?</summary><p>Aux propriétaires qui veulent comprendre et organiser leurs démarches face à des fissures dans leur habitation. Les communes et les courtiers peuvent aussi orienter leurs habitants ou leurs clients vers l'application.</p></details><details><summary>ArgiQare trouve-t-il l'origine des fissures&nbsp;?</summary><p>Non. C'est un outil administratif et pédagogique. Il ne réalise pas de diagnostic technique et ne remplace pas l'intervention d'un professionnel.</p></details><details><summary>Mes dommages seront-ils pris en charge&nbsp;?</summary><p>ArgiQare ne peut pas le savoir et ne le garantit pas. Cela dépend de la reconnaissance de votre commune, puis des conclusions de l'expertise. <a href="#savoir">Lire les deux conditions</a></p></details><details><summary>L'application remplace-t-elle mon assureur ou un expert&nbsp;?</summary><p>Non. Elle vous aide à organiser vos informations et à préparer vos démarches. Votre assureur gère le contrat et le sinistre, l'expert examine les désordres.</p></details><details><summary>Puis-je conserver mes documents dans l'application&nbsp;?</summary><p>Oui. Vos photos et documents restent sur votre appareil&nbsp;: ils ne vous suivent pas sur un autre téléphone. Vos réponses, elles, vous suivent.</p></details><details id=donnees><summary>Où vont mes données&nbsp;?</summary><p>Vos photos et documents ne quittent pas votre appareil. Vos réponses sont sauvegardées dans l'Union européenne. Personne ne reçoit votre dossier, sauf si vous l'envoyez vous-même. <a href="confidentialite.html">Lire la politique de confidentialité</a></p></details><details><summary>Puis-je partager mon dossier&nbsp;?</summary><p>Oui. L'application crée une synthèse PDF. Vous choisissez quand et avec qui la partager.</p></details><details><summary>Comment accéder à ArgiQare&nbsp;?</summary><p>La sortie est prévue à l'été&nbsp;2027 sur Android et iPhone. <a href="#prevenir">Rejoignez la liste d'attente</a> pour être prévenu ce jour-là.</p></details></div>
 </div></section>
 
 <section class="final" id="prevenir"><div class="wrap">
-  <h2>Soyez informé du lancement d'ArgiQare.</h2>
-  <p class="chapo">Un message le jour où l'application sera disponible sur Android et iPhone. Lancement prévu à l'été&nbsp;2027.</p>
-  <div class="sortie">
-        <form novalidate>
-          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="info-bas">
-          <input type="text" class="piege" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit">Me prévenir</button>
-        </form>
-        <p class="sortie-msg" role="status"></p>
-        <p class="sortie-info" id="info-bas">En validant, vous acceptez de recevoir un e&#8209;mail de confirmation, puis un e&#8209;mail à la sortie de l'application. Votre adresse ne sert qu'à cela. <a href="confidentialite.html">Vos&nbsp;données</a></p>
-      </div>
+  <h2>Et si vous avanciez plus sereinement&nbsp;?</h2>
+  <p class="chapo">Découvrez ArgiQare dès sa sortie, prévue à l'été&nbsp;2027. Vous recevrez un message ce jour-là.</p>
+  <div class="sortie" id="sortie">
+    <form novalidate>
+      <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="info-bas">
+      <input type="text" class="piege" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Rejoindre la liste d'attente</button>
+    </form>
+    <p class="sortie-msg" role="status"></p>
+    <p class="sortie-info" id="info-bas">En validant, vous acceptez de recevoir un e&#8209;mail de confirmation, puis un e&#8209;mail à la sortie de l'application. Votre adresse ne sert qu'à cela. Vous pouvez la retirer à tout moment. <a href="confidentialite.html">Vos&nbsp;données</a></p>
+  </div>
 </div></section>
-
+</main>
 <footer><div class="wrap">
-  <div class="fnote" id="cadre">ArgiQare est un outil administratif d'organisation et d'information. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat), ni une prise en charge par l'assureur. Il ne remplace pas l'avis d'un professionnel.</div>
-  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails et à Google, qui gère la messagerie de l'éditeur. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr). Les visites du site et les clics sur l'inscription sont comptés par jour, sans cookie, sans adresse IP enregistrée et sans identifiant.</div>
-  <div class="frow"><span><a href="confidentialite.html">Confidentialité</a></span><span>Outil indépendant, sans affiliation institutionnelle</span><span><a href="mailto:argiqare@gmail.com">argiqare@gmail.com</a></span><span>Copyright © 2026 Adil Qsiyer. Tous droits réservés.</span></div>
+  <div class="pied"><div><span class="brand">argi<b>Q</b>are</span><p>Comprendre. Organiser. Avancer.</p></div>
+  <ul><li><a href="./#auteur">À propos</a></li><li><a href="./#pros">Communes et courtiers</a></li><li><a href="mailto:argiqare@gmail.com">Contact</a></li><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="confidentialite.html">Politique de confidentialité</a></li><li><a href="confidentialite.html#cookies">Cookies</a></li></ul></div>
+  <p class="leg" id="cadre">ArgiQare est un outil administratif d'organisation et d'information. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat), ni une prise en charge par l'assureur. Il ne remplace pas l'avis d'un professionnel.</p>
+  <p class="leg">Outil indépendant, sans affiliation institutionnelle. Copyright © 2026 Adil Qsiyer. Tous droits réservés.</p>
 </div></footer>
+<div class="colle" id="colle" hidden><a class="btn" href="#prevenir">Rejoindre la liste d'attente</a></div>
 <script>
   // Comptage des visites : un simple total par jour et par provenance. Ni cookie, ni stockage, ni identifiant.
   (function(){
@@ -397,7 +338,7 @@
   })();
 </script>
 <script>
-  // Sommaire
+  // Menu
   (function(){
     var b=document.getElementById('som-b'),s=document.getElementById('som');
     function etat(o){s.hidden=!o;b.setAttribute('aria-expanded',o);}
@@ -406,11 +347,37 @@
     document.addEventListener('click',function(e){if(!e.target.closest('nav'))etat(false);});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!s.hidden){etat(false);b.focus();}});
   })();
-  // Defilement des ecrans
+  // Les cinq etapes : une seule ouverte a la fois
   (function(){
-    var r=document.getElementById('rail');
-    document.querySelectorAll('.fleches button').forEach(function(b){b.addEventListener('click',function(){r.scrollBy({left:b.dataset.sens*(r.querySelector('figure').offsetWidth+30),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});});
+    var l=[].slice.call(document.querySelectorAll('#etapes li'));
+    l.forEach(function(li){
+      li.querySelector('button').addEventListener('click',function(){
+        var y=this.getBoundingClientRect().top;
+        l.forEach(function(x){var o=x===li;x.classList.toggle('on',o);x.querySelector('button').setAttribute('aria-expanded',o);});
+        // La precedente se referme au-dessus : on garde la ligne touchee sous le doigt.
+        window.scrollBy({top:this.getBoundingClientRect().top-y,behavior:'instant'});
+      });
+    });
   })();
+  // Question ouverte par un lien direct
+  (function(){
+    function ouvrir(){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView();}}
+    addEventListener('hashchange',ouvrir);if(location.hash)ouvrir();
+  })();
+  if('IntersectionObserver' in window){
+    // Apparition des cartes
+    (function(){
+      document.documentElement.classList.add('js');
+      var o=new IntersectionObserver(function(t){t.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');o.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+      document.querySelectorAll('.rv').forEach(function(e){o.observe(e);});
+    })();
+    // Bouton du bas (mobile) : cache tant qu'un autre bouton d'inscription ou le formulaire est visible
+    (function(){
+      var c=document.getElementById('colle'),v=new Set();
+      var o=new IntersectionObserver(function(t){t.forEach(function(e){v[e.isIntersecting?'add':'delete'](e.target);});c.hidden=v.size>0;});
+      document.querySelectorAll('.act,.centre,#prevenir,footer').forEach(function(e){o.observe(e);});
+    })();
+  }
 </script>
 </body>
 </html>
