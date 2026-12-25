@@ -370,7 +370,7 @@
 
 <footer><div class="wrap">
   <div class="fnote">ArgiQare est un outil administratif d'organisation et d'information. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté de reconnaissance Cat Nat, ni une prise en charge par l'assureur. Il ne remplace pas l'avis d'un professionnel.</div>
-  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails et à Google, qui gère la messagerie de l'éditeur. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr). Les visites du site sont comptées par jour et par provenance, sans cookie, sans adresse IP enregistrée et sans identifiant.</div>
+  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails et à Google, qui gère la messagerie de l'éditeur. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr). Les visites du site et les clics sur l'inscription sont comptés par jour, sans cookie, sans adresse IP enregistrée et sans identifiant.</div>
   <div class="frow">
     <div>Outil indépendant · indicatif · sans affiliation institutionnelle</div>
     <div><a href="mailto:argiqare@gmail.com">argiqare@gmail.com</a> &nbsp; Copyright © 2026 Adil Qsiyer. Tous droits réservés.</div>
@@ -425,6 +425,14 @@
         };
       }
     }
+    // Etape « clic sur l'inscription » : une fois par page ouverte, un simple total, sans identifiant.
+    var compte=false;
+    function clic(){
+      if(compte||navigator.webdriver||location.hostname!=='argiqare.fr')return;
+      compte=true;
+      try{fetch(S+'rest/v1/rpc/compter_clic',{method:'POST',keepalive:true,headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:'{}'}).catch(function(){});}catch(e){}
+    }
+    m.addEventListener('focus',clic);b.addEventListener('click',clic);
     f.addEventListener('submit',function(e){
       e.preventDefault();
       var v=m.value.trim();
