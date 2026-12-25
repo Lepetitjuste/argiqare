@@ -49,14 +49,14 @@
   nav{position:sticky;top:0;z-index:20;background:var(--ivoire);border-bottom:1px solid var(--trait)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:58px}
   .brand{font-family:'Manrope',sans-serif;font-size:25px;font-weight:700;letter-spacing:-.03em;color:var(--vert);text-decoration:none}.brand b{color:#a8741c;font-weight:800}
-  .nav-links{display:flex;gap:30px}.nav-links a{font-size:15px;font-weight:500;text-decoration:none}.nav-links a:hover{text-decoration:underline}
+  .nav-links{display:flex;gap:24px}.nav-links a{font-size:15px;font-weight:500;text-decoration:none}.nav-links a:hover{text-decoration:underline}
   .nav .btn{min-height:42px;padding:0 18px;font-size:15px;border-radius:12px}
   .nav-d{display:flex;align-items:center;gap:10px}
   .som-b{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px;border:1.5px solid var(--vert);border-radius:12px;background:none;color:var(--vert);font:600 15px 'Inter',sans-serif;cursor:pointer}
   .som-b span{width:15px;height:11px;border-top:2px solid;border-bottom:2px solid;position:relative}.som-b span::after{content:"";position:absolute;left:0;right:0;top:2.5px;border-top:2px solid}
   .som{position:absolute;left:0;right:0;top:100%;background:var(--ivoire);border-bottom:1px solid var(--trait);box-shadow:0 24px 40px -24px rgba(10,30,28,.4);max-height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain}
   .som[hidden]{display:none}
-  .som ol{list-style:none;columns:3;column-gap:32px;padding:18px 0 24px}
+  .som ol{list-style:none;columns:2;column-gap:32px;padding:18px 0 24px}
   .som a{display:flex;align-items:center;min-height:48px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--trait);break-inside:avoid}.som a:hover{text-decoration:underline}
   .bloc.teinte{background:var(--ivoire)}.teinte p{color:var(--gris);margin-top:8px}
   .ecrire{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:22px}.ecrire span{color:var(--gris)}
@@ -145,8 +145,10 @@
   footer{background:var(--ivoire);font-size:14px;line-height:1.6;color:var(--gris);padding:34px 0}
   .fnote{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--trait)}.fnote b{color:var(--vert)}
   .frow{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+  @media(min-width:1041px){.som-b,.som{display:none}}
+  @media(max-width:1040px){.nav-links{display:none}}
   @media(max-width:860px){
-    .sec,.final{padding:56px 0}.nav-links{display:none}.som ol{columns:1;padding:6px 0 16px}
+    .sec,.final{padding:56px 0}.som ol{columns:1;padding:4px 0 10px}.som li:last-child a{border:0}
     .nav{padding:0 16px}.nav-d{gap:8px}.nav .btn,.som-b{padding:0 12px;font-size:14.5px}
     .hero-g{display:block;padding-top:30px}.hero-img{margin-top:28px;padding:0}.hero-img img,.scene img{border-radius:24px}
     .hero-act .btn{width:100%}.hero-act{margin-top:22px}.hero-f{border-top:0;padding-top:0}.cadre{margin-bottom:40px}
@@ -168,7 +170,7 @@
 <body>
 <nav><div class="wrap nav">
   <a class="brand" href="#haut" aria-label="ArgiQare, haut de page">argi<b>Q</b>are</a>
-  <div class="nav-links"><a href="#demo">L'application</a><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#confiance">Confiance</a></div>
+  <div class="nav-links"><a href="#savoir">À savoir</a><a href="#demo">L'application</a><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#confiance">Limites</a><a href="#pros">Communes et courtiers</a></div>
   <div class="nav-d">
     <button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som"><span aria-hidden="true"></span>Sommaire</button>
     <a class="btn sec-b" href="#sortie">Me prévenir</a>
@@ -176,17 +178,11 @@
 </div>
 <div class="som" id="som" hidden><div class="wrap"><ol>
   <li><a href="#savoir">À savoir avant de commencer</a></li>
-  <li><a href="#solution">Ce qu'apporte ArgiQare</a></li>
   <li><a href="#demo">L'application en images</a></li>
-  <li><a href="#parcours">Les trois points d'entrée</a></li>
+  <li><a href="#parcours">Votre situation</a></li>
   <li><a href="#dossier">Le dossier de synthèse</a></li>
-  <li><a href="#limites">Ce que fait ArgiQare et ses limites</a></li>
-  <li><a href="#donnees">Vos données</a></li>
-  <li><a href="confidentialite.html">Confidentialité</a></li>
-  <li><a href="#textes">Le cadre réglementaire</a></li>
-  <li><a href="#auteur">Qui a créé ArgiQare&nbsp;?</a></li>
+  <li><a href="#confiance">Limites, données et auteur</a></li>
   <li><a href="#pros">Communes et courtiers</a></li>
-  <li><a href="#prevenir">Être informé du lancement</a></li>
 </ol></div></div></nav>
 
 <header class="hero" id="haut"><div class="wrap hero-g">
