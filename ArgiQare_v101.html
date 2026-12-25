@@ -2130,6 +2130,24 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .cgu-article-title { font-size:13px; font-weight:800; color:#2d5a27; margin-bottom:8px; padding:6px 10px; background:#e8f5e4; border-radius:8px; border-left:3px solid #2d5a27; }
 .cgu-article-body { font-size:12.5px; color:#3a4a2e; line-height:1.75; }
 .tri-item { margin-bottom:10px; border-radius:12px; overflow:hidden; border:1.5px solid #e8e0d0; background:white; transition:border-color .2s, box-shadow .2s; }
+.pr { background:#F5F8F4; border:1.5px dashed #b5d9af; border-radius:12px; padding:12px; margin:4px 0 10px; }
+.pr-h { font-size:14px; font-weight:800; color:#2d5a27; line-height:1.35; }
+.pr-p { font-size:13px; line-height:1.5; color:#4a5a3a; margin:4px 0 4px; }
+.pr-l { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #dbe6d6; }
+.pr-t { flex:1; min-width:0; }
+.pr-t b { display:block; font-size:13.5px; line-height:1.35; color:#1a2a0e; }
+.pr-t > span { display:block; font-size:12.5px; line-height:1.45; color:#4a5a3a; }
+.pr-b { flex:none; min-height:44px; padding:0 14px; background:#fff; border:1.5px solid #b5d9af; border-radius:10px; font-family:inherit; font-size:13px; font-weight:700; color:#2d5a27; cursor:pointer; }
+.pr-ok { align-items:center; gap:6px; margin-top:6px; padding:0 0 0 10px; border-radius:8px; background:#e8f5e4; font-size:12.5px; font-weight:600; color:#2d5a27; }
+.pr-ok span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pr-ok button { min-width:44px; min-height:40px; border:0; background:none; font-size:19px; color:#a52a1a; cursor:pointer; }
+.phone.dark .pr { background:#252e25; border-color:#3a4e3a; }
+.phone.dark .pr-l { border-color:#3a4e3a; }
+.phone.dark .pr-h, .phone.dark .pr-t b { color:#d8e8d0; }
+.phone.dark .pr-p, .phone.dark .pr-t > span { color:#b0c0a8; }
+.phone.dark .pr-b { background:#1c241c; border-color:#4a6a4a; color:#b8d8b0; }
+.phone.dark .pr-ok button { color:#f0a090; }
+.phone.dark .pr-ok { background:#2d3d2d; color:#c0dcb8; }
 .tri-item-header { display:flex; align-items:stretch; }
 .tri-label { flex:1; padding:11px 12px; font-size:13px; font-weight:600; color:#2d3a1e; line-height:1.45; text-align:left; hyphens:manual; -webkit-hyphens:manual; }
 .tri-btns { display:flex; flex-direction:column; flex-shrink:0; width:76px; border-left:1px solid #e8e0d0; }
@@ -3775,7 +3793,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="tri-detail" id="tri-step7-1-detail">
               <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Précisez ce que vous avez documenté :</div>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Photos datées de chaque fissure avec une règle pour l'échelle</span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Fissures sur façades extérieures (niveaux 1 à 4)</span></label>
+              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Fissures sur façades extérieures</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Fissures sur murs intérieurs, plafonds ou carrelages</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Déformations visibles (plancher ondulé, portes ou fenêtres coincées)</span></label>
             </div>
@@ -3877,6 +3895,50 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Première apparition des fissures connue avec précision</span></label>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Des témoins peuvent attester de la chronologie</span></label>
             </div>
+          </div>
+          <div class="pr" id="pieces-rga">
+            <div class="pr-h">📎 Pièces demandées par l'arrêté du 24 janvier 2025</div>
+            <p class="pr-p">Toutes ne vous concernent pas. L'assureur vous indique la liste précise et le délai. Les plans s'ajoutent dans l'onglet Ma Maison.</p>
+            <div class="pr-l"><div class="pr-t"><b>Dégâts causés à des tiers</b><span>Par exemple une clôture ou un mur mitoyen.</span>
+              <div class="pr-ok" id="upload-preview-rga-tiers" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-tiers"></span><button type="button" onclick="clearUpload('rga-tiers')" aria-label="Retirer : Dégâts causés à des tiers">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-tiers').click()" aria-label="Ajouter : Dégâts causés à des tiers">Ajouter</button>
+              <input type="file" id="upload-input-rga-tiers" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-tiers',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Étude de sol avant construction</b><span>Si vous en avez une. Sinon : déclaration sur l'honneur.</span>
+              <div class="pr-ok" id="upload-preview-rga-etude-sol" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-etude-sol"></span><button type="button" onclick="clearUpload('rga-etude-sol')" aria-label="Retirer : Étude de sol avant construction">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-etude-sol').click()" aria-label="Ajouter : Étude de sol avant construction">Ajouter</button>
+              <input type="file" id="upload-input-rga-etude-sol" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-etude-sol',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Permis de construire</b><span>Construction ou travaux de moins de 10 ans.</span>
+              <div class="pr-ok" id="upload-preview-rga-permis" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-permis"></span><button type="button" onclick="clearUpload('rga-permis')" aria-label="Retirer : Permis de construire">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-permis').click()" aria-label="Ajouter : Permis de construire">Ajouter</button>
+              <input type="file" id="upload-input-rga-permis" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-permis',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Attestation retrait-gonflement des argiles</b><span>Maison neuve, permis postérieur au 1er janvier 2024.</span>
+              <div class="pr-ok" id="upload-preview-rga-attestation" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-attestation"></span><button type="button" onclick="clearUpload('rga-attestation')" aria-label="Retirer : Attestation retrait-gonflement des argiles">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-attestation').click()" aria-label="Ajouter : Attestation retrait-gonflement des argiles">Ajouter</button>
+              <input type="file" id="upload-input-rga-attestation" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-attestation',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Acte d'achat avec ses annexes</b><span>Achat dans les 5 dernières années. Sinon : attestation sur l'honneur.</span>
+              <div class="pr-ok" id="upload-preview-rga-achat" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-achat"></span><button type="button" onclick="clearUpload('rga-achat')" aria-label="Retirer : Acte d'achat avec ses annexes">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-achat').click()" aria-label="Ajouter : Acte d'achat avec ses annexes">Ajouter</button>
+              <input type="file" id="upload-input-rga-achat" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-achat',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Devis, factures, PV de réception</b><span>Derniers travaux réalisés depuis 10 ans.</span>
+              <div class="pr-ok" id="upload-preview-rga-travaux" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-travaux"></span><button type="button" onclick="clearUpload('rga-travaux')" aria-label="Retirer : Devis, factures, PV de réception">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-travaux').click()" aria-label="Ajouter : Devis, factures, PV de réception">Ajouter</button>
+              <input type="file" id="upload-input-rga-travaux" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-travaux',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Contrôle de l'assainissement individuel</b><span>Dernière vérification du SPANC, et étude de filière si elle existe.</span>
+              <div class="pr-ok" id="upload-preview-rga-assainissement" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-assainissement"></span><button type="button" onclick="clearUpload('rga-assainissement')" aria-label="Retirer : Contrôle de l'assainissement individuel">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-assainissement').click()" aria-label="Ajouter : Contrôle de l'assainissement individuel">Ajouter</button>
+              <input type="file" id="upload-input-rga-assainissement" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-assainissement',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>États des lieux</b><span>Si la maison est louée.</span>
+              <div class="pr-ok" id="upload-preview-rga-location" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-location"></span><button type="button" onclick="clearUpload('rga-location')" aria-label="Retirer : États des lieux">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-location').click()" aria-label="Ajouter : États des lieux">Ajouter</button>
+              <input type="file" id="upload-input-rga-location" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-location',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Ancien sinistre sécheresse</b><span>Déclaré depuis moins de 5 ans : le rapport, ou l'assureur et le numéro de sinistre.</span>
+              <div class="pr-ok" id="upload-preview-rga-sinistre" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-sinistre"></span><button type="button" onclick="clearUpload('rga-sinistre')" aria-label="Retirer : Ancien sinistre sécheresse">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-sinistre').click()" aria-label="Ajouter : Ancien sinistre sécheresse">Ajouter</button>
+              <input type="file" id="upload-input-rga-sinistre" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-sinistre',this)"></div>
+            <div class="pr-l"><div class="pr-t"><b>Déclaration sur l'honneur</b><span>Pour les pièces que vous n'avez pas, quand l'arrêté le prévoit.</span>
+              <div class="pr-ok" id="upload-preview-rga-honneur" style="display:none;"><span aria-hidden="true">✅</span><span id="upload-name-rga-honneur"></span><button type="button" onclick="clearUpload('rga-honneur')" aria-label="Retirer : Déclaration sur l'honneur">×</button></div></div>
+              <button type="button" class="pr-b" onclick="document.getElementById('upload-input-rga-honneur').click()" aria-label="Ajouter : Déclaration sur l'honneur">Ajouter</button>
+              <input type="file" id="upload-input-rga-honneur" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="diagUpload('rga-honneur',this)"></div>
           </div>
           <div class="step-feedback" id="fb-step6">
             <span>✅</span><span id="fb-step6-txt">Étape 9 renseignée — bien noté !</span>
@@ -7951,7 +8013,7 @@ function generatePDF(opts){
   doc.setFontSize(7.8);doc.setFont('helvetica','normal');doc.setTextColor(...INK);doc.text(doc.splitTextToSize("Ce document reprend les seules déclarations de "+civiliteNom+", saisies dans l'application ArgiQare. Il n'est pas opposable aux tiers (assureur, expert, mairie, administration ou autre institution). Il ne signifie pas que les désordres constatés sont liés à la sécheresse, et ne garantit ni la publication d'un arrêté Cat Nat, ni une prise en charge par l'assureur. Il ne remplace ni la déclaration de sinistre, ni l'expertise, ni l'avis d'un professionnel.",CW-6),cx,H-37,{align:'center'});
 
   const pageOf={};
-  const UPLBL={'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux'};
+  const UPLBL={'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux',"rga-tiers":"Dégâts causés à des tiers","rga-etude-sol":"Étude de sol avant construction","rga-permis":"Permis de construire","rga-attestation":"Attestation retrait-gonflement des argiles","rga-achat":"Acte d'achat avec ses annexes","rga-travaux":"Devis, factures, PV de réception","rga-assainissement":"Contrôle de l'assainissement individuel","rga-location":"États des lieux","rga-sinistre":"Ancien sinistre sécheresse","rga-honneur":"Déclaration sur l'honneur","etude-g2":"Étude géotechnique G2"};
 
   // ================= 1 — MA MAISON =================
   let y2=newInner('1 — Ma Maison');pageOf.maison=doc.internal.getNumberOfPages();y2=sectionHead('1','Ma Maison',"Le bien assuré et ses références.");
@@ -8468,6 +8530,16 @@ function refreshCompletion(){
     { uid:'etude-g2',                  label:'🪨 Rapport géotechnique G2',                       stepId:'step-11b', stepNum:10, stepLabel:"L'expertise" },
     { uid:'proposition-indemnisation', label:'💶 Proposition d\'indemnisation de l\'assureur',    stepId:'step-13b', stepNum:11, stepLabel:'La proposition d\'indemnisation' },
     { uid:'autres-travaux',            label:'🏗️ Autres documents (travaux)',                    stepId:'step-14b', stepNum:12, stepLabel:'Les travaux de réparation' },
+    { uid:'rga-tiers', selonCas:true, label:"📎 Dégâts causés à des tiers", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-etude-sol', selonCas:true, label:"📎 Étude de sol avant construction", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-permis', selonCas:true, label:"📎 Permis de construire", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-attestation', selonCas:true, label:"📎 Attestation retrait-gonflement des argiles", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-achat', selonCas:true, label:"📎 Acte d'achat avec ses annexes", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-travaux', selonCas:true, label:"📎 Devis, factures, PV de réception", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-assainissement', selonCas:true, label:"📎 Contrôle de l'assainissement individuel", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-location', selonCas:true, label:"📎 États des lieux", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-sinistre', selonCas:true, label:"📎 Ancien sinistre sécheresse", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-honneur', selonCas:true, label:"📎 Déclaration sur l'honneur", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
   ];
 
   (function renderDossierPieces(){
@@ -8501,7 +8573,7 @@ function refreshCompletion(){
     }
 
     const joined = DOSSIER_PIECES_MAP.filter(p => diagUploads[p.uid]);
-    const missing = DOSSIER_PIECES_MAP.filter(p => !diagUploads[p.uid]);
+    const missing = DOSSIER_PIECES_MAP.filter(p => !p.selonCas && !diagUploads[p.uid]); // selonCas : pas suggere, ne concerne pas tout le monde
 
     const allJoined = [
       ...maisonPieces.map(p => ({ ...p, dataUrl: p.source === 'maison' && p.label.includes('Photo') ? photoDataUrl : null, stepId: null, stepNum: null })),
@@ -8577,7 +8649,7 @@ function refreshCompletion(){
     }
 
     const cp = document.getElementById('chip-pieces');
-    const total = DOSSIER_PIECES_MAP.length + (photoDataUrl ? 1 : 0) + (typeof planFile !== 'undefined' && planFile ? 1 : 0);
+    const total = DOSSIER_PIECES_MAP.filter(p => !p.selonCas || diagUploads[p.uid]).length + (photoDataUrl ? 1 : 0) + (typeof planFile !== 'undefined' && planFile ? 1 : 0);
     if(cp) cp.textContent = allJoined.length + '/' + total;
   })();
 
@@ -8633,7 +8705,7 @@ function previewDossierContent(){
   const now = new Date();
   const dateGen = now.toLocaleDateString('fr-FR');
 
-  const UPLBL = {'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux'};
+  const UPLBL = {'fissure-initiale':'Première fissure','arrete-catnat':'Arrêté Cat Nat','courrier-mairie':'Courrier mairie','declaration-sinistre':'Déclaration de sinistre','photos-desordres':'Photos des désordres','rapport-expertise':"Rapport d'expertise",'proposition-indemnisation':"Proposition d'indemnisation",'autres-travaux':'Autres travaux',"rga-tiers":"Dégâts causés à des tiers","rga-etude-sol":"Étude de sol avant construction","rga-permis":"Permis de construire","rga-attestation":"Attestation retrait-gonflement des argiles","rga-achat":"Acte d'achat avec ses annexes","rga-travaux":"Devis, factures, PV de réception","rga-assainissement":"Contrôle de l'assainissement individuel","rga-location":"États des lieux","rga-sinistre":"Ancien sinistre sécheresse","rga-honneur":"Déclaration sur l'honneur","etude-g2":"Étude géotechnique G2"};
 
   // ---- briques de rendu ----
   const pageCard = (contentHtml) => `
