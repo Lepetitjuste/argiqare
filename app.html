@@ -29,7 +29,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+// Le mode « bord a bord » ne sert qu'a l'encoche des iPhone. Sur Android, apres un
+// rechargement, il faisait descendre le menu du bas sous la barre du telephone.
+document.write('<meta name="viewport" content="width=device-width, initial-scale=1.0' + (/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) ? ', viewport-fit=cover' : '') + '">');
+</script>
 <script>
 // Telephone et tablette : plein ecran, installee ou non. La maquette ne sert que sur ordinateur.
 if(window.matchMedia('(max-width:600px), (hover:none) and (pointer:coarse)').matches)
@@ -189,7 +193,11 @@ function finDepot(){ localStorage.removeItem('argicare-depot'); }
 function marquerDepot(id, phase){
   try { localStorage.setItem('argicare-depot', JSON.stringify({ id: id, tab: TAB_ORDER[currentTabIndex], phase: phase, t: Date.now() })); } catch(e){}
 }
-document.addEventListener('click', e => { if(e.target.type === 'file') marquerDepot(e.target.id, 'choix'); }, true);
+document.addEventListener('click', e => {
+  if(e.target.type !== 'file') return;
+  if(!_choixFait && choixFichierUtile()){ e.preventDefault(); ouvrirChoixFichier(e.target); return; }
+  marquerDepot(e.target.id, 'choix');
+}, true);
 document.addEventListener('change', e => {
   if(e.target.type !== 'file') return;
   if(e.target.files.length) marquerDepot(e.target.id, 'traitement'); else finDepot();
@@ -218,6 +226,64 @@ function reprendreDepot(){
   return true;
 }
 
+// ── Rechargement : garder le menu du bas visible ──
+// On note la hauteur utile avant de recharger. Si la page revient plus haute que l'ecran
+// visible (barre du telephone comptee en trop), on retire la difference.
+function rechargerApp(){
+  const bas = parseFloat(document.documentElement.style.getPropertyValue('--bas')) || 0;
+  try { sessionStorage.setItem('argicare-hauteur', innerWidth + '|' + (innerHeight - bas)); } catch(e){}
+  location.reload();
+}
+function corrigerBas(){
+  const nav = document.querySelector('.bottom-nav'), racine = document.documentElement;
+  if(!nav || !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+  let ref = [];
+  try { ref = (sessionStorage.getItem('argicare-hauteur') || '').split('|').map(Number); } catch(e){}
+  if(ref.length !== 2 || ref[0] !== innerWidth){ racine.style.removeProperty('--bas'); return; }
+  const deja = Math.max(0, parseFloat(getComputedStyle(nav).marginBottom) - 10); // marge systeme deja comptee
+  const trop = innerHeight - ref[1];
+  // Une barre de telephone mesure entre 16 et 90 points : au-dela, c'est autre chose.
+  if(trop >= 16 && trop <= 90 && trop > deja) racine.style.setProperty('--bas', (trop - deja) + 'px');
+  else racine.style.removeProperty('--bas');
+}
+window.addEventListener('resize', corrigerBas);
+document.addEventListener('DOMContentLoaded', () => { corrigerBas(); setTimeout(corrigerBas, 800); });
+
+// ── Ajouter un fichier : appareil photo, galerie ou document ──
+// Android n'ouvre que la galerie. Sur iPhone, le systeme propose deja les trois choix.
+let _choixFait = false;
+function choixFichierUtile(){
+  return !/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches;
+}
+function fermerChoixFichier(){ const o = document.getElementById('choix-fichier'); if(o) o.remove(); }
+function ouvrirChoixFichier(input){
+  fermerChoixFichier();
+  if(!input.dataset.accept) input.dataset.accept = input.accept;
+  const doc = /pdf/i.test(input.dataset.accept);
+  const o = document.createElement('div');
+  o.id = 'choix-fichier'; o.className = 'choix-fichier';
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'choix-fichier-titre');
+  o.innerHTML = '<div><h2 id="choix-fichier-titre">' + (doc ? 'Ajouter une photo ou un document' : 'Ajouter une photo') + '</h2>'
+    + '<button type="button" data-f="camera"><span aria-hidden="true">📷</span>Prendre une photo</button>'
+    + '<button type="button" data-f="galerie"><span aria-hidden="true">🖼️</span>Choisir dans la galerie</button>'
+    + (doc ? '<button type="button" data-f="doc"><span aria-hidden="true">📄</span>Choisir un document (PDF)</button>' : '')
+    + '<button type="button" class="annuler">Annuler</button></div>';
+  ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
+  o.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b && e.target !== o) return;
+    fermerChoixFichier();
+    const f = b && b.dataset.f;
+    if(!f) return;
+    input.accept = f === 'doc' ? 'application/pdf' : 'image/*';
+    if(f === 'camera') input.setAttribute('capture', 'environment'); else input.removeAttribute('capture');
+    _choixFait = true;
+    try { input.click(); } finally { _choixFait = false; }
+  });
+  document.querySelector('.phone').appendChild(o);
+  o.querySelector('button').focus({ preventScroll: true });
+}
+
 // ── Bouton ou geste Retour ──
 // Sans cela, Android ferme l'application a chaque Retour. On empile jusqu'a 3 crans
 // dans l'historique, un par appui : les navigateurs ignorent ceux ajoutes sans appui.
@@ -238,6 +304,7 @@ function _retourInterne(){
     return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'; };
   const fenetres = [
     ['choix-dossier', () => {}],
+    ['choix-fichier', fermerChoixFichier],
     ['reinit-overlay', () => document.getElementById('reinit-overlay').remove()],
     ['gl-bubble', glClose],
     ['tuto-invite', () => document.querySelector('#tuto-invite button:not([data-t])').click()],
@@ -1133,7 +1200,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
   html, body { background:#527E64; }
   .phone {
     position:fixed !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
-    width:100vw !important; height:100vh !important; height:100dvh !important;
+    width:100vw !important; height:calc(100vh - var(--bas, 0px)) !important; height:calc(100dvh - var(--bas, 0px)) !important;
     max-width:none !important; max-height:none !important;
     transform:none !important; margin:0 !important;
     border-radius:0 !important; box-shadow:none !important;
@@ -1143,7 +1210,7 @@ body { background:#e8e2d8; display:flex; justify-content:center; align-items:cen
 html.pwa-standalone, html.pwa-standalone body { background:#527E64; }
 html.pwa-standalone .phone {
   position:fixed !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
-  width:100vw !important; height:100vh !important; height:100dvh !important;
+  width:100vw !important; height:calc(100vh - var(--bas, 0px)) !important; height:calc(100dvh - var(--bas, 0px)) !important;
   max-width:none !important; max-height:none !important;
   transform:none !important; margin:0 !important;
   border-radius:0 !important; box-shadow:none !important;
@@ -1937,6 +2004,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     }
     .tuto-invite{position:absolute;inset:0;z-index:610;overflow:hidden;border-radius:54px;background:rgba(20,34,18,.55);display:flex;align-items:flex-end;}
     .pwa-standalone .tuto-invite{border-radius:0;}
+    .choix-fichier{position:absolute;inset:0;z-index:900;overflow:hidden;border-radius:inherit;background:rgba(20,30,18,.5);display:flex;align-items:flex-end;}
+    .choix-fichier > div{width:100%;box-sizing:border-box;background:#FAF8F4;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;}
+    .choix-fichier h2{margin:0 0 4px;font-size:17px;font-weight:800;color:#1a2a0e;text-align:center;}
+    .choix-fichier button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 18px;background:#fff;border:1.5px solid #b5d9af;border-radius:14px;font:inherit;font-size:16px;font-weight:700;color:#2d5a27;text-align:left;cursor:pointer;}
+    .choix-fichier button span{font-size:22px;line-height:1;}
+    .choix-fichier .annuler{justify-content:center;min-height:48px;background:none;border:none;color:#574a3a;font-weight:600;}
     .tuto-invite > div{width:100%;box-sizing:border-box;background:#FAF8F4;border-radius:28px 28px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;}
     .tuto-invite h2{margin:0 0 8px;font-size:23px;line-height:1.2;font-weight:800;color:#1a2a0e;text-wrap:balance;}
     .tuto-invite p{margin:0 0 18px;font-size:16px;line-height:1.5;color:#3f3a2f;text-wrap:pretty;}
@@ -2535,7 +2608,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="photo-maison-placeholder">
             <div style="font-size:36px;">📷</div>
             <div style="font-size:13.5px;font-weight:600;color:#4a7c3f;">Ajouter une photo de ma maison</div>
-            <div style="font-size:12.5px;color:#7a9a72;">Appuyez pour parcourir vos photos</div>
+            <div style="font-size:12.5px;color:#7a9a72;">Prenez une photo ou choisissez-en une</div>
           </div>
         </button>
         <div class="photo-maison-footer">
@@ -3101,7 +3174,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span>✅</span><span id="upload-name-fissure-initiale"></span>
             <button onclick="clearUpload('fissure-initiale')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
-          <button onclick="document.getElementById('upload-input-fissure-initiale').click()" style="width:100%;padding:7px;background:white;border:1.5px solid #b5d9af;border-radius:8px;font-size:13px;color:#3a6ea8;font-weight:600;cursor:pointer;font-family:inherit;">📷 Ajouter une photo ou un document</button>
+          <button onclick="document.getElementById('upload-input-fissure-initiale').click()" style="width:100%;padding:7px;background:white;border:1.5px solid #b5d9af;border-radius:8px;font-size:13px;color:#3a6ea8;font-weight:600;cursor:pointer;font-family:inherit;">📷 Ajouter une photo</button>
           <input type="file" id="upload-input-fissure-initiale" accept="image/*" style="display:none" onchange="diagUpload('fissure-initiale',this)">
         </div>
           <div class="step-feedback" id="fb-step1">
@@ -3731,7 +3804,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span>✅</span><span id="upload-name-photos-desordres"></span>
             <button onclick="clearUpload('photos-desordres')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
-          <button onclick="document.getElementById('upload-input-photos-desordres').click()" style="width:100%;padding:7px;background:white;border:1.5px solid #b5d9af;border-radius:8px;font-size:13px;color:#3a6ea8;font-weight:600;cursor:pointer;font-family:inherit;">📷 Ajouter une photo ou un document</button>
+          <button onclick="document.getElementById('upload-input-photos-desordres').click()" style="width:100%;padding:7px;background:white;border:1.5px solid #b5d9af;border-radius:8px;font-size:13px;color:#3a6ea8;font-weight:600;cursor:pointer;font-family:inherit;">📷 Ajouter une photo</button>
           <input type="file" id="upload-input-photos-desordres" accept="image/*" style="display:none" onchange="diagUpload('photos-desordres',this)">
         </div>
           <div class="step-feedback" id="fb-step7">
@@ -5966,7 +6039,7 @@ async function authLogout() {
     : 'Se déconnecter ? Votre dossier et vos photos restent enregistrés sur cet appareil.')) return;
   try { await _supabase.auth.signOut({ scope: 'local' }); } catch(e){}
   localStorage.removeItem(_CLE_SESSION);
-  location.reload();
+  rechargerApp();
 }
 
 function authOnSignedIn(session) {
@@ -6058,13 +6131,22 @@ function _lireSync(){ try { return JSON.parse(localStorage.getItem('argicare-syn
 function _marquerModifie(){ localStorage.setItem('argicare-dirty', Date.now() + '-' + Math.random()); }
 
 // Un seul envoi a la fois ; une demande recue pendant un envoi en relance un autre.
+let _syncEchecs = 0, _syncReprise = 0;
 async function synchroniser(){
   if(!consentementValide() || !compteConnecte() || _syncStop || _syncChoix) return;
   if(_syncEnCours){ _syncRelance = true; return; }
   _syncEnCours = true;
   try {
     do { _syncRelance = false; await _passeSync(); } while(_syncRelance && !_syncStop && !_syncChoix);
-  } catch(e){ showCloudBadge(false); }
+    _syncEchecs = 0;
+  } catch(e){
+    // Un refus passager du serveur ne doit pas laisser croire que le compte est vide :
+    // la personne remplirait un second dossier. On reessaie vite, puis de moins en moins.
+    const attente = [1500, 4000, 10000, 30000, 60000][_syncEchecs++];
+    clearTimeout(_syncReprise);
+    if(attente && navigator.onLine) _syncReprise = setTimeout(synchroniser, attente);
+    if(_syncEchecs > 2 || !navigator.onLine) showCloudBadge(false);
+  }
   finally { _syncEnCours = false; }
 }
 
@@ -6138,7 +6220,7 @@ function _restaurerDossier(row, sid, recharger){
   _marquerSync(sid, row.updated_at);
   _syncOkPour = sid;
   // L'ecran affiche deja un autre contenu : on repart d'une page propre.
-  if(recharger){ _syncStop = true; location.reload(); return; }
+  if(recharger){ _syncStop = true; rechargerApp(); return; }
   loadDiag();
   const n = parseInt(row.profil, 10);
   if([1,2,3].includes(n)) selectProfil(n, {silent:true});
@@ -9429,7 +9511,7 @@ function rgpdRefuse(){
 function rgpdRetry(){
   document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
   const box = document.querySelector('.rgpd-consent-box');
-  location.reload();
+  rechargerApp();
 }
 function rgpdWithdraw(){
   if(confirm('Effacer votre dossier et votre compte ? Ils seront supprimés de cet appareil et de nos serveurs. Cette action est irréversible.')){
@@ -9611,7 +9693,7 @@ async function reinitialiserDonnees(){
   }
   await oublierToutesPieces();
   localStorage.clear();
-  location.reload();
+  rechargerApp();
 }
 
 function envoyerContact(){
