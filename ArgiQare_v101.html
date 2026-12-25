@@ -4109,6 +4109,27 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai transmis par écrit mes observations sur le rapport</span></label>
             </div>
           </div>
+          <!-- Question facultative : hors groupe step11 et sans .diag-cb, car les cases sont enregistrees par position -->
+          <div class="tri-item" id="tri-step10rga-1" data-facultatif="1">
+            <div class="tri-item-header">
+              <div class="tri-label">🔎 Le rapport conclut que la sécheresse n'est pas la cause déterminante</div>
+              <div class="tri-btns">
+                <button class="tri-btn yes" onclick="triSelect('step10rga',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
+                <button class="tri-btn no" onclick="triSelect('step10rga',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step10rga',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
+              </div>
+            </div>
+            <div class="tri-detail" id="tri-step10rga-1-detail" style="background:#fdf6e8;">
+              <div style="font-size:13.5px;color:#6a4a00;font-weight:800;margin-bottom:8px;">Ce que cela signifie</div>
+              <div style="font-size:13px;color:#6a4a00;line-height:1.6;">
+                <p style="margin-bottom:8px;"><strong>La garantie Cat Nat ne s'applique pas</strong> si la sécheresse n'est pas la cause déterminante des dommages, même lorsque la commune est reconnue.</p>
+                <p style="margin-bottom:8px;"><strong>Le rapport peut mentionner d'autres causes possibles.</strong> L'assureur peut indiquer si une autre garantie du contrat est concernée.</p>
+                <p style="margin-bottom:8px;"><strong>En cas de désaccord</strong>, le Code des assurances prévoit la possibilité de demander une contre-expertise. L'assureur ou un professionnel du droit peut renseigner sur ses conditions.</p>
+                <p style="margin-bottom:10px;"><strong>Votre dossier reste enregistré.</strong> Vos réponses, photos et documents restent réunis dans votre synthèse.</p>
+              </div>
+              <button type="button" onclick="switchTab('dossier',document.querySelectorAll('.nav-item')[3])" style="width:100%;min-height:44px;padding:10px;background:#2d5a27;color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">Voir mon dossier</button>
+            </div>
+          </div>
           <div class="tri-item" id="tri-step8-1">
             <div class="tri-item-header">
               <div class="tri-label">🪛 L'expert a proposé une étude de sol (géotechnique G2) pour analyser la nature du terrain</div>
@@ -4192,7 +4213,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
-          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>.<br><br>
+          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>. Elles concernent les dossiers où la sécheresse est retenue comme cause déterminante.<br><br>
           <strong style="color:#7a3a1a;">Ces étapes n'ont pas d'impact sur la recevabilité de votre dossier</strong> — elles vous aident à garder une vue d'ensemble jusqu'à la clôture de votre sinistre.
         </div>
       </div>
