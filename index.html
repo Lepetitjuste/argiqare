@@ -241,7 +241,7 @@
       <button type="submit" id="sortie-b">Me prévenir</button>
     </form>
     <p class="sortie-msg" id="sortie-r" role="status"></p>
-    <p class="sortie-info" id="sortie-i">En validant, vous acceptez de recevoir un e-mail à la sortie de l'application. Votre adresse ne sert qu'à cela et est gardée 12 mois au plus.</p>
+    <p class="sortie-info" id="sortie-i">En validant, vous acceptez de recevoir un e-mail de confirmation, puis un e-mail à la sortie de l'application. Votre adresse ne sert qu'à cela et est gardée 12 mois au plus.</p>
   </div>
 </section>
 
@@ -361,7 +361,7 @@
 
 <footer><div class="wrap">
   <div class="fnote">ArgiQare est un outil administratif d'organisation et d'information. Il ne constitue ni un diagnostic ni un avis juridique, n'a pas de valeur juridique et n'est pas opposable aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse et ne garantit ni un arrêté de reconnaissance Cat Nat, ni une prise en charge par l'assureur. Il ne remplace pas l'avis d'un professionnel.</div>
-  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne, gardé 12 mois au plus et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</div>
+  <div class="fnote" id="vos-donnees"><b>Vos données.</b> Si vous laissez votre e-mail pour être prévenu de la sortie, il est enregistré avec votre accord par Adil Qsiyer, responsable du traitement. Il est hébergé par Supabase dans l'Union européenne et transmis à Brevo pour l'envoi des e-mails. Il est gardé 12 mois au plus, ou 30 jours si vous ne le confirmez pas, et n'est ni vendu ni cédé. Vous pouvez à tout moment retirer votre accord, consulter, corriger ou faire effacer votre adresse en écrivant à <a href="mailto:argiqare@gmail.com?subject=Mes%20donn%C3%A9es">argiqare@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</div>
   <div class="frow">
     <div>Outil indépendant · indicatif · sans affiliation institutionnelle</div>
     <div><a href="mailto:argiqare@gmail.com">argiqare@gmail.com</a> &nbsp; Copyright © 2026 Adil Qsiyer. Tous droits réservés.</div>
@@ -376,21 +376,42 @@
   <div class="tuto-b"><button type="button" id="tuto-prec">Retour</button><button type="button" id="tuto-suiv">Suivant</button></div>
 </div></dialog>
 <script>
-  // Inscription pour etre prevenu de la sortie. La cle ci-dessous est publique : elle ne permet que d'ajouter une adresse.
+  // Inscription pour etre prevenu de la sortie, puis confirmation par mail. La cle ci-dessous est publique.
   (function(){
-    var U='https://kkwxxthagvvwmopdotls.supabase.co/rest/v1/rpc/inscrire_interet',C='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo',
+    var S='https://kkwxxthagvvwmopdotls.supabase.co/',C='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo',
         f=document.getElementById('sortie-f'),m=document.getElementById('sortie-m'),b=document.getElementById('sortie-b'),r=document.getElementById('sortie-r');
+    function envoyer(chemin,corps){return fetch(S+chemin,{method:'POST',headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:JSON.stringify(corps)});}
+    // Liens recus par mail : ?confirmer=... ou ?retirer=...
+    var q=/[?&](confirmer|retirer)=([0-9a-f-]{36})(&|$)/i.exec(location.search),info=document.getElementById('sortie-i');
+    if(q){
+      history.replaceState(null,'',location.pathname);
+      f.hidden=true;info.hidden=true;
+      var rate="La demande n'a pas fonctionné. Vérifiez votre connexion et rouvrez le lien de l'e-mail.";
+      if(q[1].toLowerCase()==='confirmer'){
+        r.textContent='Un instant…';
+        envoyer('rest/v1/rpc/confirmer_interet',{p_jeton:q[2]}).then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(oui){
+          if(oui){r.textContent="Votre adresse est confirmée. Nous vous écrirons à la sortie de l'application.";return;}
+          r.textContent="Ce lien n'est plus valable. Vous pouvez inscrire votre adresse à nouveau.";f.hidden=false;info.hidden=false;
+        }).catch(function(){r.textContent=rate;});
+      }else{
+        var o=document.createElement('button');o.type='button';o.textContent='Retirer mon adresse';o.style.marginTop='18px';r.before(o);
+        o.onclick=function(){
+          o.disabled=true;
+          envoyer('rest/v1/rpc/retirer_interet',{p_jeton:q[2]}).then(function(x){if(!x.ok)throw 0;o.hidden=true;r.textContent='Votre adresse a été effacée. Vous ne recevrez pas de message.';}).catch(function(){o.disabled=false;r.textContent=rate;});
+        };
+      }
+    }
     f.addEventListener('submit',function(e){
       e.preventDefault();
       var v=m.value.trim();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(v)){r.textContent='Vérifiez votre adresse. Exemple : nom@exemple.fr';m.setAttribute('aria-invalid','true');m.focus();return;}
       m.removeAttribute('aria-invalid');
-      function merci(){f.hidden=true;r.textContent="C'est noté. Nous vous écrirons à la sortie de l'application.";}
-      if(document.getElementById('sortie-p').value){merci();return;} // robot
+      function merci(mail){f.hidden=true;r.textContent=mail?"C'est noté. Ouvrez l'e-mail que nous vous avons envoyé et touchez «\u00a0Confirmer mon adresse\u00a0». Regardez aussi dans les courriers indésirables.":"C'est noté. Nous vous écrirons à la sortie de l'application.";}
+      if(document.getElementById('sortie-p').value){merci(true);return;} // robot
       b.disabled=true;r.textContent='';
-      fetch(U,{method:'POST',headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:JSON.stringify({p_email:v})})
+      envoyer('functions/v1/inscription',{email:v})
         .then(function(x){
-          if(x.ok)return merci();
+          if(x.ok)return x.json().then(function(j){merci(j&&j.mail);});
           r.textContent=x.status===400?'Cette adresse ne semble pas valide. Vérifiez-la puis réessayez.':"L'inscription n'a pas fonctionné. Réessayez plus tard.";
         },function(){r.textContent="Pas de connexion. Votre adresse n'a pas été enregistrée. Réessayez.";})
         .then(function(){b.disabled=false;});
