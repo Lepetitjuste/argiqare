@@ -129,6 +129,8 @@
   .ref p{color:var(--gris);font-size:16px;margin:8px 0 12px}.ref h4{font:700 18px/1.3 'Manrope',sans-serif;color:var(--vert)}
   .ref a{font-weight:600;font-size:16px}
   .bio{font-size:19px;color:var(--gris);max-width:36em;margin-top:14px}.bio b{color:var(--vert)}
+  .moi{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:center}.moi img{width:100%;height:auto;border-radius:24px}
+  @media(max-width:700px){.moi{grid-template-columns:1fr;gap:22px}.moi img{width:180px}}
   .lk a{display:inline-flex;align-items:center;min-height:48px;margin-top:18px;padding:0 20px;border:1.5px solid var(--vert);border-radius:14px;font-weight:600;text-decoration:none}.lk a:hover{background:#fff}
   /* inscription */
   .final{background:var(--vert);color:#dfe9e6;padding:84px 0}
@@ -295,9 +297,9 @@
     </dl>
   </div>
 
-  <div class="st" id="auteur"><h3>Qui a créé ArgiQare&nbsp;?</h3>
+  <div class="st" id="auteur"><div class="moi"><img src="ecrans/adil-qsiyer.webp" width="480" height="600" loading="lazy" alt="Portrait d'Adil Qsiyer, créateur d'ArgiQare"><div><h3>Qui a créé ArgiQare&nbsp;?</h3>
     <p class="bio">Je m'appelle <b>Adil Qsiyer</b>. Titulaire d'un master 2 en droit des assurances, j'ai travaillé dans l'assurance, notamment sur le régime des catastrophes naturelles (Cat&nbsp;Nat). J'ai créé ArgiQare à titre indépendant, pour aider chacun à comprendre les démarches et à réunir son dossier.</p>
-    <p class="lk"><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p>
+    <p class="lk"><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p></div></div>
   </div>
 </div></section>
 
