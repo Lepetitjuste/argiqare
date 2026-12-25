@@ -3436,6 +3436,26 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Délais et questions fréquentes sur la déclaration dans l'onglet <strong>Je m'informe</strong>.</span>
             <button onclick="switchTab('catnat',document.querySelectorAll('.nav-item')[4])" style="background:#a05030;color:white;border:none;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;">Voir →</button>
           </div>
+          <!-- Question facultative : hors groupe step5new et sans .diag-cb, car les cases sont enregistrees par position -->
+          <div class="tri-item" id="tri-step5rec-1" data-facultatif="1" style="margin-top:10px;">
+            <div class="tri-item-header">
+              <div class="tri-label">📰 Un arrêté a été publié, mais il ne reconnaît pas ma commune</div>
+              <div class="tri-btns">
+                <button class="tri-btn yes" onclick="triSelect('step5rec',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
+                <button class="tri-btn no"  onclick="triSelect('step5rec',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
+                <button class="tri-btn blocked" onclick="triSelect('step5rec',1,'blocked')"><span class="tri-btn-icon">🚧</span><span class="tri-btn-lbl">Bloqué</span></button>
+              </div>
+            </div>
+            <div class="tri-detail" id="tri-step5rec-1-detail" style="background:#fdf6e8;">
+              <div style="font-size:13.5px;color:#6a4a00;font-weight:800;margin-bottom:8px;">Ce que cela signifie</div>
+              <div style="font-size:13px;color:#6a4a00;line-height:1.6;">
+                <p style="margin-bottom:8px;"><strong>La garantie Cat Nat ne s'applique pas</strong> sans reconnaissance de la commune pour la période concernée. L'assureur ne peut donc pas prendre en charge les dommages à ce titre.</p>
+                <p style="margin-bottom:8px;"><strong>La mairie peut renseigner</strong> sur les motifs de la décision et sur une éventuelle nouvelle demande de la commune.</p>
+                <p style="margin-bottom:10px;"><strong>Votre dossier reste enregistré.</strong> Vos réponses, photos et documents peuvent déjà être réunis dans votre synthèse.</p>
+              </div>
+              <button type="button" onclick="switchTab('dossier',document.querySelectorAll('.nav-item')[3])" style="width:100%;min-height:44px;padding:10px;background:#2d5a27;color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">Voir mon dossier</button>
+            </div>
+          </div>
           <div class="tri-item" id="tri-step5new-1">
             <div class="tri-item-header">
               <div class="tri-label">📮 J'ai déclaré mon sinistre à mon assureur dans les 30 jours suivant la publication de l'arrêté</div>
@@ -3486,7 +3506,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
       <!-- BULLE ÉDITORIALE — entre étape 5 et étape 6 -->
       <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
-        <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Un expert est désigné par votre assureur</div>
+        <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Si votre commune est reconnue, un expert peut être désigné</div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
           Votre assureur dispose d'<strong>1 mois</strong> à compter de la déclaration (ou de la publication de l'arrêté si elle est postérieure) pour ordonner une expertise lorsqu'il la juge nécessaire. Il mandate alors un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est bien la cause déterminante.
         </div>
@@ -6950,7 +6970,7 @@ function getStepPct(stepEl){
    la carte « Votre prochaine étape » de l'Accueil. */
 function isStepDone(stepEl){
   if(!stepEl) return false;
-  const triItems = stepEl.querySelectorAll('.tri-item');
+  const triItems = stepEl.querySelectorAll('.tri-item:not([data-facultatif])');
   if(triItems.length) return [...triItems].every(it => it.querySelector('.tri-btn.active'));
   const cbs = stepEl.querySelectorAll('.diag-cb');
   if(cbs.length) return [...cbs].every(c=>c.checked);
