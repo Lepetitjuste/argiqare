@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArgiQare : organiser son dossier fissures et Cat Nat</title>
-<meta name="description" content="Fissures sur votre maison ? ArgiQare vous aide à vous informer et à organiser votre dossier de sinistre (sécheresse, RGA, Cat Nat), étape par étape. Sans valeur juridique.">
+<meta name="description" content="Fissures sur votre maison ? ArgiQare vous accompagne, du constat à la remise d'un avis par un professionnel : parcours guidé, photos, glossaire, dossier PDF.">
 <meta name="theme-color" content="#f5f5f7">
 <!-- INSTALLATION FERMEE jusqu'a la sortie. Pour la rouvrir : remettre la ligne manifest ci-dessous, enlever les attributs disabled des boutons d'installation et le hidden de .install-grid, et remettre les anciens textes de la section #installer (commit a7682ba).
 <link rel="manifest" href="app.webmanifest"> -->
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="ArgiQare">
 <link rel="canonical" href="https://argiqare.fr/">
 <meta property="og:title" content="ArgiQare : organiser son dossier fissures et Cat Nat">
-<meta property="og:description" content="Un outil administratif qui vous accompagne pas à pas, à votre rythme, sans jargon.">
+<meta property="og:description" content="Du constat de la fissure à la remise d'un avis par un professionnel : un parcours guidé, à votre rythme.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr/">
 <meta property="og:site_name" content="ArgiQare">
@@ -123,7 +123,7 @@
   /* generic big section */
   .sec{text-align:center;padding:60px 0}
   .sec.grey{background:var(--grey)}
-  .sec h2{font-size:clamp(30px,4vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:15em;margin:0 auto}
+  .sec h2{font-size:clamp(30px,4vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:15em;margin:0 auto;text-wrap:balance}
   .sec h2 .m{color:var(--ink2)}
   .sec .sub{font-size:clamp(17px,2vw,21px);color:var(--ink2);max-width:30em;margin:16px auto 0}
   .sec .links{display:flex;gap:26px;justify-content:center;margin-top:20px}
@@ -217,6 +217,18 @@
   .pdf-meta span{color:var(--ink2)}.pdf-meta b{color:var(--ink);font-weight:600}
   .pdf-foot{margin-top:auto;font-size:9.5px;color:var(--ink2);line-height:1.4}
   @media(max-width:820px){.dossier-grid{grid-template-columns:1fr;gap:38px}.dossier-text h2,.dossier-text .sub{text-align:center;margin-left:auto;margin-right:auto}.dossier-list{max-width:22em;margin-left:auto;margin-right:auto}}
+  /* FONCTIONNALITES */
+  .fx{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;text-align:left;margin-top:64px}
+  .fx:nth-of-type(even) .fx-img{order:-1}
+  .fx-q{font-size:clamp(23px,2.6vw,30px);font-weight:600;letter-spacing:-.025em;line-height:1.18;text-wrap:balance}
+  .fx p{font-size:18px;line-height:1.5;color:var(--ink2);margin-top:12px;max-width:27em}
+  .fx .fx-et{font-size:15px;font-weight:600;color:var(--green);margin:0 0 8px}
+  .fx-img{background:var(--grey);border-radius:var(--r);padding:30px 30px 0;overflow:hidden}
+  .fx-img img{width:100%;max-width:340px;height:330px;object-fit:cover;object-position:top;margin:0 auto;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0}
+  .aussi{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px;max-width:900px;margin:42px auto 0;text-align:left}
+  .aussi h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .aussi p{font-size:16px;line-height:1.5;color:var(--ink2);margin-top:4px}
+  @media(max-width:820px){.fx{grid-template-columns:1fr;gap:22px;margin-top:48px}.fx:nth-of-type(even) .fx-img{order:0}.fx-img{padding:20px 20px 0}.fx-img img{height:270px}.aussi{grid-template-columns:1fr;gap:24px}}
   /* INSTALLATION */
   .inst-actions{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
   .inst-btn{min-height:52px;padding:0 30px;border:0;border-radius:980px;background:var(--green);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
@@ -241,7 +253,7 @@
 <body>
 <nav><div class="nav">
   <div class="brand">argi<b>Q</b>are</div>
-  <div class="nav-links"><a href="#parcours">Votre situation</a><a href="#dossier">Le dossier</a><a href="#apercu">Aperçu</a></div>
+  <div class="nav-links"><a href="#parcours">Votre situation</a><a href="#fonctions">Fonctionnalités</a><a href="#dossier">Le dossier</a><a href="#apercu">Aperçu</a></div>
   <div class="nav-act"><button type="button" class="nav-tuto" data-tuto disabled>Tutoriel<span> installation</span></button><button type="button" class="nav-cta" data-installer disabled>Installer</button></div>
 </div></nav>
 
@@ -261,8 +273,8 @@
 <header class="hero">
   <div class="wrap">
     <h1>L'accompagnement, pas à pas.</h1>
-    <p class="sub">ArgiQare est un outil administratif qui vous aide à vous informer et à organiser votre dossier, à votre rythme et dans un langage accessible.</p>
-    <p class="cadre">Il ne pose pas de diagnostic, ne donne pas d'avis juridique et ne remplace pas l'avis d'un professionnel. L'outil et le dossier n'ont pas de valeur juridique et ne sont pas opposables aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse. Il ne garantit ni un arrêté de reconnaissance Cat&nbsp;Nat, ni une prise en charge par l'assureur.</p>
+    <p class="sub">ArgiQare accompagne les assurés dans leurs interrogations, du constat de la fissure à la remise d'un avis par un professionnel.</p>
+    <p class="cadre">C'est un outil administratif pour s'informer et organiser son dossier, à son rythme et dans un langage accessible. Il ne pose pas de diagnostic, ne donne pas d'avis juridique et ne remplace pas l'avis d'un professionnel. L'outil et le dossier n'ont pas de valeur juridique et ne sont pas opposables aux tiers (assureur, expert, institution). Le dossier ne signifie pas que les désordres sont liés à la sécheresse. Il ne garantit ni un arrêté de reconnaissance Cat&nbsp;Nat, ni une prise en charge par l'assureur.</p>
   </div>
 </header>
 
@@ -283,6 +295,33 @@
         <div class="t5-no"><span class="t5-pre">À partir de l'étape</span><span class="t5-big">10</span></div>
         <div class="t5-body"><h3>Un expert est missionné pour mon dossier</h3><p>L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</p></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="fonctions">
+  <div class="wrap">
+    <h2>À chaque étape, une question.<br><span class="m">Dans l'application, un&nbsp;repère.</span></h2>
+    <p class="sub">Un parcours de 12 étapes suit votre dossier et vous aide à savoir où vous en êtes.</p>
+    <div>
+      <section class="fx rv"><div><p class="fx-et">Constat</p><h3 class="fx-q">Comment décrire cette fissure ?</h3><p>Des questions simples vous aident à noter ce que vous voyez, où et depuis quand. Vous répondez par oui, non ou bloqué, et vous ajoutez vos photos.</p></div><div class="fx-img"><img src="ecrans/constat.webp" width="780" height="860" loading="lazy" alt="Écran de l'étape 1, Observation d'une fissure, avec une réponse cochée"></div></section>
+      <section class="fx rv"><div><p class="fx-et">Démarches</p><h3 class="fx-q">Où en est ma commune ?</h3><p>Une étape est consacrée à l'arrêté Cat Nat. Elle vous oriente vers le site public Géorisques et garde la trace de ce que vous avez trouvé.</p></div><div class="fx-img"><img src="ecrans/commune.webp" width="780" height="860" loading="lazy" alt="Écran de l'étape 2, Vérification de l'arrêté Cat Nat"></div></section>
+      <section class="fx rv"><div><p class="fx-et">À tout moment</p><h3 class="fx-q">Que veut dire ce mot ?</h3><p>Les termes techniques sont soulignés. Vous touchez le mot, sa définition s'affiche. Environ 80 termes sont expliqués dans le glossaire.</p></div><div class="fx-img"><img src="ecrans/glossaire.webp" width="780" height="860" loading="lazy" alt="Écran du glossaire, avec une recherche et une liste de termes"></div></section>
+      <section class="fx rv"><div><p class="fx-et">Visite de l'expert</p><h3 class="fx-q">Que préparer pour le jour de la visite ?</h3><p>Une liste à cocher rassemble les documents à avoir sous la main. L'étape présente aussi l'avant, le pendant et l'après de la visite.</p></div><div class="fx-img"><img src="ecrans/visite.webp" width="780" height="860" loading="lazy" alt="Écran de la liste à cocher pour le jour de la visite de l'expert"></div></section>
+    </div>
+  </div>
+</section>
+
+<section class="sec grey" id="aussi">
+  <div class="wrap">
+    <h2>Et aussi, au quotidien.</h2>
+    <div class="aussi">
+      <div class="rv"><h3>Photos de la maison</h3><p>Une photo pour chaque façade. Celles prises dans l'application sont datées dans le dossier.</p></div>
+      <div class="rv"><h3>Questions fréquentes</h3><p>Les réponses aux questions courantes sur le régime Cat Nat et les textes de loi à consulter.</p></div>
+      <div class="rv"><h3>Coordonnées de l'expert</h3><p>Son nom, son téléphone et son adresse mail restent à portée de main.</p></div>
+      <div class="rv"><h3>Partage du dossier</h3><p>Vous envoyez le PDF à la personne de votre choix, quand vous le décidez.</p></div>
+      <div class="rv"><h3>Reprise sur un autre appareil</h3><p>Avec votre adresse mail, vous retrouvez vos réponses. Vos photos restent sur le premier appareil.</p></div>
+      <div class="rv"><h3>Confort de lecture</h3><p>La taille du texte se règle et un mode sombre est disponible.</p></div>
     </div>
   </div>
 </section>
