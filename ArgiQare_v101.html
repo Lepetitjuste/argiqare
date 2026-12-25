@@ -183,7 +183,91 @@ async function garderPiece(cle, piece){
     // Demande au navigateur de ne pas effacer ces donnees quand le telephone manque de place.
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch(e){ pieceNonGardee(e); }
+  finDepot();
 }
+function finDepot(){ localStorage.removeItem('argicare-depot'); }
+function marquerDepot(id, phase){
+  try { localStorage.setItem('argicare-depot', JSON.stringify({ id: id, tab: TAB_ORDER[currentTabIndex], phase: phase, t: Date.now() })); } catch(e){}
+}
+document.addEventListener('click', e => { if(e.target.type === 'file') marquerDepot(e.target.id, 'choix'); }, true);
+document.addEventListener('change', e => {
+  if(e.target.type !== 'file') return;
+  if(e.target.files.length) marquerDepot(e.target.id, 'traitement'); else finDepot();
+}, true);
+document.addEventListener('cancel', e => { if(e.target.type === 'file') finDepot(); }, true);
+document.addEventListener('visibilitychange', () => {
+  // Revenu sans rien choisir : l'app est toujours ouverte, rien a reprendre.
+  if(!document.hidden) setTimeout(() => { if(/"choix"/.test(localStorage.getItem('argicare-depot') || '')) finDepot(); }, 3000);
+});
+// Au demarrage : si l'app a ete fermee pendant un ajout, on ramene la personne au meme endroit.
+function reprendreDepot(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('argicare-depot') || 'null'); } catch(e){}
+  if(!d) return false;
+  finDepot();
+  if(Date.now() - d.t > 15 * 60000) return false;
+  signalerPanne("App fermee pendant l'ajout d'un fichier : " + d.phase, d.id);
+  const el = document.getElementById(d.id);
+  if(!el) return false;
+  const etape = el.closest('.diag-step'), bloc = el.closest('.section-block');
+  if(etape) goToStep(etape.id);
+  else switchTab(d.tab, document.querySelectorAll('.nav-item')[TAB_ORDER.indexOf(d.tab)]);
+  if(bloc && !bloc.classList.contains('open')) toggleAccordion(bloc.id);
+  setTimeout(() => (el.parentElement || el).scrollIntoView({ block: 'center' }), 1200);
+  showToast("Le téléphone a fermé l'application pendant l'ajout. Ajoutez votre fichier à nouveau.", 6000);
+  return true;
+}
+
+// ── Bouton ou geste Retour ──
+// Sans cela, Android ferme l'application a chaque Retour. On empile jusqu'a 3 crans
+// dans l'historique, un par appui : les navigateurs ignorent ceux ajoutes sans appui.
+let _crans = (history.state && history.state.argi) || 0, _versSortie = false;
+document.addEventListener('click', e => {
+  if(e.isTrusted && _crans < 3 && !_versSortie) history.pushState({ argi: ++_crans }, '');
+}, true);
+window.addEventListener('popstate', e => {
+  _crans = (e.state && e.state.argi) || 0;
+  if(_versSortie){ _versSortie = false; return; }
+  if(_retourInterne()) return;
+  showToast('Appuyez encore une fois sur Retour pour quitter.', 2500);
+  if(_crans > 0){ _versSortie = true; history.go(-_crans); }
+});
+// Ferme ce qui est ouvert au premier plan, sinon revient a l'Accueil. Faux s'il n'y a rien a fermer.
+function _retourInterne(){
+  const vu = id => { const el = document.getElementById(id);
+    return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'; };
+  const fenetres = [
+    ['choix-dossier', () => {}],
+    ['reinit-overlay', () => document.getElementById('reinit-overlay').remove()],
+    ['gl-bubble', glClose],
+    ['tuto-invite', () => document.querySelector('#tuto-invite button:not([data-t])').click()],
+    ['tuto-overlay', tutoSkip],
+    ['story-overlay', closeStory],
+    ['dossier-preview-overlay', closeDossierPreview],
+    ['share-overlay', closeShareLink],
+    ['checklist-overlay', closeChecklistJourJ],
+    ['satisfaction-overlay', closeSatisfaction],
+    ['catnat-overlay', closeCatnatPopup],
+    ['disclaimer-overlay', () => { document.getElementById('disclaimer-overlay').classList.add('hidden'); allerAccueil(); }]
+  ];
+  for(const [id, fermer] of fenetres) if(vu(id)){ fermer(); return true; }
+  const ios = document.getElementById('pwa-ios-sheet');
+  if(ios && ios.classList.contains('visible')){ ios.classList.remove('visible'); return true; }
+  const consentement = document.getElementById('rgpd-consent-overlay');
+  if(vu('rgpd-consent-overlay')){
+    if(!consentement.classList.contains('lecture')) return false;
+    fermerInfosDonnees(); return true;
+  }
+  const panneau = document.querySelector('.param-panel.open');
+  if(panneau){ closePanel(panneau.id); return true; }
+  if(vu('screen-auth')) return false;
+  if(vu('search-overlay')){ closeSearch(); return true; }
+  if(document.getElementById('glossaire-overlay').classList.contains('open')){ closeGlossaire(); return true; }
+  if(vu('screen-params')){ closeParamsScreen(); return true; }
+  if(currentTabIndex !== 0){ allerAccueil(); return true; }
+  return false;
+}
+function allerAccueil(){ switchTab('accueil', document.querySelectorAll('.nav-item')[0]); }
 function oublierPiece(cle){ return _pieces('readwrite', s => s.delete(cle)).catch(() => {}); }
 function oublierToutesPieces(){
   localStorage.removeItem('argicare-pieces');
@@ -5240,7 +5324,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="background:#fdf6e8;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#8a6000;margin-bottom:4px;">🗑️ Droit à l'effacement</div>
-            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Cette action supprime aussi la copie de votre dossier et votre compte, adresse e-mail comprise, sur nos serveurs. Elle demande une connexion internet.
+            Vous pouvez supprimer l'intégralité de vos données à tout moment via "Réinitialiser mes données" dans les paramètres. Cette action supprime aussi la copie de votre dossier et votre compte, adresse e-mail comprise, sur nos serveurs. Elle demande une connexion internet.<br><br><strong>Désinstaller l'application ne supprime pas votre dossier</strong> : il reste dans la mémoire du navigateur et sur nos serveurs. Pour tout effacer, utilisez d'abord ce bouton, puis désinstallez.
           </div>
           <div style="background:#f0ece4;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#5a4a30;margin-bottom:4px;">📋 Vos droits RGPD</div>
@@ -5872,6 +5956,7 @@ function entrerDansApp(){
   if(!compteConnecte()) authOpen();
   else if(tutoAProposer()){ openDashboard(); proposerTuto(); }
   else launchSplash();
+  if(compteConnecte()) setTimeout(reprendreDepot, 600);
 }
 
 async function authLogout() {
@@ -7125,9 +7210,7 @@ function planFileSelected2(input){
   z.classList.add('filled');
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile2(event)">✕</button>';
-  const reader=new FileReader();
-  reader.onload=e=>{argiShrink(e.target.result,f0.type,d=>{planFile2={name:fname,data:d,type:f0.type};garderPiece('plan2',planFile2);});};
-  reader.readAsDataURL(input.files[0]);
+  lireFichier(f0,d=>{planFile2={name:fname,data:d,type:f0.type};garderPiece('plan2',planFile2);});
 }
 function removePlanFile2(e){
   e.stopPropagation();
@@ -7172,9 +7255,7 @@ function planFileSelected(input){
   z.classList.add('filled');
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile(event)">✕</button>';
-  const reader=new FileReader();
-  reader.onload=e=>{argiShrink(e.target.result,f0.type,d=>{planFile={name:fname,data:d,type:f0.type};garderPiece('plan',planFile);});};
-  reader.readAsDataURL(input.files[0]);
+  lireFichier(f0,d=>{planFile={name:fname,data:d,type:f0.type};garderPiece('plan',planFile);});
   showToast('📐 Plan joint : '+fname);
   const addBtn=document.getElementById('plan-add-btn');
   if(addBtn) addBtn.style.display='block';
@@ -7187,6 +7268,31 @@ function removePlanFile(e){
   planFile=null;
   oublierPiece('plan');
   showToast('Plan supprimé');
+}
+// Lit un fichier choisi. Une photo est reduite directement depuis le fichier :
+// la convertir d'abord en texte doublait la memoire utilisee et pouvait fermer l'app.
+function lireFichier(file, cb){
+  const lire = () => { const r = new FileReader();
+    r.onload = e => argiShrink(e.target.result, file.type, cb);
+    r.onerror = () => { finDepot(); showToast("⚠️ Ce fichier n'a pas pu être lu. Réessayez.", 4000); };
+    r.readAsDataURL(file); };
+  if(!/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type) || file.size < 400000){ lire(); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    let out = '';
+    try {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', 0.72);
+      c.width = c.height = 0;
+    } catch(e){}
+    URL.revokeObjectURL(url); img.onload = img.onerror = null; img.src = '';
+    if(out.length > 100) cb(out); else lire();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); lire(); };
+  img.src = url;
 }
 function argiShrink(dataUrl, mime, cb){
   try{
@@ -7209,20 +7315,18 @@ function argiShrink(dataUrl, mime, cb){
 }
 function loadPhoto(input){
   if(!input.files.length) return;
-  const r = new FileReader();
-  r.onload = e => {
-    argiShrink(e.target.result, input.files[0].type, dataUrl => {
+  const f0 = input.files[0];
+  lireFichier(f0, dataUrl => {
       document.getElementById('photo-img').src = dataUrl;
       document.getElementById('photo-preview').classList.add('has-photo');
       document.getElementById('btn-del-photo').style.display = 'block';
       try {
         localStorage.setItem('argicare-photo-maison', dataUrl);
-        localStorage.setItem('argicare-photo-maison-name', input.files[0].name || 'Photo du bien');
+        localStorage.setItem('argicare-photo-maison-name', f0.name || 'Photo du bien');
         localStorage.setItem('argicare-photo-maison-date', new Date().toISOString());
       } catch(err) { pieceNonGardee(err); }
-    });
-  };
-  r.readAsDataURL(input.files[0]);
+      finDepot();
+  });
 }
 function deletePhoto(){
   document.getElementById('photo-img').src = '';
@@ -7440,12 +7544,11 @@ function fileSelected(n,input){if(!input.files.length)return;const fname=input.f
 function removeFile(n,e){e.stopPropagation();document.getElementById('file-'+n).value='';document.getElementById('upload-'+n).classList.remove('filled');document.getElementById('fname-'+n).style.display='none';document.getElementById('piece-'+n).classList.remove('has-file');delete annexeFiles[n];}
 function loadFacePhoto(face, input){
   if(!input.files.length) return;
-  const f = input.files[0], r = new FileReader();
-  r.onload = e => argiShrink(e.target.result, f.type, d => {
+  const f = input.files[0];
+  lireFichier(f, d => {
     afficherFace(face, d);
     garderPiece('face:' + face, { name: f.name, data: d, type: f.type });
   });
-  r.readAsDataURL(f);
 }
 function shareVia(canal){showToast('📤 Partage via '+canal+' en cours…');}
 function copyLink(){const inp=document.getElementById('share-link');if(inp){inp.select();}showToast('🔗 Lien copié dans le presse-papier !');}
@@ -7965,14 +8068,10 @@ function attestationSelected(input){
   fn.innerHTML = '✅ ' + fname + ' <button class="btn-remove" onclick="removeAttestation(event)">✕</button>';
   const actions = document.getElementById('attestation-actions');
   actions.style.display = 'block';
-  const reader = new FileReader();
-  reader.onload = e => {
-    argiShrink(e.target.result, file.type, d => {
-      attestationFile = { name: fname, data: d, type: file.type };
-      garderPiece('attestation', attestationFile);
-    });
-  };
-  reader.readAsDataURL(file);
+  lireFichier(file, d => {
+    attestationFile = { name: fname, data: d, type: file.type };
+    garderPiece('attestation', attestationFile);
+  });
   showToast('📄 Attestation chargée : ' + fname);
 }
 function removeAttestation(e){
@@ -9489,6 +9588,7 @@ function exporterDonnees(){
 
 function confirmerReinit(){
   const overlay = document.createElement('div');
+  overlay.id = 'reinit-overlay';
   overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:700;display:flex;align-items:center;justify-content:center;padding:24px;';
   overlay.innerHTML = `
     <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:300px;text-align:center;">
@@ -9817,16 +9917,12 @@ const diagUploads = {}; // {uid: {name, data, type}}
 function diagUpload(uid, input){
   if(!input.files.length) return;
   const file = input.files[0];
-  const reader = new FileReader();
-  reader.onload = e => {
-    argiShrink(e.target.result, file.type, d => {
+  lireFichier(file, d => {
       diagUploads[uid] = {name: file.name, data: d, type: file.type, uploadedAt: new Date().toISOString()};
       afficherUpload(uid, file.name);
       garderPiece('etape:'+uid, diagUploads[uid]);
       saveDiag();
-    });
-  };
-  reader.readAsDataURL(file);
+  });
 }
 function clearUpload(uid){
   delete diagUploads[uid];
@@ -9911,6 +10007,8 @@ function openParamsScreen(){
 }
 function closeParamsScreen(){
   document.getElementById('screen-params').style.display = 'none';
+  const onglet = document.querySelectorAll('.nav-item')[currentTabIndex];
+  if(onglet && !document.querySelector('.nav-item.active')) onglet.classList.add('active');
 }
 
 function initStoryTutoToggles(){
