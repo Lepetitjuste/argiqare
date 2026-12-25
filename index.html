@@ -81,6 +81,23 @@
   .tuto button:focus-visible,.nav-tuto:focus-visible,.inst-tuto:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   @media(max-width:600px){.tuto{width:100vw;height:100dvh;border-radius:0}}
 
+  /* ANNONCE DE SORTIE */
+  .sortie{background:var(--green);color:#fff;padding:20px 0 18px}
+  .sortie .wrap{display:grid;grid-template-columns:1fr minmax(0,440px);gap:8px 40px;align-items:center}
+  .sortie h2{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
+  .sortie h2 span{display:block;font-weight:400;font-size:16px;margin-top:3px}
+  .sortie form{display:flex;gap:8px}
+  .sortie input[type=email]{flex:1;min-width:0;min-height:48px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  .sortie button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#d9b654;color:#241c00;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .sortie button:disabled{opacity:.7}
+  .sortie :focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .sortie .piege{position:absolute;left:-9999px}
+  .sortie-info{grid-column:2;font-size:13px;line-height:1.45;color:#e6efe3}
+  .sortie-info a{text-decoration:underline}
+  .sortie-msg{grid-column:2;font-size:16px;font-weight:600;line-height:1.4}
+  .sortie-msg:empty,.sortie [hidden]{display:none}
+  @media(max-width:820px){.sortie .wrap{grid-template-columns:minmax(0,1fr);gap:12px}.sortie-info,.sortie-msg{grid-column:1}}
+
   /* HERO */
   .hero{text-align:center;padding:48px 0 46px;background:var(--white)}
   .hero h1{font-size:clamp(30px,9.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.06;max-width:16em;margin:0 auto}
@@ -213,6 +230,19 @@
   <div class="nav-act"><button type="button" class="nav-tuto" data-tuto>Tutoriel<span> installation</span></button><a class="nav-cta" href="#installer">Installer</a></div>
 </div></nav>
 
+<section class="sortie" id="sortie" aria-labelledby="sortie-h">
+  <div class="wrap">
+    <h2 id="sortie-h">Application en cours de développement <span>Téléchargement sur Android et iPhone prévu à l'été 2027.</span></h2>
+    <form id="sortie-f" novalidate>
+      <input type="email" id="sortie-m" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="sortie-i">
+      <input type="text" class="piege" id="sortie-p" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" id="sortie-b">Me prévenir</button>
+    </form>
+    <p class="sortie-msg" id="sortie-r" role="status"></p>
+    <p class="sortie-info" id="sortie-i">En validant, vous acceptez de recevoir un e-mail à la sortie de l'application. Votre adresse ne sert qu'à cela et est gardée 12 mois au plus. Pour la retirer : <a href="mailto:argiqare@gmail.com?subject=Retirer%20mon%20adresse">argiqare@gmail.com</a>. Responsable : Adil Qsiyer. Hébergement : Supabase, dans l'Union européenne.</p>
+  </div>
+</section>
+
 <header class="hero">
   <div class="wrap">
     <h1>L'accompagnement, pas à pas.</h1>
@@ -287,8 +317,8 @@
 
 <section class="sec" id="installer">
   <div class="wrap">
-    <h2>Installez ArgiQare<br><span class="m">en 30 secondes.</span></h2>
-    <p class="sub">Ajoutez ArgiQare à votre écran d'accueil depuis cette page, sans passer par un store. Vous saisirez votre adresse mail à la première ouverture.</p>
+    <h2>Installez la version d'essai<br><span class="m">en 30 secondes.</span></h2>
+    <p class="sub">En attendant la sortie, vous pouvez déjà essayer ArgiQare en version bêta. Ajoutez-la à votre écran d'accueil depuis cette page, sans passer par un store. Vous saisirez votre adresse mail à la première ouverture.</p>
     <div class="inst-actions">
       <button type="button" class="inst-btn" id="inst-btn" data-installer hidden>Installer l'application</button>
       <p class="inst-msg" id="inst-msg" role="status" hidden></p>
@@ -341,6 +371,28 @@
   <div class="tuto-img"><img id="tuto-i" alt=""></div>
   <div class="tuto-b"><button type="button" id="tuto-prec">Retour</button><button type="button" id="tuto-suiv">Suivant</button></div>
 </div></dialog>
+<script>
+  // Inscription pour etre prevenu de la sortie. La cle ci-dessous est publique : elle ne permet que d'ajouter une adresse.
+  (function(){
+    var U='https://kkwxxthagvvwmopdotls.supabase.co/rest/v1/rpc/inscrire_interet',C='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo',
+        f=document.getElementById('sortie-f'),m=document.getElementById('sortie-m'),b=document.getElementById('sortie-b'),r=document.getElementById('sortie-r');
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var v=m.value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(v)){r.textContent='Vérifiez votre adresse. Exemple : nom@exemple.fr';m.setAttribute('aria-invalid','true');m.focus();return;}
+      m.removeAttribute('aria-invalid');
+      function merci(){f.hidden=true;r.textContent="C'est noté. Vous recevrez un e-mail à la sortie de l'application.";}
+      if(document.getElementById('sortie-p').value){merci();return;} // robot
+      b.disabled=true;r.textContent='';
+      fetch(U,{method:'POST',headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:JSON.stringify({p_email:v})})
+        .then(function(x){
+          if(x.ok)return merci();
+          r.textContent=x.status===400?'Cette adresse ne semble pas valide. Vérifiez-la puis réessayez.':"L'inscription n'a pas fonctionné. Réessayez plus tard.";
+        },function(){r.textContent="Pas de connexion. Votre adresse n'a pas été enregistrée. Réessayez.";})
+        .then(function(){b.disabled=false;});
+    });
+  })();
+</script>
 <script>
   // Tutoriel d'installation, en 5 images
   (function(){

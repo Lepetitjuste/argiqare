@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function(){
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
 // Version du texte de consentement. L'augmenter fait redemander l'accord a tout le monde.
-const RGPD_VERSION = '1.3';
+const RGPD_VERSION = '1.4';
 function consentementLu(){
   try { return JSON.parse(localStorage.getItem('argicare-rgpd-consent') || 'null'); } catch(e){ return null; }
 }
@@ -106,6 +106,129 @@ function consentementLu(){
 function consentementValide(){
   const c = consentementLu();
   return !!(c && c.accepted && c.version === RGPD_VERSION);
+}
+// ── Journal des pannes ──
+// Envoie le message technique, l'endroit du code, la version et le type d'appareil.
+// Jamais le contenu du dossier ni l'identite. Rien sans consentement.
+const _pannesVues = new Set();
+function _panneNettoyer(m){
+  m = String(m || '').replace(/^Uncaught\s+/, '');
+  if(/JSON/.test(m)) return 'JSON illisible'; // ces messages citent la donnee lue
+  return m.replace(/(data|blob|https?):\S+/gi, '[lien]').replace(/\S+@\S+/g, '[mail]')
+          .replace(/\d{3,}/g, '[n]').slice(0, 200);
+}
+function _panneAppareil(){
+  const u = navigator.userAgent;
+  const a = /iphone|ipad|ipod/i.test(u) ? 'iPhone/iPad' : /android/i.test(u) ? 'Android' : 'Ordinateur';
+  const n = /SamsungBrowser/.test(u) ? 'Samsung' : /Edg/.test(u) ? 'Edge' : /Firefox|FxiOS/.test(u) ? 'Firefox'
+    : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'autre';
+  return a + ' ' + n;
+}
+async function signalerPanne(message, lieu){
+  try {
+    if(!consentementValide() || !navigator.onLine) return;
+    const m = _panneNettoyer(message);
+    // Coupures de reseau et scripts d'extensions : ce ne sont pas des pannes de l'app.
+    if(!m || /Failed to fetch|Load failed|NetworkError|AbortError|^Script error|ResizeObserver/i.test(m)) return;
+    const cle = m + lieu;
+    if(_pannesVues.has(cle) || _pannesVues.size >= 5) return;
+    _pannesVues.add(cle);
+    let v = 'inconnue';
+    try { v = ((await caches.keys()).filter(k => k.indexOf('argicare-') === 0).pop() || v).replace('argicare-', ''); } catch(e){}
+    await fetch(SUPABASE_URL + '/rest/v1/rpc/signaler_panne', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_version: v, p_message: m, p_lieu: String(lieu || ''), p_appareil: _panneAppareil() })
+    });
+  } catch(e){}
+}
+window.addEventListener('error', ev => {
+  if(!ev.message || (ev.filename && ev.filename.indexOf(location.origin) !== 0)) return;
+  signalerPanne(ev.message, 'ligne ' + ev.lineno + ':' + ev.colno);
+});
+window.addEventListener('unhandledrejection', ev => {
+  const r = ev.reason || {};
+  const l = /:(\d+:\d+)\)?\s*$/m.exec(r.stack || '');
+  signalerPanne(r.message || r, 'promesse' + (l ? ' ' + l[1] : ''));
+});
+
+// ── Photos et documents : conserves dans la base locale du telephone (IndexedDB) ──
+// Le stockage simple (localStorage) est limite a environ 5 Mo, trop peu pour des photos.
+let _basePieces = null;
+function _ouvrirPieces(){
+  if(!_basePieces) _basePieces = new Promise((ok, ko) => {
+    const q = indexedDB.open('argiqare', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('pieces');
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => ko(q.error);
+  }).catch(e => { _basePieces = null; throw e; });
+  return _basePieces;
+}
+async function _pieces(mode, faire){
+  const b = await _ouvrirPieces();
+  return new Promise((ok, ko) => {
+    const t = b.transaction('pieces', mode), r = faire(t.objectStore('pieces'));
+    t.oncomplete = () => ok(r && r.result);
+    t.onerror = t.onabort = () => ko(t.error || new Error('stockage'));
+  });
+}
+function pieceNonGardee(e){
+  showToast("⚠️ Ce fichier n'a pas pu être enregistré sur l'appareil. Il sera perdu à la fermeture.", 6000);
+  signalerPanne('Stockage piece : ' + ((e && e.name) || e), 'pieces');
+}
+async function garderPiece(cle, piece){
+  try {
+    await _pieces('readwrite', s => s.put(piece, cle));
+    localStorage.setItem('argicare-pieces', '1');
+    // Demande au navigateur de ne pas effacer ces donnees quand le telephone manque de place.
+    if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch(e){ pieceNonGardee(e); }
+}
+function oublierPiece(cle){ return _pieces('readwrite', s => s.delete(cle)).catch(() => {}); }
+function oublierToutesPieces(){
+  localStorage.removeItem('argicare-pieces');
+  return _pieces('readwrite', s => s.clear()).catch(() => {});
+}
+function photosPresentes(){ return !!(localStorage.getItem('argicare-photo-maison') || localStorage.getItem('argicare-pieces')); }
+async function restaurerPieces(){
+  if(!localStorage.getItem('argicare-pieces')) return;
+  let cles, vals;
+  try {
+    cles = await _pieces('readonly', s => s.getAllKeys());
+    vals = await _pieces('readonly', s => s.getAll());
+  } catch(e){ signalerPanne('Lecture pieces : ' + ((e && e.name) || e), 'pieces'); return; }
+  cles.forEach((cle, i) => {
+    const p = vals[i], id = cle.slice(cle.indexOf(':') + 1);
+    if(!p || !p.data) return;
+    if(cle.indexOf('etape:') === 0){ if(!diagUploads[id]){ diagUploads[id] = p; afficherUpload(id, p.name); } }
+    else if(cle.indexOf('face:') === 0) afficherFace(id, p.data);
+    else if(cle === 'plan' && !planFile){ planFile = p; _afficherFichier('plan-upload', 'plan-fname', p.name, 'removePlanFile(event)');
+      const b = document.getElementById('plan-add-btn'); if(b) b.style.display = 'block'; }
+    else if(cle === 'plan2' && !planFile2){ planFile2 = p; showSlot2('plan', 'main'); _afficherFichier('plan-upload2', 'plan-fname2', p.name, 'removePlanFile2(event)'); }
+    else if(cle === 'attestation' && !attestationFile){ attestationFile = p; _afficherFichier('upload-attestation', 'attestation-fname', p.name, 'removeAttestation(event)');
+      document.getElementById('attestation-actions').style.display = 'block'; }
+  });
+  if(typeof refreshDashboard === 'function') refreshDashboard();
+  if(typeof refreshDossierCard === 'function') refreshDossierCard();
+}
+function _afficherFichier(zone, champ, nom, retirer){
+  document.getElementById(zone).classList.add('filled');
+  const f = document.getElementById(champ);
+  f.style.display = 'flex';
+  f.innerHTML = '✅ <span></span> <button class="btn-remove" onclick="' + retirer + '">✕</button>';
+  f.querySelector('span').textContent = nom;
+}
+function afficherUpload(uid, nom){
+  const p = document.getElementById('upload-preview-' + uid), n = document.getElementById('upload-name-' + uid);
+  if(p) p.style.display = 'flex';
+  if(n) n.textContent = nom;
+}
+function afficherFace(face, d){
+  const img = document.getElementById('img-' + face);
+  if(!img) return;
+  img.src = d; img.style.display = 'block';
+  document.getElementById('prev-' + face).querySelector('.face-placeholder').style.display = 'none';
+  document.getElementById('face-' + face).classList.add('has-photo');
 }
 // SDK Supabase differe : on cree le client (aucun appel reseau) une fois le
 // script charge. L'initialisation d'auth reste declenchee apres consentement RGPD.
@@ -241,7 +364,7 @@ select:focus-visible, textarea:focus-visible,
 @keyframes profilNumIn { from{opacity:0;transform:translateX(-10px);} to{opacity:.15;transform:none;} }
 /* Contenu a droite */
 .profil-card-content { flex:1; min-width:0; padding-top:2px; }
-.profil-card-pill { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.3px;
+.profil-card-pill { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.3px;
   padding:3px 10px; border-radius:20px; color:#fff; margin-bottom:8px; }
 .profil-card.p1 .profil-card-pill { background:#6E5836; }
 .profil-card.p2 .profil-card-pill { background:#A0522D; }
@@ -250,7 +373,7 @@ select:focus-visible, textarea:focus-visible,
 .profil-card.p1 .profil-card-title { color:#4A3B22; }
 .profil-card.p2 .profil-card-title { color:#5A3118; }
 .profil-card.p3 .profil-card-title { color:#43320F; }
-.profil-card-sub { font-size:11.5px; line-height:1.5; }
+.profil-card-sub { font-size:12px; line-height:1.5; }
 .profil-card.p1 .profil-card-sub { color:#8a7d64; }
 .profil-card.p2 .profil-card-sub { color:#9a7256; }
 .profil-card.p3 .profil-card-sub { color:#8a7550; }
@@ -277,11 +400,11 @@ select:focus-visible, textarea:focus-visible,
 .diag-transition-bubble { display:flex; align-items:flex-start; gap:10px; background:linear-gradient(135deg,#F5E0CC,#E8C8A8); border-left:4px solid #A05030; border-radius:0 12px 12px 0; padding:12px 14px; margin:12px 0 8px; }
 .diag-transition-bubble-icon { font-size:17px; flex-shrink:0; margin-top:1px; }
 .diag-transition-bubble-body { flex:1; }
-.diag-transition-bubble-title { font-size:11px; font-weight:800; color:#7A3A1A; margin-bottom:3px; }
-.diag-transition-bubble-text { font-size:10px; color:#7A3A2A; line-height:1.6; }
+.diag-transition-bubble-title { font-size:12px; font-weight:800; color:#7A3A1A; margin-bottom:3px; }
+.diag-transition-bubble-text { font-size:12px; color:#7A3A2A; line-height:1.6; }
 .dos-hm-tile { background:#e8e0d0; border-radius:8px; padding:9px 11px; border:2px solid #c0b090; transition:background .3s, border-color .3s; }
 .dos-hm-tile.grey { background:#dedbd4; border-color:#b8b5af; }
-.dos-hm-label { font-size:11px; font-weight:700; color:#4a3820; margin-bottom:4px; }
+.dos-hm-label { font-size:12px; font-weight:700; color:#4a3820; margin-bottom:4px; }
 .dos-hm-tile.grey .dos-hm-label { color:#9a9890; }
 .dos-hm-val { font-size:18px; font-weight:600; color:#4a3820; line-height:1; }
 .dos-hm-tile.grey .dos-hm-val { color:#9a9890; }
@@ -297,18 +420,18 @@ select:focus-visible, textarea:focus-visible,
 .pwa-banner-icon { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,#4a7c3f,#6A9E7E); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:22px; }
 .pwa-banner-text { flex:1; }
 .pwa-banner-title { font-size:13px; font-weight:800; color:#fff; }
-.pwa-banner-sub { font-size:10.5px; color:rgba(255,255,255,.72); margin-top:2px; line-height:1.4; }
+.pwa-banner-sub { font-size:12px; color:rgba(255,255,255,.72); margin-top:2px; line-height:1.4; }
 .pwa-banner-btns { display:flex; gap:8px; }
 .pwa-banner-install { flex:1; background:#C9A23A; color:#fff; border:none; border-radius:10px; padding:11px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit; }
-.pwa-banner-dismiss { background:rgba(255,255,255,.12); color:rgba(255,255,255,.7); border:none; border-radius:10px; padding:11px 14px; font-size:11.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+.pwa-banner-dismiss { background:rgba(255,255,255,.12); color:rgba(255,255,255,.7); border:none; border-radius:10px; padding:11px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
 #pwa-ios-sheet { position:absolute; bottom:0; left:0; right:0; z-index:855; background:#fff; border-radius:20px 20px 0 0; padding:20px 18px 32px; display:none; flex-direction:column; gap:12px; box-shadow:0 -4px 24px rgba(0,0,0,.2); animation:slideUpBanner .35s cubic-bezier(.4,0,.2,1); }
 #pwa-ios-sheet.visible { display:flex; }
 .pwa-ios-step { display:flex; align-items:flex-start; gap:10px; }
-.pwa-ios-num { width:22px; height:22px; border-radius:50%; background:#6A9E7E; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pwa-ios-num { width:22px; height:22px; border-radius:50%; background:#6A9E7E; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .pwa-ios-label { font-size:12px; color:#2d3a1e; line-height:1.5; }
 .pwa-ios-label strong { color:#1a2a0e; }
 .diag-step.profil-info { border:1.5px dashed #2a5ca8 !important; }
-.profil-step-badge { font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; }
+.profil-step-badge { font-size:12px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; }
 .profil-step-badge.fait { background:#e8f5e4; color:#2d5a27; }
 .profil-step-badge.bloque { background:#f0ece4; color:#6a5d4c; }
 .profil-step-badge.info { background:#f0f7ec; color:#1a3a6e; }
@@ -423,18 +546,18 @@ button, .nav-item, .diag-step-header, .section-header,
 .dash-greeting { font-size:14.5px; font-weight:800; color:#1a2a0e; margin:4px 0 1px; }
 .dash-greeting-sub { font-size:12.5px; color:#7a8a6a; margin-bottom:9px; line-height:1.4; }
 .dash-card { background:white; border-radius:12px; padding:9px 11px; margin-bottom:6px; box-shadow:0 2px 10px rgba(0,0,0,.05); }
-.dash-card-title { font-size:11.5px; font-weight:800; color:#7a8a6a; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.dash-card-title { font-size:12px; font-weight:800; color:#7a8a6a; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
 .dash-progress-row { display:flex; align-items:center; gap:10px; }
 .dash-progress-ring { width:42px; height:42px; flex-shrink:0; }
 .dash-progress-info { flex:1; }
 .dash-progress-pct { font-size:16px; font-weight:900; color:#1a3a6e; }
-.dash-progress-label { font-size:11.5px; color:#5a6a52; margin-top:0; }
+.dash-progress-label { font-size:12px; color:#5a6a52; margin-top:0; }
 .dash-next-step { display:flex; align-items:center; gap:7px; margin-top:4px; padding-top:4px; border-top:1px solid #eee; }
 .dash-next-ic { font-size:16px; }
 .dash-next-text { font-size:12.5px; color:#3a5a32; flex:1; line-height:1.3; }
 .dash-next-text strong { color:#1a2a0e; }
-.dash-next-btn { font-size:11.5px; font-weight:800; color:#1a3a6e; background:#e8f0fe; padding:4px 9px; border-radius:20px; cursor:pointer; white-space:nowrap; }
-.dash-profil-pill { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px; }
+.dash-next-btn { font-size:12px; font-weight:800; color:#1a3a6e; background:#e8f0fe; padding:4px 9px; border-radius:20px; cursor:pointer; white-space:nowrap; }
+.dash-profil-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; }
 @keyframes pillPop { 0%{transform:scale(.5);opacity:0;} 60%{transform:scale(1.08);opacity:1;} 100%{transform:scale(1);} }
 .dash-profil-pill { animation: pillPop .4s cubic-bezier(.34,1.56,.64,1) both; }
 .dash-profil-pill.p1 { background:#e8f5e4; color:#2d5a27; }
@@ -456,11 +579,11 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .dash-qa-content { position:relative; z-index:1; padding:7px 6px; text-align:center; }
 .dash-qa-ic { font-size:17px; margin-bottom:2px; }
-.dash-qa-label { font-size:11px; font-weight:700; color:#3a4a3a; line-height:1.2; }
+.dash-qa-label { font-size:12px; font-weight:700; color:#3a4a3a; line-height:1.2; }
 .dash-qa-pct { font-size:12.5px; font-weight:800; color:#2d5a27; margin-top:1px; }
 .nav-progress-pop {
   position:absolute; top:-6px; left:50%; transform:translateX(-50%) translateY(0) scale(0.7);
-  background:#f5a623; color:#1a2a0e; font-size:11px; font-weight:800;
+  background:#f5a623; color:#1a2a0e; font-size:12px; font-weight:800;
   padding:1px 5px; border-radius:8px; white-space:nowrap; opacity:0;
   pointer-events:none; box-shadow:0 2px 6px rgba(0,0,0,.25);
 }
@@ -490,7 +613,7 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .dash-last-action-ic { font-size:18px; flex-shrink:0; }
 .dash-steps-wrap { margin:4px 2px 16px; }
-.dash-steps-label { font-size:11px; font-weight:800; letter-spacing:.9px; text-transform:uppercase; color:#7a8a6a; margin:0 2px 9px; }
+.dash-steps-label { font-size:12px; font-weight:800; letter-spacing:.9px; text-transform:uppercase; color:#7a8a6a; margin:0 2px 9px; }
 .dash-timeline { display:flex; align-items:flex-start; justify-content:space-between; padding:4px 0; }
 .dash-timeline-step { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; min-width:0; }
 .dash-timeline-dot {
@@ -503,7 +626,7 @@ button, .nav-item, .diag-step-header, .section-header,
 .dash-timeline-step.skipped .dash-timeline-dot { background:#eaf0fa; filter:none; opacity:1; box-shadow:none; border:1.5px dashed #2a5ca8; box-sizing:border-box; }
 .dash-timeline-step.skipped .dash-timeline-label { color:#3a4a6a; }
 @keyframes timelinePulse { 0%,100% { box-shadow:0 0 0 2px #f5a623; } 50% { box-shadow:0 0 0 5px rgba(245,166,35,.3); } }
-.dash-timeline-label { font-size:11px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
+.dash-timeline-label { font-size:12px; letter-spacing:-.45px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
 .dash-timeline-label .gl { border-bottom:none !important; cursor:default !important; pointer-events:none; }
 .dash-timeline-step.done .dash-timeline-label, .dash-timeline-step.current .dash-timeline-label { color:#3a4a3a; }
 .dash-timeline-line { height:2px; background:#e8e0d4; flex:0.5; margin-top:15px; position:relative; overflow:hidden; }
@@ -522,7 +645,7 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .lifecycle-step.done .lifecycle-dot { background:#e8f5e4; filter:none; opacity:1; box-shadow:0 0 0 2px #4a7c3f; }
 .lifecycle-step.current .lifecycle-dot { background:#fdf6e8; filter:none; opacity:1; box-shadow:0 0 0 2px #f5a623; animation:timelinePulse 1.8s infinite; }
-.lifecycle-label { font-size:11px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
+.lifecycle-label { font-size:12px; font-weight:700; color:#6a5d4c; text-align:center; line-height:1.2; }
 .lifecycle-step.done .lifecycle-label, .lifecycle-step.current .lifecycle-label { color:#3a4a3a; }
 .lifecycle-line { height:2px; background:#e8e0d4; flex:0.5; margin-top:15px; }
 .lifecycle-line.done { background:#4a7c3f; }
@@ -530,7 +653,7 @@ button, .nav-item, .diag-step-header, .section-header,
 .section-tag-row:last-child { border-bottom:none; }
 .section-tag-ic { font-size:15px; flex-shrink:0; }
 .section-tag-label { font-size:13px; color:#3a4a3a; flex:1; }
-.section-tag-badge { font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:8px; flex-shrink:0; white-space:nowrap; }
+.section-tag-badge { font-size:12px; font-weight:800; padding:3px 8px; border-radius:8px; flex-shrink:0; white-space:nowrap; }
 .section-tag-badge.complete { background:#e8f5e4; color:#2d5a27; }
 .section-tag-badge.partial { background:#fff3d6; color:#8a6000; }
 .section-tag-badge.empty { background:#f0ece4; color:#6a5d4c; }
@@ -539,7 +662,7 @@ button, .nav-item, .diag-step-header, .section-header,
 .history-ic { font-size:15px; flex-shrink:0; color:#7a9a72; }
 .history-info { flex:1; }
 .history-date { font-size:12.5px; font-weight:700; color:#2d3a1e; }
-.history-pct { font-size:11.5px; color:#6a5d4c; margin-top:1px; }
+.history-pct { font-size:12px; color:#6a5d4c; margin-top:1px; }
 .dash-todo-item {
   display:flex; align-items:center; gap:8px; padding:7px 0;
   border-bottom:1px solid #f0ece4; cursor:pointer;
@@ -553,7 +676,7 @@ button, .nav-item, .diag-step-header, .section-header,
 .mode-btn:active { transform:scale(.97); }
 .mode-btn-ic { font-size:22px; margin-bottom:4px; }
 .mode-btn-label { font-size:13px; font-weight:800; color:#5a6a52; }
-.mode-btn-sub { font-size:11.5px; color:#6a5d4c; margin-top:2px; line-height:1.4; }
+.mode-btn-sub { font-size:12px; color:#6a5d4c; margin-top:2px; line-height:1.4; }
 .mode-btn.selected { background:linear-gradient(135deg,#eef8ea,#e0f0d8); border-color:#4a7c3f; box-shadow:0 3px 12px rgba(45,90,39,.18); }
 .mode-btn.selected .mode-btn-label { color:#2d5a27; }
 .section-block.mode-grise {
@@ -603,7 +726,7 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 .diag-step-success-badge {
   display:none; align-items:center; gap:4px;
-  font-size:11.5px; font-weight:800; color:#2d5a27;
+  font-size:12px; font-weight:800; color:#2d5a27;
   background:#e8f5e4; padding:2px 8px; border-radius:10px;
   margin-left:auto; animation: badgePop .35s cubic-bezier(.34,1.56,.64,1) both;
 }
@@ -947,14 +1070,14 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 @media (max-height: 700px) {
   .nav-item  { padding:4px 0 2px; }
   .nav-icon  { font-size:16px; }
-  .nav-label { font-size:11px; }
+  .nav-label { font-size:12px; }
   .glossaire-overlay { height:26px; }
 }
 /* ── Paysage ── */
 @media (orientation: landscape) and (max-height: 500px) {
   .nav-item  { padding:3px 0 2px; }
   .nav-icon  { font-size:15px; }
-  .nav-label { font-size:11px; }
+  .nav-label { font-size:12px; }
   .glossaire-overlay { height:24px; }
 }
 .phone.dark { background:#1a1f1a !important; }
@@ -1181,7 +1304,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .rga-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:4px; }
 .rga-info-cell { background:#F5F8F4; border-radius:9px; padding:8px 10px; }
 .rga-info-cell-full { background:#F5F8F4; border-radius:9px; padding:8px 10px; margin-bottom:6px; }
-.rga-info-label { font-size:11.5px; color:#7a9a72; font-weight:600; margin-bottom:2px; }
+.rga-info-label { font-size:12px; color:#7a9a72; font-weight:600; margin-bottom:2px; }
 .rga-info-value { font-size:13.5px; color:#2d3a1e; font-weight:700; line-height:1.3; }
 .rga-info-value.accent { color:#2d5a27; }
 .rga-info-value.warning { color:#c0440a; }
@@ -1199,7 +1322,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .rga-alea-bar-wrap { margin-top:8px; }
 .rga-alea-bar-track { background:rgba(255,255,255,0.25); border-radius:10px; height:6px; overflow:hidden; margin-top:4px; }
 .rga-alea-bar-fill { height:100%; border-radius:10px; background:white; transition:width 0.6s ease; }
-.rga-alea-bar-label { display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,0.65); margin-top:3px; }
+.rga-alea-bar-label { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.65); margin-top:3px; }
 .diag-preambule { background:linear-gradient(135deg,#e8f5e4,#d4ecd0); border:1.5px solid #4a7c3f; border-radius:14px; padding:13px 14px; margin-bottom:14px; }
 .diag-preambule-icon { font-size:20px; margin-bottom:6px; }
 .diag-preambule-title { font-size:14.5px; font-weight:700; color:#2d5a27; margin-bottom:5px; }
@@ -1213,7 +1336,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .disclaimer-popup { background:white; border-radius:18px; padding:20px 18px 18px; box-shadow:0 12px 40px rgba(0,0,0,0.28); position:relative; max-width:320px; width:100%; animation:slideUpPopup 0.28s cubic-bezier(0.34,1.56,0.64,1); }
 @keyframes slideUpPopup { from{opacity:0;transform:translateY(18px) scale(0.96)} to{opacity:1;transform:translateY(0) scale(1)} }
 .disclaimer-popup-close { position:absolute; top:10px; right:10px; width:26px; height:26px; border-radius:50%; background:#fde8e4; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14.5px; color:#c04030; font-weight:700; transition:background .15s; flex-shrink:0; }
-.disclaimer-popup-dontshow { position:absolute; top:10px; left:10px; padding:5px 10px; border-radius:20px; background:rgba(120,120,120,.12); border:none; cursor:pointer; font-size:11.5px; font-weight:600; color:rgba(80,80,80,.65); font-family:inherit; transition:background .15s; }
+.disclaimer-popup-dontshow { position:absolute; top:10px; left:10px; padding:5px 10px; border-radius:20px; background:rgba(120,120,120,.12); border:none; cursor:pointer; font-size:12px; font-weight:600; color:rgba(80,80,80,.65); font-family:inherit; transition:background .15s; }
 .disclaimer-popup-dontshow:hover { background:rgba(120,120,120,.2); }
 .disclaimer-popup-close:hover { background:#f8c8c0; }
 .disclaimer-popup-icon { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#fff3cd,#ffe082); display:flex; align-items:center; justify-content:center; font-size:22px; margin:0 auto 12px; box-shadow:0 4px 12px rgba(232,201,74,0.35); }
@@ -1387,7 +1510,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .nav-icon { font-size:19px; line-height:1; }
 @keyframes navIconPulse { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
 .nav-icon.nav-icon-pulse { animation: navIconPulse .45s cubic-bezier(.34,1.56,.64,1); display:inline-block; }
-.nav-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.68); text-align:center; line-height:1.12; letter-spacing:-0.1px; max-width:100%; padding:0 1px; }
+.nav-label { font-size:12px; font-weight:600; color:rgba(255,255,255,0.68); text-align:center; line-height:1.12; letter-spacing:-0.1px; max-width:100%; padding:0 1px; }
 .nav-item.active .nav-label { color:#2d5a27; }
 .nav-icon-parcours{color:rgba(255,255,255,.72);display:inline-flex;align-items:center;justify-content:center;}
 .nav-item.active .nav-icon-parcours{color:#2d5a27;}
@@ -1400,12 +1523,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .dossier-quick-bar{display:flex;gap:6px;margin-bottom:12px;}
 .dossier-quick-chip{flex:1;background:white;border-radius:10px;padding:8px 6px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.06);border:1.5px solid #e8e0d0;}
 .dossier-quick-val{font-size:16px;font-weight:800;color:#2d5a27;}
-.dossier-quick-lbl{font-size:11.5px;color:#6a5d4c;margin-top:1px;}
+.dossier-quick-lbl{font-size:12px;color:#6a5d4c;margin-top:1px;}
 .res-link-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0ece4;text-decoration:none;cursor:pointer;}
-.res-link-num{width:26px;height:26px;border-radius:8px;background:#e8f5e4;border:1.5px solid #b5d9af;font-size:11.5px;font-weight:800;color:#2d5a27;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.res-link-num{width:26px;height:26px;border-radius:8px;background:#e8f5e4;border:1.5px solid #b5d9af;font-size:12px;font-weight:800;color:#2d5a27;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .res-link-body{flex:1;}
 .res-link-title{font-size:13px;font-weight:700;color:#2d3a1e;margin-bottom:2px;}
-.res-link-url{font-size:11.5px;color:#6a5d4c;font-style:italic;}
+.res-link-url{font-size:12px;color:#6a5d4c;font-style:italic;}
 .res-link-arrow{font-size:14.5px;color:#b5d9af;flex-shrink:0;}
 .upload-add-btn{display:none;width:100%;margin-top:5px;padding:7px;background:transparent;border:1.5px dashed #b5d9af;border-radius:8px;color:#3a6ea8;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;transition:background .15s;}
 .upload-add-btn:active{background:#e8f5e4;}
@@ -1449,9 +1572,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .gl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
 .gl-term{font-size:13.5px;font-weight:800;color:#1a3a6e;}
 .gl-close{width:22px;height:22px;border-radius:50%;background:#f0ece4;border:none;cursor:pointer;font-size:13px;color:#574a3a;}
-.gl-badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:#eaf0ff;color:#2a5ca8;margin-bottom:8px;}
+.gl-badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:#eaf0ff;color:#2a5ca8;margin-bottom:8px;}
 .gl-def{font-size:13px;color:#3a4a5a;line-height:1.65;}
-.gl-src{font-size:11.5px;color:#6a5d4c;margin-top:8px;padding-top:6px;border-top:1px solid #f0ece4;}
+.gl-src{font-size:12px;color:#6a5d4c;margin-top:8px;padding-top:6px;border-top:1px solid #f0ece4;}
 </style>
 
 <style>
@@ -1475,10 +1598,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           .acc-event-sub { font-size:12.5px; color:#7a8a9a; margin-top:3px; line-height:1.4; }
           .acc-mesure { display:flex; align-items:flex-start; gap:6px; margin-top:5px; font-size:12.5px; color:#4a5a6a; line-height:1.5; }
           .acc-mesure-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:4px; }
-          .acc-vigueur { display:inline-block; background:#e8f5e4; color:#2d5a27; font-size:11.5px; font-weight:700; padding:1px 6px; border-radius:6px; margin-top:3px; }
-          .acc-vigueur-pending { display:inline-block; background:#f0ece4; color:#6a5d4c; font-size:11.5px; font-weight:700; padding:1px 6px; border-radius:6px; margin-top:3px; }
+          .acc-vigueur { display:inline-block; background:#e8f5e4; color:#2d5a27; font-size:12px; font-weight:700; padding:1px 6px; border-radius:6px; margin-top:3px; }
+          .acc-vigueur-pending { display:inline-block; background:#f0ece4; color:#6a5d4c; font-size:12px; font-weight:700; padding:1px 6px; border-radius:6px; margin-top:3px; }
           .acc-acronyme { background:#eaf0ff; border-left:2px solid #2a5ca8; border-radius:0 6px 6px 0; padding:5px 8px; margin-top:6px; font-size:12.5px; color:#2a5ca8; line-height:1.5; }
-          .acc-section-label { font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:#6a5d4c; margin:8px 0 4px; }
+          .acc-section-label { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:#6a5d4c; margin:8px 0 4px; }
           .acc-exclusion { background:#fdf6e8; border-left:2px solid #e8c94a; border-radius:0 6px 6px 0; padding:5px 8px; margin-top:5px; font-size:12.5px; color:#7a6a00; line-height:1.5; }
         
           .blob-tl{position:relative;padding-left:50px;}
@@ -1487,10 +1610,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           .blob-ico{position:absolute;left:-50px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.15);}
           .blob-card{border-radius:14px;padding:10px 12px;}
           .blob-header{display:flex;align-items:center;gap:7px;margin-bottom:4px;}
-          .blob-num{width:20px;height:20px;border-radius:50%;color:white;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+          .blob-num{width:20px;height:20px;border-radius:50%;color:white;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
           .blob-title{font-size:13px;font-weight:700;}
           .blob-text{font-size:12.5px;line-height:1.55;color:#5a6a5a;}
-          .blob-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:white;margin-top:5px;}
+          .blob-badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;color:white;margin-top:5px;}
         
 </style>
 <style>
@@ -1560,7 +1683,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
   padding:15px 17px; margin-bottom:12px; box-shadow:0 6px 18px rgba(45,90,39,.28);
   font-family:inherit; transition:transform .12s; }
 .dash-cockpit:active { transform:scale(.99); }
-.dash-cockpit-label { font-size:11px; font-weight:800; letter-spacing:.4px; color:rgba(255,255,255,.72); margin-bottom:5px; }
+.dash-cockpit-label { font-size:12px; font-weight:800; letter-spacing:.4px; color:rgba(255,255,255,.72); margin-bottom:5px; }
 .dash-cockpit-title { font-size:17px; font-weight:800; line-height:1.22; margin-bottom:3px; }
 .dash-cockpit-sub { font-size:12.5px; color:rgba(255,255,255,.82); margin-bottom:11px; line-height:1.35; }
 .dash-cockpit-cta { display:inline-block; background:#C9A23A; color:#1a0a00; font-size:13px; font-weight:800; padding:8px 16px; border-radius:20px; }
@@ -1574,7 +1697,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .checklist-jourj-ic { font-size:20px; flex-shrink:0; }
 .checklist-jourj-txt { flex:1; }
 .checklist-jourj-title { font-size:13px; font-weight:800; color:#8a6a00; }
-.checklist-jourj-sub { font-size:11.5px; color:#a08840; margin-top:1px; }
+.checklist-jourj-sub { font-size:12px; color:#a08840; margin-top:1px; }
 .checklist-overlay { position:absolute; inset:0; z-index:715; background:rgba(20,20,15,.65); display:flex; align-items:flex-end; backdrop-filter:blur(2px); }
 .checklist-overlay.hidden { display:none; }
 .checklist-sheet { background:white; border-radius:20px 20px 0 0; width:100%; max-height:88%; overflow-y:auto; padding:18px 16px 26px; animation:slideUp .3s cubic-bezier(.4,0,.2,1); }
@@ -1586,7 +1709,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .checklist-item-cb { width:18px; height:18px; border-radius:5px; border:2px solid #4a7c3f; flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; font-size:13px; color:white; cursor:pointer; }
 .checklist-item-cb.checked { background:#4a7c3f; }
 .checklist-item-label { font-size:13px; color:#2d3a1e; font-weight:600; line-height:1.5; }
-.checklist-item-sub { font-size:11.5px; color:#6a5d4c; margin-top:2px; line-height:1.4; }
+.checklist-item-sub { font-size:12px; color:#6a5d4c; margin-top:2px; line-height:1.4; }
 .gloss-proactive-tip {
   position:absolute; z-index:560; background:linear-gradient(135deg,#1a3a6e,#2a5ca8);
   color:white; font-size:12.5px; font-weight:700; padding:7px 11px; border-radius:11px;
@@ -1659,7 +1782,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .search-overlay-close{background:none;border:none;font-size:17px;color:#6a5d4c;cursor:pointer;padding:4px 6px;line-height:1;flex-shrink:0;}
 .search-overlay-results{flex:1;overflow-y:auto;margin:0;border-radius:0;box-shadow:none;background:transparent;padding:6px 6px 16px;}
 .dash-search-result-title { font-size:13px; font-weight:700; color:#2d3a1e; line-height:1.4; }
-.dash-search-result-tag { font-size:11px; font-weight:700; color:#7a9a72; text-transform:uppercase; letter-spacing:.4px; margin-top:1px; }
+.dash-search-result-tag { font-size:12px; font-weight:700; color:#7a9a72; text-transform:uppercase; letter-spacing:.4px; margin-top:1px; }
 .dash-search-result-empty { padding:14px 12px; font-size:12.5px; color:#6a5d4c; text-align:center; }
 .share-link-trigger {
   display:flex; align-items:center; gap:10px; width:100%; padding:11px 13px;
@@ -1669,8 +1792,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .share-link-ic { font-size:20px; flex-shrink:0; }
 .share-link-txt { flex:1; }
 .share-link-title { font-size:13px; font-weight:800; color:#1a3a6e; }
-.share-link-sub { font-size:11.5px; color:#5a7ab0; margin-top:1px; }
-.share-link-box { background:#f5f8fe; border:1.5px solid #b8c8e8; border-radius:10px; padding:10px 12px; margin-top:10px; word-break:break-all; font-size:11.5px; color:#1a3a6e; line-height:1.5; }
+.share-link-sub { font-size:12px; color:#5a7ab0; margin-top:1px; }
+.share-link-box { background:#f5f8fe; border:1.5px solid #b8c8e8; border-radius:10px; padding:10px 12px; margin-top:10px; word-break:break-all; font-size:12px; color:#1a3a6e; line-height:1.5; }
 .share-link-copy-btn { width:100%; margin-top:8px; padding:9px; background:#1a3a6e; color:white; border:none; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
 .satisfaction-overlay { position:absolute; inset:0; z-index:720; background:rgba(20,20,15,.65); display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(2px); }
 .satisfaction-overlay.hidden { display:none; }
@@ -1767,7 +1890,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .rgpd-consent-btns { display:flex; gap:8px; position:sticky; bottom:0; background:white; padding:12px 0 calc(18px + env(safe-area-inset-bottom,0px)); margin-top:4px; box-shadow:0 -8px 12px -6px rgba(255,255,255,.95); z-index:2; }
 .rgpd-btn-refuse { flex:0 0 auto; padding:11px 14px; background:#f0ece4; border:1.5px solid #d4c9b5; border-radius:10px; font-size:13px; font-weight:700; color:#574a3a; cursor:pointer; font-family:inherit; }
 .rgpd-btn-accept { flex:1; padding:12px; background:linear-gradient(135deg,#2d5a27,#4a7c3f); color:white; border:none; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer; font-family:inherit; }
-.rgpd-consent-footer { font-size:11.5px; color:#6a5d4c; text-align:center; line-height:1.6; }
+.rgpd-consent-footer { font-size:12px; color:#6a5d4c; text-align:center; line-height:1.6; }
 /* ══ FIN RGPD ══ */
 .param-panel { position:absolute; inset:0; background:#faf8f4; z-index:450; display:flex; flex-direction:column; transform:translateX(100%); transition:transform .3s cubic-bezier(.4,0,.2,1); overflow:hidden; pointer-events:none; }
 .param-panel.hidden { transform:translateX(100%); pointer-events:none; }
@@ -1794,13 +1917,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .triage-btn:last-child { margin-bottom:0; }
 .triage-btn:active { transform:scale(.97); opacity:.9; }
 .triage-btn-icon { font-size:16px; flex-shrink:0; }
-.triage-btn-label { font-size:11.5px; font-weight:800; display:block; line-height:1.2; }
-.triage-btn-desc { font-size:11px; font-weight:400; opacity:.85; margin-top:1px; display:block; line-height:1.25; }
+.triage-btn-label { font-size:12px; font-weight:800; display:block; line-height:1.2; }
+.triage-btn-desc { font-size:12px; font-weight:400; opacity:.85; margin-top:1px; display:block; line-height:1.25; }
 .triage-btn-1 { background:linear-gradient(135deg,#2d5a27,#4a7c3f); color:white; }
 .triage-btn-2 { background:linear-gradient(135deg,#1a3a6e,#2a5ca8); color:white; }
 .triage-btn-3 { background:#f5f3ef; color:#2d3a1e; border:1.5px solid #d4c9b5; }
 .form-group { position:relative; }
-.form-later-btn { position:absolute; right:0; top:0; font-size:11.5px; font-weight:700; color:#c89000; background:none; border:none; cursor:pointer; padding:2px 0; font-family:inherit; white-space:nowrap; }
+.form-later-btn { position:absolute; right:0; top:0; font-size:12px; font-weight:700; color:#c89000; background:none; border:none; cursor:pointer; padding:2px 0; font-family:inherit; white-space:nowrap; }
 .form-input.later { border-color:#f5a623 !important; background:#fffbf0 !important; }
 .later-counter { background:#f5a623; color:white; font-size:12.5px; font-weight:800; padding:3px 10px; border-radius:20px; margin:8px 0 4px; display:none; cursor:pointer; }
 .btn-next-tab:hover { opacity:.9; }
@@ -1845,7 +1968,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .tri-btns { display:flex; flex-direction:column; flex-shrink:0; width:76px; border-left:1px solid #e8e0d0; }
 .tri-btn { padding:0 6px; border:none; background:#faf8f4; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .18s; line-height:1.2; color:#6a5d4c; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; flex:1; min-height:50px; }
 .tri-btn .tri-btn-icon { font-size:17px; line-height:1; transition:transform .18s; }
-.tri-btn .tri-btn-lbl { font-size:11.5px; font-weight:700; letter-spacing:.2px; }
+.tri-btn .tri-btn-lbl { font-size:12px; font-weight:700; letter-spacing:.2px; }
 .tri-btn.yes { color:#7a9a72; border-bottom:1px solid #e8e0d0; }
 .tri-btn.no  { color:#6a5d4c; }
 .tri-btn.yes:not(.active):hover { background:#eef8ea; color:#2d5a27; }
@@ -1873,7 +1996,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .substep-toggle-ic { font-size:19px; flex-shrink:0; }
 .substep-toggle-txt { flex:1; }
 .substep-toggle-title { font-size:13px; font-weight:800; color:#1a3a6e; }
-.substep-toggle-sub { font-size:11.5px; color:#5a7ab0; margin-top:1px; line-height:1.4; }
+.substep-toggle-sub { font-size:12px; color:#5a7ab0; margin-top:1px; line-height:1.4; }
 .substep-arrow { transition:transform .25s; flex-shrink:0; }
 .substep-toggle.open .substep-arrow { transform:rotate(90deg); }
 .substep-body { display:none; padding:2px 2px 4px; margin-bottom:6px; }
@@ -1894,7 +2017,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .glossaire-bubble-wrap.hidden-fab { display:none; }
 .glossaire-bubble { width:56px; height:56px; border-radius:50%; background:#2d5a27; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:24px; box-shadow:0 4px 18px rgba(45,90,39,.4); transition:transform .15s, box-shadow .15s; font-family:inherit; padding:0; }
 .glossaire-bubble:hover { transform:scale(1.05); }
-.glossaire-bubble-close { margin-top:16px; width:20px; height:20px; border-radius:50%; background:white; border:1.5px solid #d4c9b5; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; color:#4a3a2a; box-shadow:0 2px 6px rgba(0,0,0,.12); font-family:inherit; transition:background .15s; }
+.glossaire-bubble-close { margin-top:16px; width:20px; height:20px; border-radius:50%; background:white; border:1.5px solid #d4c9b5; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#4a3a2a; box-shadow:0 2px 6px rgba(0,0,0,.12); font-family:inherit; transition:background .15s; }
 .glossaire-bubble-close:hover { background:#fde8e4; color:#c04030; }
 .glossaire-overlay {
   position:relative;
@@ -1943,13 +2066,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .glossaire-overlay:not(.open) .glossaire-sheet-handle { background:#4a8a3a; opacity:.55; }
 .glossaire-overlay:not(.open):hover .glossaire-sheet-handle { background:#3a7a2a; opacity:.85; }
 .glossaire-overlay:not(.open) .glossaire-sheet-handle-label { color:#2d6a20; }
-.gl-arrow { color:#2d6a20; opacity:.7; font-size:11px; font-weight:700; }
+.gl-arrow { color:#2d6a20; opacity:.7; font-size:12px; font-weight:700; }
 .glossaire-overlay.open .gl-arrow { display:none; }
 .glossaire-sheet-header { padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid rgba(45,90,39,.12); flex-shrink:0; }
 .glossaire-sheet-header > div { text-align:left; hyphens:manual; -webkit-hyphens:manual; font-size:12.5px; color:#5a7a52; line-height:1.6; }
 #gl-surligna-toggle { align-self:flex-start; white-space:nowrap; flex-shrink:0; width:auto !important; }
 .glossaire-sheet-title { font-size:14.5px; font-weight:800; color:#1e3a1e; flex:1; text-align:center; }
-.glossaire-sheet-sub { font-size:11.5px; font-weight:700; background:rgba(45,90,39,.15); color:#2d5a27; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+.glossaire-sheet-sub { font-size:12px; font-weight:700; background:rgba(45,90,39,.15); color:#2d5a27; padding:2px 8px; border-radius:10px; white-space:nowrap; }
 .glossaire-search-wrap { padding:8px 14px; flex-shrink:0; }
 .glossaire-search { width:100%; padding:8px 12px; border:1.5px solid rgba(255,255,255,.25); border-radius:10px; font-size:13px; font-family:inherit; outline:none; background:rgba(255,255,255,.15); color:white; }
 .glossaire-search::placeholder { color:rgba(255,255,255,.5); }
@@ -1960,7 +2083,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .glossaire-item:hover { background:rgba(255,255,255,.08); padding-left:4px; padding-right:4px; }
 .glossaire-item-header { display:flex; align-items:center; justify-content:space-between; }
 .glossaire-term { font-size:13px; font-weight:700; color:rgba(255,255,255,.92); }
-.glossaire-tag { font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:8px; }
+.glossaire-tag { font-size:12px; font-weight:700; padding:2px 7px; border-radius:8px; }
 .glossaire-arrow { font-size:13.5px; color:rgba(255,255,255,.5); transition:transform .2s; }
 .glossaire-item.open .glossaire-arrow { transform:rotate(90deg); }
 .glossaire-def { display:none; font-size:13px; color:rgba(255,255,255,.82); line-height:1.65; margin-top:8px; padding:10px 12px; background:rgba(255,255,255,.12); border-radius:10px; border-left:3px solid rgba(201,162,58,.7); }
@@ -2057,7 +2180,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
   </div>
 
   <div class="header" style="background:#527E64;padding:18px 14px 24px;clip-path:ellipse(110% 92% at 50% 0%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:390;">
-    <button id="header-beta-btn" onclick="switchTab('params',null);setTimeout(()=>openPanel('panel-apropos'),350);" aria-label="Version bêta — à propos" title="Version bêta" style="position:absolute;top:17px;left:20px;background:rgba(201,162,58,.22);border:1px solid rgba(201,162,58,.55);border-radius:20px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#f0d890;cursor:pointer;backdrop-filter:blur(4px);z-index:2;">BÊTA</button>
+    <button id="header-beta-btn" onclick="switchTab('params',null);setTimeout(()=>openPanel('panel-apropos'),350);" aria-label="Version bêta — à propos" title="Version bêta" style="position:absolute;top:17px;left:20px;background:rgba(201,162,58,.22);border:1px solid rgba(201,162,58,.55);border-radius:20px;padding:3px 9px;font-size:12px;font-weight:800;letter-spacing:.5px;color:#f0d890;cursor:pointer;backdrop-filter:blur(4px);z-index:2;">BÊTA</button>
     <button id="params-btn" onclick="openParamsScreen()" aria-label="Ouvrir les paramètres" style="position:absolute;top:14px;right:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:background .2s;" title="Paramètres"><span aria-hidden="true">⚙️</span></button>
     <div class="header-arch-logo" style="font-size:1.22em;">
       <span class="g">argi</span><span class="q">Q</span><span class="a">are</span>
@@ -2074,7 +2197,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="rgpd-consent-logo">🔒</div>
       <div class="rgpd-consent-title">Vos données personnelles</div>
       <div class="rgpd-consent-text">
-        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> Votre adresse e-mail est maintenant nécessaire pour ouvrir votre dossier.<span id="rgpd-maj-11"> L'ancien texte indiquait aussi que rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs.</span> Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
+        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> Si l'application rencontre une panne, un message technique nous est maintenant envoyé, sans le contenu de votre dossier.<span id="rgpd-maj-12"> Votre adresse e-mail est aussi nécessaire pour ouvrir votre dossier.</span><span id="rgpd-maj-11"> L'ancien texte indiquait aussi que rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs.</span> Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
         ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs</strong>, hébergés par Supabase dans l'Union européenne. Votre <strong>adresse e-mail</strong> sert à vous connecter et à retrouver votre dossier sur un autre appareil.<br><br>
         <strong>Ce qui est copié :</strong> vos réponses, vos dates et tout ce que vous écrivez dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, numéro de contrat).<br>
         <strong>Ce qui reste sur cet appareil :</strong> vos photos, vos documents et les coordonnées saisies dans Paramètres. Ils ne vous suivent pas sur un autre appareil.<br><br>
@@ -2093,6 +2216,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="rgpd-consent-purpose-row"><span>📎 Photos, documents</span><span>Sur votre appareil seulement, pour le PDF</span></div>
         <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion, et avertissement avant suppression du dossier</span></div>
         <div class="rgpd-consent-purpose-row"><span>📲 Installation</span><span>Compter les installations (type d'appareil et de navigateur)</span></div>
+        <div class="rgpd-consent-purpose-row"><span>🔧 Pannes</span><span>Corriger les erreurs (message technique, version, type d'appareil), gardé 90 jours</span></div>
       </div>
       <div class="rgpd-consent-base">
         <strong>Base légale :</strong> consentement de l'utilisateur (art. 6.1.a RGPD)<br>
@@ -2389,7 +2513,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               </div>
             </div>
             <div class="rga-alea-bar-wrap">
-              <div style="font-size:11.5px;color:rgba(255,255,255,0.75);">Niveau de risque de retrait-gonflement des argiles</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.75);">Niveau de risque de retrait-gonflement des argiles</div>
               <div class="rga-alea-bar-track">
                 <div class="rga-alea-bar-fill" id="rga-alea-bar" style="width:0%;"></div>
               </div>
@@ -2410,7 +2534,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div id="rga-map" style="width:100%;height:200px;border-radius:10px;overflow:hidden;border:1.5px solid #c8e0c4;margin-bottom:4px;background:#f0ece4;display:flex;align-items:center;justify-content:center;">
               <div style="font-size:13px;color:#6a5d4c;text-align:center;">Carte disponible après import</div>
             </div>
-            <div style="font-size:11.5px;color:#6a5d4c;text-align:center;margin-bottom:8px;">Fond de carte © les contributeurs OpenStreetMap</div>
+            <div style="font-size:12px;color:#6a5d4c;text-align:center;margin-bottom:8px;">Fond de carte © les contributeurs OpenStreetMap</div>
             <!-- 1. Identification de la zone -->
             <div style="display:flex;align-items:center;gap:2px;">
               <div class="rga-section-title" style="margin-bottom:0;">📍 Identification de la zone</div>
@@ -2628,7 +2752,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="form-group">
           <label class="form-label" style="display:flex;align-items:center;gap:6px;">
             <span class="gl" onclick="glOpen('franchise légale',this)">Franchise légale Cat Nat</span>
-            <span style="background:#e8f5e4;color:#2d5a27;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:6px;">LÉGALE</span>
+            <span style="background:#e8f5e4;color:#2d5a27;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;">LÉGALE</span>
           </label>
           <div style="position:relative;">
             <button type="button" class="form-later-btn" onclick="markLater('m_franchise')">📌 Compléter plus tard</button><input class="form-input" id="m_franchise" onblur="checkLaterCount()" type="text" value="1 520 €" readonly
@@ -2889,7 +3013,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Photo de la première fissure observée</div>
-          <div id="upload-preview-fissure-initiale" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-fissure-initiale" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-fissure-initiale"></span>
             <button onclick="clearUpload('fissure-initiale')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -2950,7 +3074,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Copie de l'arrêté Cat Nat (PDF ou capture d'écran)</div>
-          <div id="upload-preview-arrete-catnat" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-arrete-catnat" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-arrete-catnat"></span>
             <button onclick="clearUpload('arrete-catnat')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3020,7 +3144,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Copie du courrier ou email envoyé à la mairie</div>
-          <div id="upload-preview-courrier-mairie" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-courrier-mairie" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-courrier-mairie"></span>
             <button onclick="clearUpload('courrier-mairie')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3162,7 +3286,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Déclaration de sinistre + accusé de réception</div>
-          <div id="upload-preview-declaration-sinistre" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-declaration-sinistre" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-declaration-sinistre"></span>
             <button onclick="clearUpload('declaration-sinistre')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3510,16 +3634,16 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div style="font-size:13.5px;font-weight:700;color:#2d5a27;margin-bottom:4px;">📸 Photographiez les 4 faces de votre maison</div>
           <div style="font-size:13px;color:#574a3a;margin-bottom:10px;line-height:1.5;">Prenez une photo de chaque façade et annotez les zones endommagées.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="face-photo-box" id="face-nord" onclick="triggerFacePhoto('nord')"><input type="file" id="file-face-nord" accept="image/*" style="display:none" onchange="loadFacePhoto('nord',this)"><div class="face-photo-preview" id="prev-nord"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Nord</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-nord" alt="Photo de la façade nord" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Nord</div></div>
-            <div class="face-photo-box" id="face-sud" onclick="triggerFacePhoto('sud')"><input type="file" id="file-face-sud" accept="image/*" style="display:none" onchange="loadFacePhoto('sud',this)"><div class="face-photo-preview" id="prev-sud"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Sud</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-sud" alt="Photo de la façade sud" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Sud</div></div>
-            <div class="face-photo-box" id="face-est" onclick="triggerFacePhoto('est')"><input type="file" id="file-face-est" accept="image/*" style="display:none" onchange="loadFacePhoto('est',this)"><div class="face-photo-preview" id="prev-est"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Est</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-est" alt="Photo de la façade est" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Est</div></div>
-            <div class="face-photo-box" id="face-ouest" onclick="triggerFacePhoto('ouest')"><input type="file" id="file-face-ouest" accept="image/*" style="display:none" onchange="loadFacePhoto('ouest',this)"><div class="face-photo-preview" id="prev-ouest"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Ouest</div><div style="font-size:11.5px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-ouest" alt="Photo de la façade ouest" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Ouest</div></div>
+            <div class="face-photo-box" id="face-nord" onclick="triggerFacePhoto('nord')"><input type="file" id="file-face-nord" accept="image/*" style="display:none" onchange="loadFacePhoto('nord',this)"><div class="face-photo-preview" id="prev-nord"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Nord</div><div style="font-size:12px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-nord" alt="Photo de la façade nord" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Nord</div></div>
+            <div class="face-photo-box" id="face-sud" onclick="triggerFacePhoto('sud')"><input type="file" id="file-face-sud" accept="image/*" style="display:none" onchange="loadFacePhoto('sud',this)"><div class="face-photo-preview" id="prev-sud"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Sud</div><div style="font-size:12px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-sud" alt="Photo de la façade sud" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Sud</div></div>
+            <div class="face-photo-box" id="face-est" onclick="triggerFacePhoto('est')"><input type="file" id="file-face-est" accept="image/*" style="display:none" onchange="loadFacePhoto('est',this)"><div class="face-photo-preview" id="prev-est"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Est</div><div style="font-size:12px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-est" alt="Photo de la façade est" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Est</div></div>
+            <div class="face-photo-box" id="face-ouest" onclick="triggerFacePhoto('ouest')"><input type="file" id="file-face-ouest" accept="image/*" style="display:none" onchange="loadFacePhoto('ouest',this)"><div class="face-photo-preview" id="prev-ouest"><div class="face-placeholder"><div style="font-size:26px;">🏠</div><div style="font-size:12.5px;font-weight:700;color:#4a7c3f;margin-top:4px;">Façade Ouest</div><div style="font-size:12px;color:#7a9a72;">Appuyer pour ajouter</div></div><img id="img-ouest" alt="Photo de la façade ouest" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"></div><div class="face-label">🧭 Ouest</div></div>
           </div>
           <div style="font-size:12.5px;color:#7a9a72;margin-top:8px;text-align:center;font-style:italic;">💡 Appuyez sur une façade pour ajouter une photo</div>
         </div>
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Photos supplémentaires des désordres (intérieur, détails)</div>
-          <div id="upload-preview-photos-desordres" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-photos-desordres" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-photos-desordres"></span>
             <button onclick="clearUpload('photos-desordres')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3787,7 +3911,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Rapport d'expertise ou compte-rendu de visite</div>
-          <div id="upload-preview-rapport-expertise" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-rapport-expertise" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-rapport-expertise"></span>
             <button onclick="clearUpload('rapport-expertise')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3796,7 +3920,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Rapport géotechnique G2 ou résultats investigations</div>
-          <div id="upload-preview-etude-g2" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-etude-g2" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-etude-g2"></span>
             <button onclick="clearUpload('etude-g2')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3869,7 +3993,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Proposition d'indemnisation de l'assureur</div>
-          <div id="upload-preview-proposition-indemnisation" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+          <div id="upload-preview-proposition-indemnisation" style="display:none;background:#e8f5e4;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#2d5a27;font-weight:600;margin-bottom:6px;align-items:center;gap:6px;">
             <span>✅</span><span id="upload-name-proposition-indemnisation"></span>
             <button onclick="clearUpload('proposition-indemnisation')" style="margin-left:auto;background:none;border:none;color:#c04030;cursor:pointer;font-size:15px;line-height:1;">×</button>
           </div>
@@ -3962,7 +4086,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div style="display:flex;align-items:flex-start;gap:10px;">
             <div id="dos-profil-icon" style="font-size:22px;flex-shrink:0;line-height:1.3;"></div>
             <div style="flex:1;min-width:0;">
-              <div id="dos-profil-num" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
+              <div id="dos-profil-num" style="font-size:12px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
               <div id="dos-profil-title" style="font-size:13.5px;font-weight:800;color:#1a2a0e;line-height:1.35;margin-bottom:3px;"></div>
               <div id="dos-profil-sub" style="font-size:12.5px;color:#7a8a6a;line-height:1.5;"></div>
             </div>
@@ -3973,7 +4097,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
       <!-- CARTE DOSSIER DE SYNTHÈSE (prop. A — fiche fichier + check-list, 2 états) -->
       <div id="pdf-banner" style="background:#fff;border:1px solid #e0d8cc;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.08);">
-        <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#6A9E7E;text-transform:uppercase;margin-bottom:12px;">Votre dossier de synthèse</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6A9E7E;text-transform:uppercase;margin-bottom:12px;">Votre dossier de synthèse</div>
 
         <!-- Ligne fichier (2 états) — cliquable = aperçu -->
         <button type="button" class="asbtn" id="dos-file-row" onclick="previewDossierContent()" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #f0ebe1;margin-bottom:13px;">
@@ -3984,24 +4108,24 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="min-width:0;flex:1;">
             <div style="font-size:13.5px;font-weight:800;color:#1a2a0e;">ArgiQare_Synthese.pdf</div>
-            <div id="dos-file-meta" style="font-size:11px;color:#8a7a62;margin-top:3px;line-height:1.5;">Pas encore généré — touchez pour prévisualiser</div>
+            <div id="dos-file-meta" style="font-size:12px;color:#8a7a62;margin-top:3px;line-height:1.5;">Pas encore généré — touchez pour prévisualiser</div>
           </div>
         </button>
 
         <!-- Check-list des sections (vraies données) -->
         <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
           <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
-            <span id="dos-chk-maison-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
+            <span id="dos-chk-maison-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
             <span style="font-weight:700;color:#1a2a0e;flex:1;">Ma Maison</span>
             <span id="dos-chk-maison-val" style="font-weight:800;font-size:12px;color:#8a7a62;">&mdash;</span>
           </div>
           <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
-            <span id="dos-chk-parcours-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
+            <span id="dos-chk-parcours-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:#d7d2c8;color:#fff;border:none;">&middot;</span>
             <span style="font-weight:700;color:#1a2a0e;flex:1;">Mon Parcours</span>
             <span id="dos-chk-parcours-val" style="font-weight:800;font-size:12px;color:#8a7a62;">&mdash;</span>
           </div>
           <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;">
-            <span id="dos-chk-annexes-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;background:#d7d2c8;color:#fff;">&#128206;</span>
+            <span id="dos-chk-annexes-dot" style="width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:#d7d2c8;color:#fff;">&#128206;</span>
             <span style="font-weight:700;color:#1a2a0e;flex:1;">Annexes</span>
             <span id="dos-chk-annexes-val" style="font-weight:700;font-size:12px;color:#64695f;">&mdash;</span>
           </div>
@@ -4129,7 +4253,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div style="display:flex;align-items:flex-start;gap:10px;">
               <div id="dash-profil-icon" style="font-size:22px;flex-shrink:0;line-height:1.3;"></div>
               <div style="flex:1;">
-                <div id="dash-profil-num" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
+                <div id="dash-profil-num" style="font-size:12px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Profil</div>
                 <div id="dash-profil-title" style="font-size:13.5px;font-weight:800;color:#1a2a0e;line-height:1.35;margin-bottom:3px;"></div>
                 <div id="dash-profil-sub" style="font-size:12.5px;color:#7a8a6a;line-height:1.5;"></div>
               </div>
@@ -4140,14 +4264,14 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
           <!-- CHIP 2 · À faire maintenant (visible seulement s'il reste des informations à compléter) -->
           <div class="dash-card" id="dash-todo-card" style="display:none;">
-            <div style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 À faire maintenant</div>
-            <div style="font-size:11.5px;font-weight:700;color:#7a8a6a;margin-bottom:6px;">Avant de débuter votre parcours, complétez les informations ci-dessous.</div>
+            <div style="font-size:12px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 À faire maintenant</div>
+            <div style="font-size:12px;font-weight:700;color:#7a8a6a;margin-bottom:6px;">Avant de débuter votre parcours, complétez les informations ci-dessous.</div>
             <div id="dash-todo-list"></div>
           </div>
 
           <!-- CHIP 3 · Débuter votre parcours + bulle verte -->
           <div class="dash-card">
-            <div id="dash-parcours-cue" style="font-size:11px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Débutez votre parcours</div>
+            <div id="dash-parcours-cue" style="font-size:12px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Débutez votre parcours</div>
             <button class="dash-cockpit" id="dash-cockpit" onclick="dashCockpitAction()" aria-label="Votre prochaine action">
               <div class="dash-cockpit-label">VOTRE PROCHAINE ÉTAPE</div>
               <div class="dash-cockpit-title" id="dash-cockpit-title">Observation d'une fissure</div>
@@ -4164,7 +4288,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
                 <circle id="dash-progress-circle" cx="27" cy="27" r="22" fill="none" stroke="#1a3a6e" stroke-width="5" stroke-linecap="round" stroke-dasharray="138" stroke-dashoffset="138" transform="rotate(-90 27 27)"/>
               </svg>
               <div style="flex:1;min-width:0;">
-                <div style="font-size:10.5px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">📈 Avancement de votre parcours</div>
+                <div style="font-size:12px;font-weight:800;color:#9a8a72;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">📈 Avancement de votre parcours</div>
                 <div style="display:flex;align-items:baseline;gap:8px;">
                   <span class="dash-progress-pct" id="dash-progress-pct">0%</span>
                   <span class="dash-progress-label" id="dash-progress-label" style="font-size:12px;color:#7a8a6a;line-height:1.3;">Aucune étape complétée</span>
@@ -4181,12 +4305,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <button onclick="toggleExpertCard()" style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:white;border:1.5px solid #e0d8cc;border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:left;">
           <div style="font-size:19px;line-height:1.1;">📞</div>
           <div style="font-size:13px;font-weight:800;color:#1a2a0e;">Mon expert</div>
-          <div style="font-size:11px;color:#7a8a6a;line-height:1.3;" id="dash-expert-chip-sub">Ajouter ses coordonnées</div>
+          <div style="font-size:12px;color:#7a8a6a;line-height:1.3;" id="dash-expert-chip-sub">Ajouter ses coordonnées</div>
         </button>
         <button onclick="openShareLink()" style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:white;border:1.5px solid #e0d8cc;border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:left;">
           <div style="font-size:19px;line-height:1.1;">📤</div>
           <div style="font-size:13px;font-weight:800;color:#1a2a0e;">Partager mon dossier</div>
-          <div style="font-size:11px;color:#7a8a6a;line-height:1.3;">PDF &amp; QR Code</div>
+          <div style="font-size:12px;color:#7a8a6a;line-height:1.3;">PDF &amp; QR Code</div>
         </button>
       </div>
 
@@ -4211,7 +4335,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div style="font-size:20px;flex-shrink:0;">📄</div>
           <div style="flex:1;">
             <div style="font-size:13px;font-weight:700;color:#1a2a0e;">Revoir mon dernier dossier PDF</div>
-            <div style="font-size:11.5px;color:#7a8a6a;margin-top:1px;" id="dash-last-pdf-date"></div>
+            <div style="font-size:12px;color:#7a8a6a;margin-top:1px;" id="dash-last-pdf-date"></div>
           </div>
           <div style="font-size:15px;color:#a8a092;flex-shrink:0;">›</div>
         </button>
@@ -4271,7 +4395,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <!-- Sous-titre -->
         <div style="background:#eaf0ff;border-radius:12px 12px 0 0;padding:8px 12px;border:1.5px solid #dce8fe;border-bottom:1px solid #dce8fe;">
           <div style="font-size:13px;font-weight:800;color:#1a3a6e;">📅 Chronologie des textes</div>
-          <div style="font-size:11.5px;color:#5a7ab0;margin-top:1px;">Déroulez chaque loi pour consulter les textes et mesures associés</div>
+          <div style="font-size:12px;color:#5a7ab0;margin-top:1px;">Déroulez chaque loi pour consulter les textes et mesures associés</div>
         </div>
         <div style="border-radius:0 0 12px 12px;overflow:hidden;border:1.5px solid #dce8fe;border-top:none;">
 
@@ -4815,11 +4939,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div style="font-size:15px;font-weight:800;color:#1a2a0e;">Installer ArgiQare</div>
       <button onclick="dismissPWABanner()" style="background:none;border:none;font-size:18px;color:#9a8a72;cursor:pointer;">✕</button>
     </div>
-    <div style="font-size:11px;color:#7a8a6a;line-height:1.5;margin-bottom:4px;">Ajoutez ArgiQare à votre écran d'accueil pour l'ouvrir en un geste, comme une vraie app.</div>
+    <div style="font-size:12px;color:#7a8a6a;line-height:1.5;margin-bottom:4px;">Ajoutez ArgiQare à votre écran d'accueil pour l'ouvrir en un geste, comme une vraie app.</div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">1</div><div class="pwa-ios-label">Dans Safari, touchez les <strong>trois points</strong> à droite de l'adresse, puis <strong>⬆ Partager</strong>. Si Partager est déjà visible, touchez-le directement.</div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">2</div><div class="pwa-ios-label">Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong></div></div>
     <div class="pwa-ios-step"><div class="pwa-ios-num">3</div><div class="pwa-ios-label">Appuyez sur <strong>Ajouter</strong> — ArgiQare apparaît comme une app</div></div>
-    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos photos restent sur votre téléphone</div>
+    <div style="background:#f0f7ec;border-radius:10px;padding:10px 12px;font-size:12px;color:#2d5a27;line-height:1.5;">✓ Accès rapide depuis l'écran d'accueil · ✓ Vos photos restent sur votre téléphone</div>
   </div>
 
     <!-- ═══ PANNEAUX GLISSANTS ═══ -->
@@ -4991,15 +5115,15 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
         <a href="https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:10px;padding:11px 13px;background:#fff;border:1.5px solid #cfe0d4;border-radius:10px;">
           <span style="font-size:18px;flex-shrink:0;">🌐</span>
-          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#2d5a27;">Vérifier ma commune sur Géorisques</span><br><span style="font-size:11px;color:#7a8a6a;">Consultation ponctuelle, source de référence de l'État</span></span>
+          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#2d5a27;">Vérifier ma commune sur Géorisques</span><br><span style="font-size:12px;color:#7a8a6a;">Consultation ponctuelle, source de référence de l'État</span></span>
           <span style="font-size:14px;color:#2d5a27;flex-shrink:0;">🔗</span>
         </a>
         <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/R47175" target="_blank" style="display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:8px;padding:11px 13px;background:#fff;border:1.5px solid #cfd8e8;border-radius:10px;">
           <span style="font-size:18px;flex-shrink:0;">✉️</span>
-          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#1a3a6e;">S'abonner au sommaire du Journal Officiel</span><br><span style="font-size:11px;color:#7a8a6a;">Email gratuit à chaque parution — vous y repérez les arrêtés Cat Nat</span></span>
+          <span style="flex:1;"><span style="font-size:13px;font-weight:700;color:#1a3a6e;">S'abonner au sommaire du Journal Officiel</span><br><span style="font-size:12px;color:#7a8a6a;">Email gratuit à chaque parution — vous y repérez les arrêtés Cat Nat</span></span>
           <span style="font-size:14px;color:#1a3a6e;flex-shrink:0;">🔗</span>
         </a>
-        <div style="font-size:11px;color:#9a8a72;line-height:1.5;margin-bottom:14px;padding:0 2px;">L'email du JO reprend le sommaire complet du jour (tous sujets confondus), pas uniquement les arrêtés Cat Nat.</div>
+        <div style="font-size:12px;color:#9a8a72;line-height:1.5;margin-bottom:14px;padding:0 2px;">L'email du JO reprend le sommaire complet du jour (tous sujets confondus), pas uniquement les arrêtés Cat Nat.</div>
         <div class="param-field-group">
           <div class="param-field-label">Commune</div>
           <input class="param-field-input" id="commune-input" type="text" placeholder="Ex : Bordeaux, Lyon, Toulouse…">
@@ -5112,7 +5236,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">🔒 Aucune transmission commerciale</div>
-            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Deux sous-traitants au sens de l'article 28 du RGPD interviennent pour nous : Supabase, qui héberge les dossiers, et Brevo, qui envoie les e-mails de connexion et reçoit pour cela votre adresse.<br><br>Quand vous demandez l'exposition de votre terrain, l'adresse saisie est envoyée aux services publics de localisation (data.gouv.fr, Géoplateforme) et sa position à Géorisques. Lors de l'installation, nous enregistrons aussi le type d'appareil et de navigateur, pour compter les installations.
+            Vos données ne sont jamais vendues, partagées ou transmises à des assureurs, courtiers ou organismes tiers. Deux sous-traitants au sens de l'article 28 du RGPD interviennent pour nous : Supabase, qui héberge les dossiers, et Brevo, qui envoie les e-mails de connexion et reçoit pour cela votre adresse.<br><br>Quand vous demandez l'exposition de votre terrain, l'adresse saisie est envoyée aux services publics de localisation (data.gouv.fr, Géoplateforme) et sa position à Géorisques. Lors de l'installation, nous enregistrons aussi le type d'appareil et de navigateur, pour compter les installations.<br><br>Si l'application rencontre une panne, un message technique nous est envoyé : l'erreur, l'endroit du code, la version, le type d'appareil et de navigateur. Il ne contient ni votre nom, ni votre adresse e-mail, ni le contenu de votre dossier. Il est effacé après 90 jours.
           </div>
           <div style="background:#fdf6e8;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#8a6000;margin-bottom:4px;">🗑️ Droit à l'effacement</div>
@@ -5512,7 +5636,8 @@ window.addEventListener('load', () => {
     const anc = consentementLu();
     if(majEl && anc){
       majEl.style.display = 'block';
-      if(anc.version === '1.2') document.getElementById('rgpd-maj-11').style.display = 'none';
+      if(anc.version === '1.2' || anc.version === '1.3') document.getElementById('rgpd-maj-11').style.display = 'none';
+      if(anc.version === '1.3') document.getElementById('rgpd-maj-12').style.display = 'none';
     }
     // Deja connecte, mais le texte a change : accord redemande. Sinon, bienvenue.
     if(compteConnecte()) document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
@@ -5895,7 +6020,7 @@ async function _comparerServeur(session, sid){
   const connu = sync.sid === sid, modif = !!localStorage.getItem('argicare-dirty');
   // Appareil deja utilise par un autre compte : ne jamais melanger deux dossiers.
   const proprio = localStorage.getItem('argicare-compte');
-  if(proprio && proprio !== sid && (dossierRempli(local) || localStorage.getItem('argicare-photo-maison'))){
+  if(proprio && proprio !== sid && (dossierRempli(local) || photosPresentes())){
     _demanderDossier(row, sid, true);
     return false;
   }
@@ -5954,12 +6079,12 @@ function _demanderDossier(row, sid, autreCompte){
       <button data-c="appareil" style="width:100%;min-height:44px;margin-top:10px;padding:12px;background:white;color:#2d5a27;border:1.5px solid #2d5a27;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">Garder celui de cet appareil</button>
     </div>`;
   ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
-  o.addEventListener('click', e => {
+  o.addEventListener('click', async e => {
     const b = e.target.closest('[data-c]');
     if(!b) return;
     o.remove(); _syncChoix = false;
     if(b.dataset.c === 'compte'){
-      if(autreCompte){ localStorage.removeItem('argicare-photo-maison'); localStorage.removeItem('argicare-infos'); }
+      if(autreCompte){ localStorage.removeItem('argicare-photo-maison'); localStorage.removeItem('argicare-infos'); await oublierToutesPieces(); }
       _restaurerDossier(row, sid, true); return; }
     _marquerSync(sid, row ? row.updated_at : null); _marquerModifie(); _syncOkPour = sid;
     synchroniser();
@@ -6404,7 +6529,7 @@ function checkSharedViewOnLoad(){
           <div style="font-size:12.5px;color:#7a8a6a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Avancement du dossier</div>
           <div style="font-size:22px;font-weight:900;color:#1a3a6e;">${data.pct ?? 0}%</div>
         </div>
-        <div style="font-size:11.5px;color:#b0a090;line-height:1.5;">Instantané généré le ${data.date || '—'}<br>ArgiQare — document administratif, sans valeur juridique, non opposable aux tiers</div>
+        <div style="font-size:12px;color:#b0a090;line-height:1.5;">Instantané généré le ${data.date || '—'}<br>ArgiQare — document administratif, sans valeur juridique, non opposable aux tiers</div>
       </div>`;
     document.body.appendChild(overlay);
   } catch(e){ /* lien invalide, on ignore silencieusement */ }
@@ -6993,6 +7118,7 @@ function removeDiagFile2(n,e){
 let planFile2 = null;
 function planFileSelected2(input){
   if(!input.files.length) return;
+  const f0=input.files[0];
   const fname=input.files[0].name;
   const fn=document.getElementById('plan-fname2');
   const z=document.getElementById('plan-upload2');
@@ -7000,7 +7126,7 @@ function planFileSelected2(input){
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile2(event)">✕</button>';
   const reader=new FileReader();
-  reader.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{planFile2={name:fname,data:d,type:input.files[0].type};});};
+  reader.onload=e=>{argiShrink(e.target.result,f0.type,d=>{planFile2={name:fname,data:d,type:f0.type};garderPiece('plan2',planFile2);});};
   reader.readAsDataURL(input.files[0]);
 }
 function removePlanFile2(e){
@@ -7009,6 +7135,7 @@ function removePlanFile2(e){
   document.getElementById('plan-upload2').classList.remove('filled');
   document.getElementById('plan-fname2').style.display='none';
   planFile2=null;
+  oublierPiece('plan2');
 }
 const environPhotos = {};
 function environPhotoSelected(key, input){
@@ -7038,6 +7165,7 @@ function removeEnvironPhoto(key, e){
 let planFile = null;
 function planFileSelected(input){
   if(!input.files.length)return;
+  const f0=input.files[0];
   const fname=input.files[0].name;
   const z=document.getElementById('plan-upload');
   const fn=document.getElementById('plan-fname');
@@ -7045,7 +7173,7 @@ function planFileSelected(input){
   fn.style.display='flex';
   fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removePlanFile(event)">✕</button>';
   const reader=new FileReader();
-  reader.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{planFile={name:fname,data:d,type:input.files[0].type};});};
+  reader.onload=e=>{argiShrink(e.target.result,f0.type,d=>{planFile={name:fname,data:d,type:f0.type};garderPiece('plan',planFile);});};
   reader.readAsDataURL(input.files[0]);
   showToast('📐 Plan joint : '+fname);
   const addBtn=document.getElementById('plan-add-btn');
@@ -7057,6 +7185,7 @@ function removePlanFile(e){
   document.getElementById('plan-upload').classList.remove('filled');
   document.getElementById('plan-fname').style.display='none';
   planFile=null;
+  oublierPiece('plan');
   showToast('Plan supprimé');
 }
 function argiShrink(dataUrl, mime, cb){
@@ -7090,7 +7219,7 @@ function loadPhoto(input){
         localStorage.setItem('argicare-photo-maison', dataUrl);
         localStorage.setItem('argicare-photo-maison-name', input.files[0].name || 'Photo du bien');
         localStorage.setItem('argicare-photo-maison-date', new Date().toISOString());
-      } catch(err) {}
+      } catch(err) { pieceNonGardee(err); }
     });
   };
   r.readAsDataURL(input.files[0]);
@@ -7309,7 +7438,15 @@ function triggerUpload(n){document.getElementById('file-'+n).click();}
 const annexeFiles={};
 function fileSelected(n,input){if(!input.files.length)return;const fname=input.files[0].name;const z=document.getElementById('upload-'+n);const fn=document.getElementById('fname-'+n);z.classList.add('filled');fn.style.display='flex';fn.innerHTML='✅ '+fname+' <button class="btn-remove" onclick="removeFile('+n+',event)">✕</button>';document.getElementById('piece-'+n).classList.add('has-file');const reader=new FileReader();reader.onload=e=>{annexeFiles[n]={name:fname,data:e.target.result,type:input.files[0].type};};reader.readAsDataURL(input.files[0]);}
 function removeFile(n,e){e.stopPropagation();document.getElementById('file-'+n).value='';document.getElementById('upload-'+n).classList.remove('filled');document.getElementById('fname-'+n).style.display='none';document.getElementById('piece-'+n).classList.remove('has-file');delete annexeFiles[n];}
-function loadFacePhoto(face,input){if(!input.files.length)return;const r=new FileReader();r.onload=e=>{argiShrink(e.target.result,input.files[0].type,d=>{const img=document.getElementById('img-'+face);const prev=document.getElementById('prev-'+face);const box=document.getElementById('face-'+face);img.src=d;img.style.display='block';prev.querySelector('.face-placeholder').style.display='none';box.classList.add('has-photo');});};r.readAsDataURL(input.files[0]);}
+function loadFacePhoto(face, input){
+  if(!input.files.length) return;
+  const f = input.files[0], r = new FileReader();
+  r.onload = e => argiShrink(e.target.result, f.type, d => {
+    afficherFace(face, d);
+    garderPiece('face:' + face, { name: f.name, data: d, type: f.type });
+  });
+  r.readAsDataURL(f);
+}
 function shareVia(canal){showToast('📤 Partage via '+canal+' en cours…');}
 function copyLink(){const inp=document.getElementById('share-link');if(inp){inp.select();}showToast('🔗 Lien copié dans le presse-papier !');}
 function switchCatnatTab(name,el){
@@ -7830,7 +7967,10 @@ function attestationSelected(input){
   actions.style.display = 'block';
   const reader = new FileReader();
   reader.onload = e => {
-    attestationFile = { name: fname, data: e.target.result, type: file.type };
+    argiShrink(e.target.result, file.type, d => {
+      attestationFile = { name: fname, data: d, type: file.type };
+      garderPiece('attestation', attestationFile);
+    });
   };
   reader.readAsDataURL(file);
   showToast('📄 Attestation chargée : ' + fname);
@@ -7842,6 +7982,7 @@ function removeAttestation(e){
   document.getElementById('attestation-fname').style.display = 'none';
   document.getElementById('attestation-actions').style.display = 'none';
   attestationFile = null;
+  oublierPiece('attestation');
   showToast('Attestation supprimée');
 }
 function downloadAttestation(){
@@ -8192,8 +8333,8 @@ function refreshCompletion(){
         } catch(e){}
       }
       const sourceBadge = item.source === 'maison'
-        ? `<span style="font-size:11px;background:#eaf0ff;color:#1a3a6e;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">🏠 Ma Maison</span>`
-        : `<span style="font-size:11px;background:#e8f5e4;color:#2d5a27;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">📋 Parcours</span>`;
+        ? `<span style="font-size:12px;background:#eaf0ff;color:#1a3a6e;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">🏠 Ma Maison</span>`
+        : `<span style="font-size:12px;background:#e8f5e4;color:#2d5a27;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">📋 Parcours</span>`;
 
       let thumbHtml = '';
       if(item.dataUrl && item.dataUrl.startsWith('data:image')){
@@ -8205,14 +8346,14 @@ function refreshCompletion(){
       }
 
       const goToStepBtn = item.stepId
-        ? `<button onclick="goToStep('${item.stepId}')" style="font-size:11.5px;color:#2d5a27;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline;white-space:nowrap;">&#8594; &#201;tape ${item.stepNum}</button>`
+        ? `<button onclick="goToStep('${item.stepId}')" style="font-size:12px;color:#2d5a27;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline;white-space:nowrap;">&#8594; &#201;tape ${item.stepNum}</button>`
         : '';
 
       return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f0ece4;">
         ${thumbHtml}
         <div style="flex:1;min-width:0;">
           <div style="font-size:13px;font-weight:600;color:#2d3a1e;display:flex;align-items:center;flex-wrap:wrap;gap:2px;">${item.label}${sourceBadge}</div>
-          <div style="font-size:11.5px;color:#6a5d4c;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${dateLabel ? ' — ' + dateLabel : ''}</div>
+          <div style="font-size:12px;color:#6a5d4c;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${dateLabel ? ' — ' + dateLabel : ''}</div>
           ${item.stepId ? `<div style="margin-top:3px;">${goToStepBtn}</div>` : ''}
         </div>
       </div>`;
@@ -8235,7 +8376,7 @@ function refreshCompletion(){
           <span style="font-size:14.5px;flex-shrink:0;">⬜</span>
           <div style="flex:1;min-width:0;">
             <div style="font-size:12.5px;font-weight:600;color:#5a6a52;">${p.label}</div>
-            <div style="font-size:11.5px;color:#6a5d4c;margin-top:1px;">Étape ${p.stepNum} — ${p.stepLabel}</div>
+            <div style="font-size:12px;color:#6a5d4c;margin-top:1px;">Étape ${p.stepNum} — ${p.stepLabel}</div>
           </div>
           <span style="font-size:13px;color:#2d5a27;font-weight:700;flex-shrink:0;">›</span>
         </div>
@@ -8483,7 +8624,7 @@ function previewDossierContent(){
         <div style="position:absolute;left:0;top:0;width:${TSB}px;height:100%;background:${VD};"></div>
         <div style="position:absolute;left:${TSB+2}px;top:3px;right:2px;font-size:7px;font-weight:700;color:${VD};line-height:1.1;">${p.label}</div>
       </div>
-      <div id="pthumb-label-${i}" style="font-size:11px;color:${i===0?VD:'#6a5d4c'};font-weight:${i===0?700:400};white-space:nowrap;">${p.label}</div>
+      <div id="pthumb-label-${i}" style="font-size:12px;color:${i===0?VD:'#6a5d4c'};font-weight:${i===0?700:400};white-space:nowrap;">${p.label}</div>
     </div>`).join('');
 
   const indEl = document.getElementById('preview-page-indicator');
@@ -9142,7 +9283,7 @@ function enregistrerConsentement(mode){
     version: RGPD_VERSION,
     mode: mode,
     base_legale: 'consentement art.6.1.a RGPD',
-    finalites: ['profil','commune','parcours','documents','sauvegarde-serveur','statistique-installation']
+    finalites: ['profil','commune','parcours','documents','sauvegarde-serveur','statistique-installation','journal-pannes']
   }));
 }
 function rgpdAccept(){
@@ -9164,7 +9305,7 @@ function rgpdAccept(){
 function rgpdRefuse(){
   const box = document.querySelector('.rgpd-consent-box');
   // Dossier deja commence : un refus ne doit jamais l'effacer sans le dire.
-  if(box && (dossierRempli(dossierLocal()) || localStorage.getItem('argicare-photo-maison'))){
+  if(box && (dossierRempli(dossierLocal()) || photosPresentes())){
     box.innerHTML = `
       <div style="text-align:center;padding:30px 10px;">
         <div style="font-size:32px;margin-bottom:12px;">🔒</div>
@@ -9368,6 +9509,7 @@ async function reinitialiserDonnees(){
     alert('La copie de votre dossier sur nos serveurs n\'a pas pu être supprimée. Rien n\'a été effacé sur cet appareil. Vérifiez votre connexion internet puis réessayez.');
     return;
   }
+  await oublierToutesPieces();
   localStorage.clear();
   location.reload();
 }
@@ -9419,6 +9561,7 @@ window.addEventListener('load', () => {
 
   // ── Affichage immediat du dossier local, puis comparaison avec le serveur ──
   setTimeout(() => { loadDiag(); synchroniser(); }, 300);
+  restaurerPieces();
 
   const savedPhoto = localStorage.getItem('argicare-photo-maison');
   if(savedPhoto){
@@ -9678,10 +9821,8 @@ function diagUpload(uid, input){
   reader.onload = e => {
     argiShrink(e.target.result, file.type, d => {
       diagUploads[uid] = {name: file.name, data: d, type: file.type, uploadedAt: new Date().toISOString()};
-      const preview = document.getElementById('upload-preview-'+uid);
-      const nameEl  = document.getElementById('upload-name-'+uid);
-      if(preview){ preview.style.display='flex'; }
-      if(nameEl)  { nameEl.textContent = file.name; }
+      afficherUpload(uid, file.name);
+      garderPiece('etape:'+uid, diagUploads[uid]);
       saveDiag();
     });
   };
@@ -9689,6 +9830,7 @@ function diagUpload(uid, input){
 }
 function clearUpload(uid){
   delete diagUploads[uid];
+  oublierPiece('etape:'+uid);
   const preview = document.getElementById('upload-preview-'+uid);
   const input   = document.getElementById('upload-input-'+uid);
   if(preview){ preview.style.display='none'; }
