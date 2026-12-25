@@ -129,9 +129,12 @@
   .ref p{color:var(--gris);font-size:16px;margin:8px 0 12px}.ref h4{font:700 18px/1.3 'Manrope',sans-serif;color:var(--vert)}
   .ref a{font-weight:600;font-size:16px}
   .bio{font-size:19px;color:var(--gris);max-width:36em;margin-top:14px}.bio b{color:var(--vert)}
-  .moi{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:center}.moi img{width:100%;height:auto;border-radius:24px}
+  .moi{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:center}.moi img{width:100%;height:auto;border-radius:50%}
   @media(max-width:700px){.moi{grid-template-columns:1fr;gap:22px}.moi img{width:180px}}
   .lk a{display:inline-flex;align-items:center;min-height:48px;margin-top:18px;padding:0 20px;border:1.5px solid var(--vert);border-radius:14px;font-weight:600;text-decoration:none}.lk a:hover{background:#fff}
+  .nuance{margin-top:14px;font-size:16px;line-height:1.5;color:var(--gris);max-width:34em}.nuance a{color:var(--vert);font-weight:600}
+  .savoir{background:#fbf0dc}.savoir .bloc p{margin-top:12px;color:var(--gris);font-size:17px;line-height:1.5}.savoir .bloc b{color:var(--encre);font-weight:600}
+  .bilan{margin-top:26px;font-size:18px;line-height:1.55;max-width:46em;color:var(--encre)}
   /* inscription */
   .final{background:var(--vert);color:#dfe9e6;padding:84px 0}
   .final h2{color:#fff}.final .chapo{color:#c9d8d4;margin-bottom:26px}
@@ -170,6 +173,7 @@
   </div>
 </div>
 <div class="som" id="som" hidden><div class="wrap"><ol>
+  <li><a href="#savoir">À savoir avant de commencer</a></li>
   <li><a href="#probleme">Les difficultés</a></li>
   <li><a href="#solution">Ce qu'apporte ArgiQare</a></li>
   <li><a href="#demo">L'application en images</a></li>
@@ -189,6 +193,7 @@
   <div>
     <p class="chapo">ArgiQare vous accompagne à chaque étape pour vous repérer dans les démarches, organiser vos documents et préparer votre dossier.</p>
     <p class="pour">Pour les particuliers, et pour les communes qui les accompagnent.</p>
+    <p class="nuance">ArgiQare facilite la gestion de votre dossier, sans garantir une prise en charge. <a href="#savoir">À savoir avant de commencer</a></p>
     <p class="hero-act"><a class="btn" href="#demo">Découvrir l'application</a></p>
   </div>
   <div class="hero-img"><img src="ecrans/scene-dossier.webp" width="1200" height="1140" alt="ArgiQare sur un téléphone, à l'onglet Mon Dossier, devant les pages du dossier de synthèse en PDF"></div>
@@ -206,6 +211,16 @@
   </div>
   <p class="cadre">Outil d'organisation et d'information, sans valeur juridique. Il ne remplace pas un professionnel. <a href="#limites">Ce que fait ArgiQare et ses limites</a></p>
 </div></header>
+
+<section class="sec savoir" id="savoir"><div class="wrap">
+  <h2>Une fissure n'est pas toujours prise en charge.</h2>
+  <p class="chapo">Au départ, deux questions restent sans réponse. ArgiQare ne peut pas y répondre à votre place.</p>
+  <div class="deux">
+    <div class="bloc"><h3>Votre commune <span style="white-space:nowrap">sera-t-elle</span> reconnue&nbsp;?</h3><p>Il faut un arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat). Il peut ne jamais être publié, ou ne pas retenir votre commune.</p><p><b>Sans reconnaissance, la garantie catastrophe naturelle ne s'applique pas.</b></p></div>
+    <div class="bloc"><h3>La sécheresse <span style="white-space:nowrap">est-elle</span> en cause&nbsp;?</h3><p>Une fissure peut avoir une autre origine. C'est l'expert missionné par l'assureur qui l'examine.</p><p><b>Même si votre commune est reconnue, il peut conclure que la sécheresse n'est pas la cause déterminante.</b></p></div>
+  </div>
+  <p class="bilan">Votre parcours peut donc s'arrêter à l'étape&nbsp;4, sans reconnaissance, ou après l'expertise. ArgiQare n'influence pas ces décisions&nbsp;: sa synthèse réunit vos réponses, photos et documents, pour gérer votre dossier plus simplement.</p>
+</div></section>
 
 <section class="sec" id="probleme"><div class="wrap">
   <h2>Quand les démarches deviennent compliquées.</h2>
@@ -247,7 +262,7 @@
   <p class="chapo">Choisissez la situation qui vous ressemble. Le parcours de 12 étapes s'ouvre au bon endroit.</p>
   <div class="profils">
     <div><b>Dès l'étape 1</b><h3>Je viens de constater une fissure</h3><p>Je ne sais pas encore si c'est le retrait-gonflement des argiles (RGA). Je constitue mon dossier depuis le début.</p></div>
-    <div><b>À partir de l'étape 4</b><h3>J'ai déclaré mon sinistre</h3><p>J'attends l'arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat) pour ma commune. Je prépare mon dossier pendant ce temps.</p></div>
+    <div><b>À partir de l'étape 4</b><h3>J'ai déclaré mon sinistre</h3><p>J'attends l'arrêté de reconnaissance de catastrophe naturelle (Cat&nbsp;Nat) pour ma commune. Je prépare mon dossier pendant ce temps, sans savoir si elle sera reconnue.</p></div>
     <div><b>À partir de l'étape 10</b><h3>Un expert est missionné</h3><p>L'expertise est en cours ou terminée. Je garde une trace de la visite et de la suite.</p></div>
   </div>
 </div></section>
@@ -297,7 +312,7 @@
     </dl>
   </div>
 
-  <div class="st" id="auteur"><div class="moi"><img src="ecrans/adil-qsiyer.webp" width="480" height="600" loading="lazy" alt="Portrait d'Adil Qsiyer, créateur d'ArgiQare"><div><h3>Qui a créé ArgiQare&nbsp;?</h3>
+  <div class="st" id="auteur"><div class="moi"><img src="ecrans/adil-qsiyer.webp" width="480" height="480" loading="lazy" alt="Portrait d'Adil Qsiyer, créateur d'ArgiQare"><div><h3>Qui a créé ArgiQare&nbsp;?</h3>
     <p class="bio">Je m'appelle <b>Adil Qsiyer</b>. Titulaire d'un master 2 en droit des assurances, j'ai travaillé dans l'assurance, notamment sur le régime des catastrophes naturelles (Cat&nbsp;Nat). J'ai créé ArgiQare à titre indépendant, pour aider chacun à comprendre les démarches et à réunir son dossier.</p>
     <p class="lk"><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p></div></div>
   </div>
