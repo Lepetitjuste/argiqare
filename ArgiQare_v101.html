@@ -1084,13 +1084,14 @@ function updateProgress(){
       const cbs = s.querySelectorAll('.diag-cb');
       let allChecked;
       if(cbs.length === 0){
-        const savedProfilForStep = localStorage.getItem('argicare-profil');
-        allChecked = (savedProfilForStep === '3');
+        allChecked = false;
       } else {
         allChecked = [...cbs].every(c=>c.checked);
       }
-      const wasCompleted = s.classList.contains('completed');
-      s.classList.toggle('completed', allChecked);
+      // Animation de reussite : pilotee par les cases. Badge « Completee » : meme critere que le comptage.
+      const wasCompleted = s.dataset.cases === '1';
+      s.dataset.cases = allChecked ? '1' : '';
+      s.classList.toggle('completed', isStepDone(s));
       if(allChecked && !wasCompleted && cbs.length > 0){
         const titleEl = s.querySelector('.diag-step-title');
         const stepLabel = titleEl ? titleEl.textContent : null;
@@ -1110,7 +1111,7 @@ function updateProgress(){
       // cases pour piloter l'animation de réussite, sans servir de source de vérité.
       const done = (typeof isStepDone==='function') ? isStepDone(s) : allChecked;
       if(done) completedCount++;
-      else if(!nextLabel) nextLabel = ETAPE_LABELS[i] || null;
+      else if(!nextLabel && (i + 1) >= ((PROFIL_CONFIG[localStorage.getItem('argicare-profil')] || {}).startStep || 1)) nextLabel = ETAPE_LABELS[i] || null;
     });
     if(completedCount === 0){
       const savedProfil = localStorage.getItem('argicare-profil');
@@ -1119,15 +1120,13 @@ function updateProgress(){
       const startLabel = ETAPE_LABELS[startNum - 1] || ETAPE_LABELS[0];
       verbal.textContent = 'Commencez par l\'étape ' + startNum + ' — ' + startLabel;
     } else if(completedCount === ETAPE_LABELS.length){
-      verbal.innerHTML = '✅ Parcours complet — ' + pct + '% des cases renseignées. Rendez-vous dans <strong>Mon Dossier</strong> pour générer votre synthèse PDF.';
+      verbal.innerHTML = '✅ Parcours complet. Rendez-vous dans <strong>Mon Dossier</strong> pour générer votre synthèse PDF.';
     } else {
-      verbal.textContent = completedCount + ' étape' + (completedCount>1?'s':'') + ' complétée' + (completedCount>1?'s':'') + ' sur ' + ETAPE_LABELS.length + ' — Prochaine étape : ' + (nextLabel || '');
+      verbal.textContent = completedCount + ' étape' + (completedCount>1?'s':'') + ' complétée' + (completedCount>1?'s':'') + ' sur ' + ETAPE_LABELS.length + (nextLabel ? ' — Prochaine étape : ' + nextLabel : '. Les étapes précédentes restent libres à compléter.');
     }
   } else {
-    const savedProfilFallback = localStorage.getItem('argicare-profil');
     document.querySelectorAll('.diag-step').forEach(s=>{
-      const cbs = s.querySelectorAll('.diag-cb');
-      const ok = cbs.length === 0 ? (savedProfilFallback === '3') : [...cbs].every(c=>c.checked);
+      const ok = isStepDone(s);
       s.classList.toggle('completed', ok);
     });
   }
@@ -2590,7 +2589,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     </section>
     <section class="story-slide" id="story-s2" aria-label="Écran 3 sur 4">
       <div class="story-filigrane" aria-hidden="true">🧭</div>
-      <div class="story-texte"><h2 class="story-title" tabindex="-1">Quelle que soit votre situation</h2><p class="story-body">Le parcours s'adapte à l'endroit où vous en êtes.</p><ul class="story-profils"><li><span class="story-profil-ic" aria-hidden="true">🔍</span><span><b>Je viens de constater une fissure</b>Sa cause n'est pas encore connue.</span></li><li><span class="story-profil-ic" aria-hidden="true">📋</span><span><b>Mon sinistre est déclaré</b>Je prépare mon dossier en attendant.</span></li><li><span class="story-profil-ic" aria-hidden="true">🏗️</span><span><b>Un expert est missionné</b>Je me prépare aux prochaines étapes.</span></li></ul></div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Quelle que soit votre situation</h2><p class="story-body">Le parcours s'adapte à l'endroit où vous en êtes.</p><ul class="story-profils"><li><span class="story-profil-ic" aria-hidden="true">🔍</span><span><b>Je viens de constater une fissure</b>Sa cause n'est pas encore connue.</span></li><li><span class="story-profil-ic" aria-hidden="true">📋</span><span><b>Mon sinistre est déclaré</b>Je prépare mon dossier en attendant.</span></li><li><span class="story-profil-ic" aria-hidden="true">🏗️</span><span><b>Un expert est missionné</b>Sa visite est à venir ou a déjà eu lieu.</span></li></ul></div>
     </section>
     <section class="story-slide" id="story-s3" aria-label="Écran 4 sur 4">
       <div class="story-filigrane" aria-hidden="true">📁</div>
@@ -3424,13 +3423,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <!-- BULLE DE TRANSITION — après "À qui m'adresser ?" -->
       <div id="transition-box" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:4px 0 8px;border-left:3px solid #a05030;">
         <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Étape importante</div>
-        <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:12px;">La suite du parcours est conditionnée à votre <span class="gl" onclick="glOpen('déclaration de sinistre',this)"><strong>déclaration de sinistre</strong></span> auprès de votre assureur ainsi qu'à la <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)"><strong>reconnaissance</strong></span> de votre commune au Journal Officiel en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)"><strong>catastrophe naturelle</strong></span>.<br><br>La suite du parcours vous accompagne dans la préparation de votre dossier et, si une expertise a lieu, dans le suivi de la mission de l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span>.</div>
+        <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:12px;">L'<strong>étape 4</strong> concerne votre <span class="gl" onclick="glOpen('déclaration de sinistre',this)"><strong>déclaration de sinistre</strong></span>.<br>Les <strong>étapes 5 à 9</strong> vous aident à préparer votre dossier, même si votre commune n'est pas encore <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)"><strong>reconnue</strong></span>.<br>Les <strong>étapes 10 à 12</strong> servent uniquement si une expertise a lieu.</div>
         <div style="font-size:13px;font-weight:700;color:#7a3a1a;margin-bottom:8px;">Souhaitez-vous poursuivre le parcours ?</div>
         <div id="transition-buttons" style="display:flex;gap:8px;">
           <button onclick="activerSuiteParcours()" style="flex:1;padding:10px;background:linear-gradient(135deg,#2d5a27,#4a7c3f);color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">✅ Oui, je souhaite poursuivre</button>
           <button onclick="grisserSuiteParcours()" style="flex:1;padding:10px;background:#f0ece4;color:#574a3a;border:1.5px solid #d4c9b5;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">❌ Non, pas pour l'instant</button>
         </div>
-        <div id="transition-msg" style="display:none;margin-top:10px;font-size:13px;color:#574a3a;line-height:1.6;padding:8px 10px;background:rgba(255,255,255,.6);border-radius:8px;">Les étapes suivantes sont désactivées. Revenez lorsque votre commune aura été reconnue et que vous aurez déclaré votre sinistre.</div>
+        <div id="transition-msg" style="display:none;margin-top:10px;font-size:13px;color:#574a3a;line-height:1.6;padding:8px 10px;background:rgba(255,255,255,.6);border-radius:8px;">Les étapes suivantes sont en pause. Vous pouvez les reprendre quand vous voulez.</div>
       </div>
 
       <!-- ÉTAPE 5 — DÉCLARATION DE SINISTRE -->
@@ -3470,7 +3469,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div class="tri-item" id="tri-step5new-1">
             <div class="tri-item-header">
-              <div class="tri-label">📮 J'ai déclaré mon sinistre à mon assureur dans les 30 jours suivant la publication de l'arrêté</div>
+              <div class="tri-label">📮 J'ai déclaré mon sinistre à mon assureur</div>
               <div class="tri-btns">
                 <button class="tri-btn yes" onclick="triSelect('step5new',1,'yes')"><span class="tri-btn-icon">✓</span><span class="tri-btn-lbl">Oui</span></button>
                 <button class="tri-btn no"  onclick="triSelect('step5new',1,'no')"><span class="tri-btn-icon">—</span><span class="tri-btn-lbl">Non / N·A</span></button>
@@ -3983,7 +3982,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-icon">📌</div>
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Si un expert est désigné pour votre dossier</div>
-          <div class="diag-transition-bubble-text">À partir de cette étape, vous préparez les éléments que l'expert mandaté par votre assureur va examiner. Photos, factures et documents techniques peuvent être réunis ici pour les retrouver facilement le jour de la visite.</div>
+          <div class="diag-transition-bubble-text">L'étape 10 sert à suivre l'expertise : avant, pendant et après la visite. Les photos et les documents à réunir se trouvent aux étapes 8 et 9.</div>
         </div>
       </div>
       <div class="diag-step" id="step-11b">
@@ -4007,6 +4006,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </button>
           <div class="substep-body" id="substep-expertise-avant">
           <div class="diag-step-intro">Après la déclaration, l'attente peut sembler longue — c'est normal de vouloir que les choses avancent. Votre assureur dispose d'<strong>1 mois</strong> pour ordonner une éventuelle expertise.</div>
+          <div style="background:#f0f7ec;border-left:3px solid #c9a23a;border-radius:10px;padding:11px 12px;margin-top:8px;">
+            <div style="font-size:13px;color:#4a5a3a;line-height:1.5;margin-bottom:9px;">La visite n'a pas encore eu lieu ? Deux étapes vous aident à la préparer.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" onclick="goToStep('step-9b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 8<br>Décrire les désordres</button><button type="button" onclick="goToStep('step-10b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 9<br>Réunir les documents</button></div>
+          </div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
             <span style="font-size:14.5px;flex-shrink:0;">⚖️</span>
             <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Rôle de l'expert, droits de l'assuré et déroulement de la mission dans l'onglet <strong>Je m'informe</strong>.</span>
@@ -4221,7 +4224,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
         <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Étape importante — Après le rapport de l'expert</div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
-          Les étapes suivantes interviennent <strong>après la fin des opérations d'expertise</strong> et le <strong>dépôt du rapport final</strong> par l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span> mandaté par votre assureur.
+          Les étapes suivantes interviennent <strong>après la fin des opérations d'expertise</strong> et le <strong>dépôt du rapport final</strong> par l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span> mandaté par votre assureur. Ce rapport décrit ses constats, son analyse des causes et son évaluation des réparations.
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
@@ -4289,13 +4292,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
 
       <!-- ÉTAPE 12 — TRAVAUX DE RÉPARATION -->
-      <div class="diag-transition-bubble">
-        <div class="diag-transition-bubble-icon">📌</div>
-        <div class="diag-transition-bubble-body">
-          <div class="diag-transition-bubble-title">Étape importante — Après le rapport de l'expert</div>
-          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Il décrit les constats de l'expert, son analyse des causes et son évaluation des réparations. Il peut conclure que le RGA est la cause déterminante, ou non. L'assureur s'appuie sur ce rapport pour la suite donnée au dossier. Le Code des assurances prévoit que l'assuré peut recourir à une contre-expertise. ArgiQare ne se prononce pas sur l'intérêt de cette démarche dans un dossier donné.</div>
-        </div>
-      </div>
       <div class="diag-step" id="step-14b">
         <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-14b')" style="cursor:pointer;">
           <div class="diag-step-num">12</div>
@@ -4516,7 +4512,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="profil-card-content">
               <span class="profil-card-pill">À partir de l'étape 4</span>
               <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
-              <div class="profil-card-sub">Ma commune n'est pas encore reconnue et la cause n'est pas établie. Je prépare mon dossier en attendant.</div>
+              <div class="profil-card-sub">La cause n'est pas établie et ma commune peut être en attente de reconnaissance. Je prépare mon dossier.</div>
             </div>
           </button>
 
@@ -4525,7 +4521,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="profil-card-content">
               <span class="profil-card-pill">À partir de l'étape 10</span>
               <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
-              <div class="profil-card-sub">L'expertise est prévue, en cours ou terminée. Elle peut conclure que le RGA est en cause, ou non.</div>
+              <div class="profil-card-sub">La visite est à venir ou a déjà eu lieu. L'expertise peut conclure que le RGA est en cause, ou non.</div>
             </div>
           </button>
 
@@ -6479,7 +6475,7 @@ function goToStep(stepId){
     const el = document.getElementById(stepId);
     if(el){
       if(!el.classList.contains('open')) toggleDiagStep(stepId);
-      setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+      setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'start'}), 200);
     }
   }, 350);
 }
@@ -6493,12 +6489,12 @@ const PROFIL_CONFIG = {
   2: { grises:[], infoSteps:[1,2,3], actives:[5,6,7,8,9,10,11,13,14], startStep:4,
        icon:'📋', label:'Profil 2 — J\'attends l\'arrêté Cat Nat', barClass:'p2',
        title:'Je viens de déclarer mon sinistre à mon assureur et/ou j\'attends la publication de l\'arrêté Cat Nat',
-       sub:'Ma commune n\'est pas encore reconnue et la cause n\'est pas établie. Je prépare mon dossier en attendant.',
+       sub:'La cause n\'est pas établie et ma commune peut être en attente de reconnaissance. Je prépare mon dossier.',
        pill:'📍 À partir de l\'étape 4' },
   3: { grises:[], infoSteps:[1,2,3,5,6,7,8,9,10], actives:[11,13,14], startStep:10,
        icon:'🏗️', label:'Profil 3 — Expert missionné', barClass:'p3',
        title:'Un expert est missionné pour mon dossier',
-       sub:'L\'expertise est prévue, en cours ou terminée. Elle peut conclure que le RGA est en cause, ou non.',
+       sub:'La visite est à venir ou a déjà eu lieu. L\'expertise peut conclure que le RGA est en cause, ou non.',
        pill:'📍 À partir de l\'étape 10' },
 };
 let _currentProfil = null;
@@ -6967,7 +6963,7 @@ function selectProfil(n, opts){
         return titleEl ? titleEl.textContent : null;
       }).filter(Boolean);
       document.getElementById('profil-info-banner-text').textContent =
-        'Pour un dossier encore plus complet, vous pouvez aussi renseigner : ' + labels.join(', ') + '. Ces étapes restent entièrement libres à compléter, à tout moment.';
+        n === 3 ? 'Si la visite n\'a pas encore eu lieu, les étapes 8 et 9 aident à la préparer. Les étapes 1 à 9 restent libres à compléter, à tout moment.' : 'Pour un dossier encore plus complet, vous pouvez aussi renseigner : ' + labels.join(', ') + '. Ces étapes restent entièrement libres à compléter, à tout moment.';
       infoBanner.style.display = 'block';
     } else {
       infoBanner.style.display = 'none';
@@ -7009,7 +7005,9 @@ function isStepDone(stepEl){
   if(triItems.length) return [...triItems].every(it => it.querySelector('.tri-btn.active'));
   const cbs = stepEl.querySelectorAll('.diag-cb');
   if(cbs.length) return [...cbs].every(c=>c.checked);
-  return true;
+  // Etape sans question (les travaux) : elle suit l'etat de l'etape precedente, au lieu d'etre complete d'office
+  const toutes = [...document.querySelectorAll('#screen-diag .diag-step')], i = toutes.indexOf(stepEl);
+  return i > 0 ? isStepDone(toutes[i-1]) : false;
 }
 
 // ── Verrouillage progressif : recalcule quels steps sont accessibles ──
@@ -10976,11 +10974,10 @@ function resumeMaison(){
 function resumeDiagnostic(){
   const steps = document.querySelectorAll('#screen-diag .diag-step');
   let targetStep = null, targetLabel = null;
+  const depart = (PROFIL_CONFIG[localStorage.getItem('argicare-profil')] || {}).startStep || 1;
   steps.forEach((s, i) => {
     if(targetStep) return;
-    const cbs = s.querySelectorAll('.diag-cb');
-    const allChecked = cbs.length > 0 && [...cbs].every(c => c.checked);
-    if(!allChecked){
+    if((i + 1) >= depart && !isStepDone(s)){
       targetStep = s;
       targetLabel = (typeof ETAPE_LABELS !== 'undefined' && ETAPE_LABELS[i]) || null;
     }
