@@ -8599,6 +8599,7 @@ function refreshCompletion(){
         label:'📸 Photo du bien (Ma Maison)',
         name: photoName,
         uploadedAt: photoDate,
+        priseLe: localStorage.getItem('argicare-photo-maison-prise'),
         source: 'maison',
         icon:'🏠'
       });
@@ -8608,6 +8609,7 @@ function refreshCompletion(){
         label:'🗺️ Plan de ma maison',
         name: planFile.name || 'Plan',
         uploadedAt: planFile.uploadedAt,
+        priseLe: planFile.priseLe,
         source: 'maison',
         icon:'🏠'
       });
@@ -8622,6 +8624,7 @@ function refreshCompletion(){
         label: p.label,
         name: (diagUploads[p.uid]||{}).name || 'Document',
         uploadedAt: (diagUploads[p.uid]||{}).uploadedAt,
+        priseLe: (diagUploads[p.uid]||{}).priseLe,
         dataUrl: (diagUploads[p.uid]||{}).data || null,
         source: 'parcours',
         stepId: p.stepId,
@@ -8635,21 +8638,17 @@ function refreshCompletion(){
       if(item.uploadedAt){
         try {
           const d = new Date(item.uploadedAt);
-          dateLabel = d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+          dateLabel = 'Ajouté le ' + d.toLocaleDateString('fr-FR');
         } catch(e){}
       }
+      // La date de prise de vue n'est connue que si la photo a ete faite depuis l'app (voir dateSiCamera).
+      if(item.priseLe) dateLabel = 'Photo prise le ' + dateLisible(item.priseLe);
       const sourceBadge = item.source === 'maison'
         ? `<span style="font-size:12px;background:#eaf0ff;color:#1a3a6e;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">🏠 Ma Maison</span>`
         : `<span style="font-size:12px;background:#e8f5e4;color:#2d5a27;border-radius:4px;padding:1px 5px;font-weight:700;margin-left:4px;">📋 Parcours</span>`;
 
-      let thumbHtml = '';
-      if(item.dataUrl && item.dataUrl.startsWith('data:image')){
-        thumbHtml = `<img src="${item.dataUrl}" style="width:40px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid #e0d8cc;" alt="">`;
-      } else {
-        const iconMap = {'photo':'📸','plan':'🗺️','document':'📄','rapport':'📄','étude':'🪨','proposition':'💶','travaux':'🏗️','courrier':'✉️','déclaration':'📮','arrêté':'📋'};
-        const iconKey = Object.keys(iconMap).find(k => item.label.toLowerCase().includes(k)) || 'document';
-        thumbHtml = `<div style="width:40px;height:40px;border-radius:6px;background:#f5f8f4;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid #e0d8cc;">${iconMap[iconKey]}</div>`;
-      }
+      // Un seul symbole pour tous les documents, photos comprises
+      const thumbHtml = '<div aria-hidden="true" style="width:40px;height:40px;border-radius:6px;background:#f5f8f4;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid #e0d8cc;">📄</div>';
 
       const goToStepBtn = item.stepId
         ? `<button onclick="goToStep('${item.stepId}')" style="font-size:12px;color:#2d5a27;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:underline;white-space:nowrap;">&#8594; &#201;tape ${item.stepNum}</button>`
@@ -8659,7 +8658,8 @@ function refreshCompletion(){
         ${thumbHtml}
         <div style="flex:1;min-width:0;">
           <div style="font-size:13px;font-weight:600;color:#2d3a1e;display:flex;align-items:center;flex-wrap:wrap;gap:2px;">${item.label}${sourceBadge}</div>
-          <div style="font-size:12px;color:#6a5d4c;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${dateLabel ? ' — ' + dateLabel : ''}</div>
+          <div style="font-size:12px;color:#6a5d4c;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</div>
+          ${dateLabel ? `<div style="font-size:12px;color:#6a5d4c;margin-top:2px;">${dateLabel}</div>` : ''}
           ${item.stepId ? `<div style="margin-top:3px;">${goToStepBtn}</div>` : ''}
         </div>
       </div>`;
