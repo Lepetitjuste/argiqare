@@ -329,19 +329,146 @@ footer .leg:last-child{hyphens:none}.g1 p,.g2 h3+p{text-align:left}
 .nav-g{display:flex;align-items:center;min-width:0}
 @media(max-width:1000px){.nav-g .brand{margin-left:12px;padding-left:13px;border-left:1.5px solid #b9cbc1}}
 @media(max-width:359px){.nav{gap:8px}.nav-g .brand{font-size:24px;margin-left:9px;padding-left:10px}.nav .btn{padding:0 12px;font-size:14px}}
+
+/* grands titres centres, textes justifies (derniere ligne centree) */
+main h1,main h2,.grille h3,.fin h3,.cas h3,.phrase p,.final h2{text-align:center}
+.fin-1 h2,.grille h3,.fin h3{margin-left:auto;margin-right:auto}
+main p,main dd,.demo-gl p,.g1 p,.g2 h3+p,.acte-prix .acte-t p,.acte-prix dd,.roles dd,.faq details p{text-align:justify;text-align-last:center;hyphens:auto;-webkit-hyphens:auto}
+.phrase p,.sig,.ou,.petit,.g3 p,.sortie-msg,.qui p:has(>a:only-child){text-align:center;hyphens:manual}
+@media(max-width:860px){
+  .mur-t .chapo,.acte p,.cas p,.grille p,.roles .chapo,.reste .chapo,.fin p,.sur-moi p,#pros .chapo,.final .chapo,.demo-gl p{font-size:15.5px}
+  .roles dd{font-size:14px;line-height:1.45}.fin-1 p,.fin-1 .bilan,.fin-2 p,.fin-3 p{font-size:15px}
+}
+.g3 a{white-space:nowrap}
+.demo-gl p{text-align:center;hyphens:manual}
+@media(max-width:860px){.roles dl{grid-template-columns:1fr}.roles dl>div{padding:18px 20px 20px}.roles dd{font-size:15px}}
+/* grand titre sur deux lignes */
+.mur-t h1 span.lg{display:block;white-space:nowrap}
+.mur-t h1{font-size:clamp(30px,3.6vw,46px)}
+@media(max-width:860px){.mur-t h1{font-size:min(7.4vw,44px)}}
+/* premier ecran : le telephone tient entier, les onglets en bas */
+.mur .mobile3{aspect-ratio:auto;align-self:stretch;margin:36px 0}
+.mur .mobile3 .ec img.ong{top:auto;height:auto;object-fit:initial}
+@media(max-width:860px){.mur .mobile3{flex:1 1 0;min-height:170px;margin:0 auto 14px;align-self:center}}
+/* premier ecran : le bandeau de l'application en grand */
+.mur .ec .une{position:absolute;inset:0 0 16% 0;display:grid;place-items:center;background:#527e63;border-radius:0 0 50% 50%/0 0 9% 9%}
+.mur .ec .une .brand{font-size:clamp(58px,17vw,82px);color:#e3ebe4}.mur .ec .une .brand b{color:#d9b654}
+/* premier ecran sans telephone, en attendant l'animation */
+.mur .mur-f{height:auto;min-height:0;max-height:none}
+.mur .mur-f .scene-g{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;height:auto;min-height:min(64svh,560px);max-width:720px;padding:48px 20px}
+.mur .mur-t{text-align:center}.mur .mur-t .act{justify-content:center}.mur .mur-t .chapo{margin-left:auto;margin-right:auto}
+/* arrivee : les deux questions, puis argiQare, puis la phrase (bouton visible tout de suite) */
+.mur .une-marque{margin:18px 0 0;text-align:center}.mur .une-marque .brand{font-size:clamp(52px,15vw,66px)}
+.mur .mur-t h1 span.lg.deb{white-space:normal;font-size:clamp(25px,7vw,40px);line-height:1.22;margin:0 auto;max-width:18em;text-wrap:balance}
+.anime .mur h1 .lg.deb{animation:monte .6s ease-out .2s both}
+.anime .mur .une-marque{animation:marque .65s cubic-bezier(.3,1.5,.5,1) 1.5s both}
+.anime .mur .mur-t .chapo{animation:monte .55s ease-out 2s both}
+@keyframes marque{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.anime .mur h1 .lg,.anime .mur .une-marque,.anime .mur .mur-t .chapo{animation:none}}
+.mur .nc{white-space:nowrap}
+/* texte plus long : taille reduite, centre */
+.phrase p{font-size:clamp(22px,3.4vw,38px);line-height:1.34;text-align:center;text-wrap:pretty}
+/* lexique et PDF integres au carrousel */
+.carrou .acte .demo-gl{background:#fff;color:#22332b;border-radius:18px;padding:14px 18px;margin:0 auto 16px;max-width:340px;width:calc(100% - 32px);box-sizing:border-box;text-align:center}
+.carrou .acte .demo-gl p{margin:0;font-size:16px;line-height:1.5;color:#22332b;text-align:center}
+.carrou .acte .demo-gl #def{margin-top:10px}
+.carrou .acte .pdf-v{display:flex;justify-content:center;width:100%}
+.carrou .acte .pdf-v img{width:100%;max-width:440px;height:auto;border-radius:20px}
+.reste .grille{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}.reste .grille .g3{grid-column:1/-1}
+.carrou .acte .demo-gl{height:auto;min-height:0;margin-top:16px}
+/* lexique sans ecran : bloc centre ; espace entre l'application et la suite */
+.carrou .acte:has(.demo-gl){align-self:stretch;display:flex;flex-direction:column;justify-content:center;grid-template-columns:1fr}
+.carrou .acte:has(.demo-gl) .acte-t{margin:0 auto;text-align:center}
+.carrou .acte .demo-gl{margin-top:28px}
+#histoire{margin-bottom:40px}
+/* barre du haut : argiQare au centre quand le menu est replie ; menu recentre sur grand ecran */
+.som-b~.brand{transition:none}
+@media(min-width:900px){.nav .nav-d{min-width:104px}}
+@media(max-width:1000px){nav .nav{position:relative}nav .nav-g{position:static}
+nav .nav-g .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:0;border-left:0}}
+/* profils sans ecran : le panneau suit la hauteur du texte */
+.profils .prof-f,.profils .piste,.profils .cas{height:auto!important;min-height:0!important}
+.profils .cas{grid-template-columns:1fr;grid-template-rows:auto}
+.profils .cas-t{margin:0 auto;max-width:620px;text-align:center}
+.profils .prof-f{padding-bottom:28px}
+@media(min-width:900px){.profils .points-p{position:static!important;transform:none!important;margin:18px auto 0;justify-content:center}}
+/* onglets de profil : mise en avant et animation a la selection ; fleches sous le texte */
+.profils .onglets{padding-top:6px;padding-bottom:12px;overflow:visible}
+.profils .onglets button{position:relative;border:1.5px solid #cbdcd2;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .25s,color .25s,box-shadow .35s}
+.profils .onglets button b{display:block}
+.profils .onglets button[aria-current="true"]{transform:translateY(-5px) scale(1.06);box-shadow:0 12px 22px rgba(31,77,58,.28);border-color:#1f4d3a;z-index:1;animation:choisi .5s cubic-bezier(.3,1.6,.5,1)}
+.profils .onglets button::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;background:#1f4d3a;border-radius:0 0 4px 0;transform:translate(-50%,-6px) rotate(45deg);opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.profils .onglets button[aria-current="true"]::after{opacity:1;transform:translate(-50%,0) rotate(45deg)}
+.profils .onglets button:active{transform:scale(.96)}
+@keyframes choisi{0%{transform:none}55%{transform:translateY(-9px) scale(1.09)}100%{transform:translateY(-5px) scale(1.06)}}
+.profils .points-p{margin-top:18px!important}
+@media(prefers-reduced-motion:reduce){.profils .onglets button,.profils .onglets button::after{transition:none;animation:none!important}}
+/* acteurs : meme carrousel que les profils, onglets ronds avec leur icone ; air avant la photo */
+.profils.acteurs .chapo{margin:12px auto 0;padding:0 18px;max-width:560px;text-align:center}
+.profils.acteurs .onglets{gap:7px;padding-left:6px;padding-right:6px;margin-top:20px}
+.profils.acteurs .onglets button{flex:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.profils.acteurs .onglets button[aria-current="true"]{background:#1f4d3a;color:#fff}
+.profils.acteurs .onglets svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.profils.acteurs .cas h3{margin-top:4px}
+.profils.acteurs .cas h3 .brand{font-size:1.35em}
+@media(max-width:360px){.profils.acteurs .onglets{gap:4px}.profils.acteurs .onglets button{width:40px;height:40px;min-height:40px}}
+html:not(.anime) .profils.acteurs .cas{padding-bottom:28px}
+.qui{margin-top:48px}
+/* cartes profils et acteurs resserrees */
+.profils .cas-t{min-height:0!important;padding-top:4px!important}
+.profils .cas{padding-bottom:0}
+.profils .points-p{margin-top:10px!important}
+.profils .prof-f{padding-bottom:18px}
+.profils.acteurs .onglets{margin-top:14px}
+/* titre dans la carte qui englobe le carrousel des fonctionnalites */
+.carrou .chapeau{flex:none;margin:0;padding:22px 20px 16px;text-align:center;color:#fff;font:700 clamp(21px,5.6vw,32px)/1.3 Manrope,sans-serif;text-wrap:balance;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:6px}
+.carrou .chapeau .brand{display:block;font-size:1.5em;color:#fff}.carrou .chapeau .brand b{color:#d9ab4a}
+.anime .carrou#histoire .panneau{height:calc((100svh - 80px)*.95 + 96px);max-height:860px;min-height:660px}
+/* page des textes de 2025 dans le carrousel */
+.carrou .acte-textes{display:flex;flex-direction:column;justify-content:center;align-self:stretch}
+.carrou .acte-textes .acte-t{margin:0 auto;max-width:560px;text-align:center}
+.carrou .acte-textes a{color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.carrou .acte-textes .nv{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-weight:600;color:#fff}
+
+/* FAQ : une seule liste deroulante, fermee par defaut */
+.faq details.faq-menu{max-width:720px;margin:24px auto 0;border:1px solid var(--trait);border-radius:18px;background:#fff;overflow:hidden}
+.faq .faq-menu>summary{min-height:60px;padding:0 20px;font-weight:700;font-size:17px;cursor:pointer}
+.faq .faq-menu[open]>summary{border-bottom:1px solid var(--trait)}
+.faq-liste{padding:0 20px}
+.faq .faq-liste details:last-child{border-bottom:0}
+.faq-liste details:not([open])>summary::after{content:"+"}
+
+/* carte des fonctionnalites : meme ton clair que les autres cartes */
+.scene .scene-f{background:#e3eee7;color:#3d4f46}
+.scene .carrou .chapeau,.scene .chapeau,.scene .scene-f .acte h2,.scene .acte-prix dt,.scene .acte-textes a,.scene .acte-textes .nv{color:#1f4d3c}
+.scene .scene-f .acte p,.scene .acte-prix dd{color:#3d4f46}
+.scene .chapeau{border-bottom-color:#c6d8ce}
+.scene .acte-prix dl>div,.scene .acte-textes .nv{border-top-color:#c6d8ce}
+.scene .acte-prix dl>div:first-child{border:0}
+.scene .points i{background:#9ab3a7}
+.scene .points [aria-current="true"] i{background:#1f4d3c}
+.scene .points .fl{background:#fff;color:#1f4d3c}
+.scene .points .fl svg{stroke:#1f4d3c}
+
+/* memes tailles de titres d'une carte a l'autre : titre de carte, puis titre de page */
+.scene .scene-f .chapeau{font:750 clamp(28px,3.9vw,50px)/1.15 Manrope,sans-serif;letter-spacing:-.032em}
+.scene .scene-f .acte h2{font-size:clamp(25px,2.9vw,37px);font-weight:700;letter-spacing:-.018em;line-height:1.15}
+.scene .scene-f .acte-prix dl>div:first-child dt{font-size:clamp(25px,2.9vw,37px)}
+/* presentation de l auteur en italique */
+.qui p:not(:has(a)){font-style:italic}
 </style>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
 <nav aria-label="Navigation principale"><div class="wrap nav">
   <div class="nav-g"><button type="button" class="som-b" id="som-b" aria-expanded="false" aria-controls="som" aria-label="Menu"><span aria-hidden="true"></span></button><a class="brand" href="#haut" aria-label="argiQare, haut de page">argi<b>Q</b>are</a></div>
-  <div class="nav-links"><a href="#histoire">L'application</a><a href="#situation">Votre situation</a><a href="#fin">À savoir</a><a href="#faq">FAQ</a><a href="#auteur">Qui suis-je</a></div>
-  <div class="nav-d"><a class="btn" href="#prevenir">Me prévenir</a></div>
+  <div class="nav-links"><a href="#situation">Votre situation</a><a href="#histoire">L'application</a><a href="#faq">FAQ</a><a href="#auteur">Qui suis-je</a></div>
+  <div class="nav-d" aria-hidden="true"></div>
 </div>
 <div class="som" id="som" hidden><div class="wrap"><ol>
-  <li><a href="#histoire">L'application</a></li>
   <li><a href="#situation">Votre situation</a></li>
-  <li><a href="#fin">À savoir</a></li>
+  <li><a href="#histoire">L'application</a></li>
   <li><a href="#faq">FAQ</a></li>
   <li><a href="#auteur">Qui suis-je</a></li>
   <li><a href="#roles">Le rôle de chacun</a></li>
@@ -350,65 +477,49 @@ footer .leg:last-child{hyphens:none}.g1 p,.g2 h3+p{text-align:left}
 <main id="contenu">
 
 <header class="mur" id="haut"><div class="mur-f panneau"><div class="scene-g">
-  <div class="mur-t"><h1>Un outil administratif, pas&nbsp;à&nbsp;pas.</h1>
-    <p class="chapo">argi­Qare vous aide à orga­ni­ser votre dos­sier, du constat d'une fis­sure à l'éven­tuel mis­sion­ne­ment d'un pro­fes­sion­nel. Lui seul peut en éta­blir la cause.</p>
+  <div class="mur-t"><h1><span class="lg deb">Vous pensez avoir un sinistre lié au <span class="nc">retrait-gonflement</span> des argiles&nbsp;?</span></h1>
+    <p class="une-marque" aria-hidden="true"><span class="brand">argi<b>Q</b>are</span></p>
+    <p class="chapo">L'outil des­tiné aux pro­prié­taires de mai­sons indi­vi­duelles, qui vous accom­pagne dans le suivi de votre dos­sier, selon votre situa­tion.</p>
     <p class="act"><a class="btn" href="#prevenir">Me pré­ve­nir à la sortie</a><a class="btn clair" href="#histoire">Voir com­ment</a></p>
-    <p class="petit">Sortie prévue à l'été&nbsp;2027 sur Android et iPhone.</p>
-    <ul class="bientot"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg><span>Bientôt sur<b>Android</b></span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg><span>Bientôt sur<b>iPhone</b></span></li></ul></div>
-  <div class="mobile3"><div class="ec"><img src="ecrans/r-choix.webp" width="760" height="1645" fetchpriority="high" alt="L'application propose trois situations : je viens de constater une fissure, j'ai déclaré mon sinistre, un expert est missionné"><div class="ouvre" aria-hidden="true"><span class="brand">argi<b>Q</b>are</span></div></div></div>
+    <p class="petit">Sortie prévue au pre­mier tri­mestre&nbsp;2027 sur Android et iPhone.</p></div>
+  
 </div></div></header>
-
-<section class="phrase"><p><span>Sécheresse,</span> <span>travaux,</span> <span>âge</span> <span>de</span> <span>la</span> <span>maison&nbsp;:</span> <span>une</span> <span>fissure</span> <span>peut</span> <span>avoir</span> <span>bien</span> <span>des</span> <span>causes.</span> <span>argiQare</span> <span>ne</span> <span>dit</span> <span>pas</span> <span>laquelle&nbsp;:</span> <span>il</span> <span>vous</span> <span>aide</span> <span>à</span> <span>tenir</span> <span>votre</span> <span>dossier</span> <span>à</span> <span>jour,</span> <span>une</span> <span>question</span> <span>à</span> <span>la</span> <span>fois.</span></p></section>
-
-<section class="scene carrou" id="histoire" aria-label="L'application en six moments"><div class="scene-f panneau">
-  <div class="points" role="group" aria-label="Les six moments"><button type="button" class="fl" data-pas="-1" aria-label="Écran précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><button type="button" aria-label="Moment 1 sur 6"><i></i></button><button type="button" aria-label="Moment 2 sur 6"><i></i></button><button type="button" aria-label="Moment 3 sur 6"><i></i></button><button type="button" aria-label="Moment 4 sur 6"><i></i></button><button type="button" aria-label="Moment 5 sur 6"><i></i></button><button type="button" aria-label="Moment 6 sur 6"><i></i></button><button type="button" class="fl" data-pas="1" aria-label="Écran suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
-  <div class="piste" style="--n:6"><article class="acte"><div class="acte-t"><h2>Vous notez ce que vous voyez.</h2><p>Des ques­tions simples, une par une. Vous vous arrê­tez et vous repre­nez quand vous voulez.</p></div><div class="tel"><img src="ecrans/r-noter.webp" width="760" height="1644" alt="Vous notez ce que vous voyez."></div></article><article class="acte"><div class="acte-t"><h2>Vous comprenez les mots.</h2><p>Un mot tech­nique vous arrête&nbsp;? Vous le tou­chez, sa défi­ni­tion s'affiche.</p></div><div class="tel"><img src="ecrans/r-mots.webp" width="760" height="1644" alt="Vous comprenez les mots."></div></article><article class="acte"><div class="acte-t"><h2>Vos photos et vos papiers sont rangés.</h2><p>Chaque docu­ment est classé avec sa date et l'étape où vous l'avez ajouté.</p></div><div class="tel"><img src="ecrans/r-photos.webp" width="760" height="1644" alt="Vos photos et vos papiers sont rangés."></div></article><article class="acte"><div class="acte-t"><h2>Vous préparez un éventuel rendez-vous.</h2><p>Si un expert vient voir votre maison, une liste à cocher vous aide à pré­pa­rer sa visite.</p></div><div class="tel"><img src="ecrans/r-visite.webp" width="760" height="1644" alt="Vous préparez un éventuel rendez-vous."></div></article><article class="acte"><div class="acte-t"><h2>Vous créez votre synthèse.</h2><p>Un seul bouton réunit tout dans un PDF. Vous choi­sis­sez à qui l'envoyer.</p></div><div class="tel"><img src="ecrans/r-dossier.webp" width="760" height="1644" alt="Vous créez votre synthèse."></div></article><article class="acte acte-prix"><div class="acte-t"><h2>Et maintenant, <br>parlons&nbsp;peu, parlons&nbsp;prix.</h2><p>Voici ce qui est prévu à ce jour.</p></div><dl>
-    <div><dt>Un petit prix</dt><dd>L'appli­ca­tion sera payante. Son prix sera annoncé avant la sortie.</dd></div>
-    <div><dt>Été 2027</dt><dd>La sortie prévue, peut-être avant, sous réserve de vali­da­tion par Google Play et l'App&nbsp;Store.</dd></div>
-  </dl></article></div>
-</div></section>
 
 <section class="profils carrou" id="situation"><div class="prof-f panneau">
   <div class="prof-t"><h2>Et vous, où en êtes-vous&nbsp;?</h2>
     <div class="onglets" role="group" aria-label="Votre situation"><button type="button" aria-current="true"><b>Profil 1</b> Je viens de voir une fissure</button><button type="button" aria-current="false"><b>Profil 2</b> J'ai prévenu mon assureur</button><button type="button" aria-current="false"><b>Profil 3</b> Un expert est missionné</button></div></div>
+  <div class="piste" style="--n:3"><article class="cas"><div class="cas-t"><h3>À ce stade, on parle simplement d'une fissure dont la cause n'est pas encore connue.</h3><p>Sécheresse, tra­vaux, fuite d'eau, âge de la maison&nbsp;: tout reste pos­sible. Vous obser­vez, vous datez, vous prenez des photos. Dire d'où viennent les fis­sures revient à un pro­fes­sion­nel.</p></div></article><article class="cas"><div class="cas-t"><h3>Votre assureur parle maintenant de sinistre.</h3><p>C'est le terme d'assu­rance pour les dom­mages que vous avez décla­rés. Il ne dit rien de la cause, de la venue d'un expert ni de la prise en charge. Vous suivez l'avan­ce­ment et vous réunis­sez les pièces utiles.</p></div></article><article class="cas"><div class="cas-t"><h3>L'expertise cherche d'où viennent les fissures.</h3><p>L'expert, mis­sionné par votre assu­reur, peut conclure que le retrait-gon­fle­ment des argiles (RGA) est en cause, ou qu'il ne l'est pas. Vous pré­pa­rez sa visite, vos photos et vos ques­tions, puis vous notez ce qui a été dit.</p></div></article></div>
   <div class="points points-p" role="group" aria-label="Les trois situations"><button type="button" class="fl" data-pas="-1" aria-label="Écran précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><button type="button" aria-label="Situation 1 sur 3"><i></i></button><button type="button" aria-label="Situation 2 sur 3"><i></i></button><button type="button" aria-label="Situation 3 sur 3"><i></i></button><button type="button" class="fl" data-pas="1" aria-label="Écran suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
-  <div class="piste" style="--n:3"><article class="cas"><div class="cas-t"><h3>À ce stade, on parle simplement d'une fissure dont la cause n'est pas encore connue.</h3><p>Sécheresse, tra­vaux, fuite d'eau, âge de la maison&nbsp;: tout reste pos­sible. Vous obser­vez, vous datez, vous prenez des photos. Dire d'où viennent les fis­sures revient à un pro­fes­sion­nel.</p><p class="ou">L'appli­ca­tion s'ouvre à l'étape 1.</p></div><div class="tel"><img src="ecrans/r-profil1.webp" width="760" height="1645" loading="lazy" alt="Tableau de bord de l’application pour cette situation"></div></article><article class="cas"><div class="cas-t"><h3>Votre assureur parle maintenant de sinistre.</h3><p>C'est le terme d'assu­rance pour les dom­mages que vous avez décla­rés. Il ne dit rien de la cause, de la venue d'un expert ni de la prise en charge. Vous suivez l'avan­ce­ment et vous réunis­sez les pièces utiles.</p><p class="ou">L'appli­ca­tion s'ouvre à l'étape 4.</p></div><div class="tel"><img src="ecrans/r-profil2.webp" width="760" height="1645" loading="lazy" alt="Tableau de bord de l’application pour cette situation"></div></article><article class="cas"><div class="cas-t"><h3>L'expertise cherche d'où viennent les fissures.</h3><p>L'expert, mis­sionné par votre assu­reur, peut conclure que le retrait-gon­fle­ment des argiles (RGA) est en cause, ou qu'il ne l'est pas. Vous pré­pa­rez sa visite, vos photos et vos ques­tions, puis vous notez ce qui a été dit.</p><p class="ou">L'appli­ca­tion s'ouvre à l'étape 10.</p></div><div class="tel"><img src="ecrans/r-profil3.webp" width="760" height="1645" loading="lazy" alt="Tableau de bord de l’application pour cette situation"></div></article></div>
 </div></section>
 
-<section class="fin" id="fin"><div class="wrap fin-g">
- <div class="fin-col">
-  <div class="fin-1"><h2>La fin de l'histoire, personne ne peut vous la promettre.</h2>
-    <p>Une fis­sure n'est pas tou­jours liée à la séche­resse, et elle n'entraîne pas tou­jours la venue d'un expert. S'il vient, il peut conclure que la séche­resse n'est pas en cause.</p><p>Et une séche­resse n'est pas tou­jours recon­nue par un arrêté de recon­nais­sance de catas­trophe natu­relle (Cat&nbsp;Nat).</p>
-    <p class="bilan">argi­Qare n'influence pas ces déci­sions. Il vous aide à garder un dos­sier clair, quelle que soit la suite.</p></div>
-  <div class="fin-3" id="textes"><h3>Construite sur les textes de janvier 2025</h3><p>Les étapes et la liste des pièces suivent les deux arrê­tés du 24 jan­vier 2025 sur l'exper­tise des dom­mages liés au retrait-gon­fle­ment des argiles (RGA)&nbsp;: <a href="https://aida.ineris.fr/sites/aida/files/2025-02/a20250124_Annexe_1.pdf" target="_blank" rel="noopener">le modèle de rap­port</a> et <a href="https://aida.ineris.fr/node/43708" target="_blank" rel="noopener">les pièces à trans­mettre</a>. L'appli­ca­tion n'est ni vali­dée ni approu­vée par l'admi­nis­tra­tion.</p></div>
- </div><div class="fin-col">
-  <div class="fin-2 rv"><h3>D'abord, la cause</h3><p>La séche­resse est une ori­gine pos­sible parmi d'autres. Seul un pro­fes­sion­nel peut éta­blir ce lien, ou l'écar­ter.</p><p><b>Voir une fis­sure ne suffit pas pour parler de sinistre séche­resse.</b></p></div>
-  <div class="fin-2 rv"><h3>Ensuite, la reconnaissance</h3><p>Il faut un arrêté qui recon­naisse votre com­mune, pour la bonne période. Il peut ne pas la rete­nir, ou ne jamais être publié.</p><p><b>Sans lui, la garan­tie catas­trophe natu­relle ne s'applique pas.</b> Et même avec lui, l'expert de l'assu­reur peut écar­ter la séche­resse.</p></div>
- </div>
+
+
+<section class="scene carrou" id="histoire" aria-label="L'application en sept moments"><div class="scene-f panneau">
+  <p class="chapeau">Bénéficiez d'un outil admi­nis­tra­tif de&nbsp;poche</p>
+  <div class="points" role="group" aria-label="Les sept moments"><button type="button" class="fl" data-pas="-1" aria-label="Écran précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><button type="button" aria-label="Moment 1 sur 7"><i></i></button><button type="button" aria-label="Moment 2 sur 7"><i></i></button><button type="button" aria-label="Moment 3 sur 7"><i></i></button><button type="button" aria-label="Moment 4 sur 7"><i></i></button><button type="button" aria-label="Moment 5 sur 7"><i></i></button><button type="button" aria-label="Moment 6 sur 7"><i></i></button><button type="button" aria-label="Moment 7 sur 7"><i></i></button><button type="button" class="fl" data-pas="1" aria-label="Écran suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+  <div class="piste" style="--n:6"><article class="acte"><div class="acte-t"><h2>Un suivi pas à pas.</h2><p>Des ques­tions simples, une par une. Vous vous arrê­tez et vous repre­nez quand vous voulez.</p></div><div class="tel"><img src="ecrans/r-noter.webp" width="760" height="1644" alt="Un suivi pas à pas."></div></article><article class="acte"><div class="acte-t"><h2>Un lexique interactif.</h2><p>Un mot tech­nique vous arrête&nbsp;? Touchez-le, sa défi­ni­tion s'affiche.</p><div class="demo-gl"><p>L'assu­reur peut envoyer un <button type="button" id="mot" aria-expanded="false" aria-controls="def">expert</button> voir votre maison.</p><p id="def" hidden>Pro­fes­sion­nel que l'assu­reur peut man­da­ter pour éva­luer les dom­mages. Il peut conclure que la séche­resse est en cause, ou non.</p></div></div></article><article class="acte"><div class="acte-t"><h2>Vos photos et documents classés.</h2><p>Chaque docu­ment est classé avec sa date et l'étape où vous l'avez ajouté.</p></div><div class="tel"><img src="ecrans/r-photos.webp" width="760" height="1644" alt="Vos photos et documents classés."></div></article><article class="acte"><div class="acte-t"><h2>Une liste pour une éventuelle visite.</h2><p>Si un expert vient voir votre maison, une liste à cocher vous aide à pré­pa­rer sa visite.</p></div><div class="tel"><img src="ecrans/r-visite.webp" width="760" height="1644" alt="Une liste pour une éventuelle visite."></div></article><article class="acte"><div class="acte-t"><h2>Une synthèse en PDF.</h2><p>Un seul bouton réunit tout dans un PDF, prêt à envoyer à qui vous voulez.</p></div><div class="pdf-v"><img src="ecrans/scene-pdf.webp" width="1200" height="1416" alt="L'onglet Mon Dossier sur un téléphone, devant deux pages de la synthèse PDF"></div></article><article class="acte acte-textes" id="textes"><div class="acte-t"><h2>Construite sur les textes de 2025.</h2><p>Les étapes et la liste des pièces suivent les deux arrê­tés du 24 jan­vier 2025 sur l'exper­tise des dom­mages liés au retrait-gon­fle­ment des argiles (RGA)&nbsp;: <a href="https://aida.ineris.fr/sites/aida/files/2025-02/a20250124_Annexe_1.pdf" target="_blank" rel="noopener">le modèle de rap­port</a> et <a href="https://aida.ineris.fr/node/43708" target="_blank" rel="noopener">les pièces à trans­mettre</a>.</p><p class="nv">L'appli­ca­tion n'est ni vali­dée ni approu­vée par l'admi­nis­tra­tion.</p></div></article><article class="acte acte-prix"><div class="acte-t"><h2>Un petit prix, <br>le même pour tous.</h2><p>Voici ce qui est prévu à ce jour.</p></div><dl>
+    <div><dt>Accessible</dt><dd>L'appli­ca­tion sera payante, à prix fixe, quel que soit votre profil. Le mon­tant sera annoncé avant la sortie.</dd></div>
+    <div><dt>1er trimestre 2027</dt><dd>La sortie prévue, sous réserve de vali­da­tion par Google Play et l'App&nbsp;Store.</dd></div>
+  </dl></article></div>
 </div></section>
 
-<section class="roles" id="roles"><div class="wrap">
-  <h2>À chacun son rôle.</h2>
-  <p class="chapo">Plu­sieurs acteurs peuvent inter­ve­nir avant de savoir si la fis­sure est liée à la séche­resse.</p>
-  <dl><div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4.500l8.500 7M6 9.800V19.500h12V9.800M10 19.500v-5h4v5"/></svg>Vous</dt><dd>Vous consta­tez les fis­sures, vous pré­ve­nez votre assu­reur et vous gardez vos docu­ments.</dd></div><div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5.500 20v-8.500M18.500 20v-8.500M9.800 20v-8.500M14.200 20v-8.500M3.500 11.500h17L12 5.500ZM12 5.500V2.500h3.200v1.700H12"/></svg>Votre commune</dt><dd>La mairie demande à l'État la recon­nais­sance de l'état de catas­trophe natu­relle.</dd></div><div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h8l4 4V20.500H6ZM14 3.500v4h4M9 11.500h6M9 14.500h6M9 17.500h3"/></svg>L'État</dt><dd>Il recon­naît ou non la com­mune, par un arrêté publié au Journal offi­ciel.</dd></div><div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 5.500v6c0 4.500-3 7.500-7 9.500-4-2-7-5-7-9.500v-6ZM9 12l2.200 2.200L15.200 10"/></svg>Votre assureur</dt><dd>Il étudie votre décla­ra­tion. Il peut mis­sion­ner un expert, mais ce n'est pas sys­té­ma­tique.</dd></div><div class="rv"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5.500 5.500M10.800 6.800l-1.600 2.700 2.300 1.500-1.700 3"/></svg>L'expert</dt><dd>S'il est mis­sionné, il exa­mine les fis­sures. Il peut conclure que la séche­resse en est la cause déter­mi­nante, ou non.</dd></div><div class="rv moi-aussi"><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg><span class=brand>argi<b>Q</b>are</span></dt><dd>L'appli­ca­tion vous aide à suivre ces étapes. Elle n'inter­vient dans aucune déci­sion.</dd></div></dl>
+<section class="profils acteurs carrou" id="roles"><div class="prof-f panneau">
+  <div class="prof-t"><h2>À chacun son rôle.</h2>
+    <p class="chapo">Plu­sieurs acteurs peuvent inter­ve­nir avant de savoir si la fis­sure est liée à la séche­resse.</p>
+    <div class="onglets" role="group" aria-label="Les acteurs"><button type="button" aria-label="Vous" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4.500l8.500 7M6 9.800V19.500h12V9.800M10 19.500v-5h4v5"/></svg></button><button type="button" aria-label="Votre commune" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5.500 20v-8.500M18.500 20v-8.500M9.800 20v-8.500M14.200 20v-8.500M3.500 11.500h17L12 5.500ZM12 5.500V2.500h3.200v1.700H12"/></svg></button><button type="button" aria-label="L'État" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h8l4 4V20.500H6ZM14 3.500v4h4M9 11.500h6M9 14.500h6M9 17.500h3"/></svg></button><button type="button" aria-label="Votre assureur" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 5.500v6c0 4.500-3 7.500-7 9.500-4-2-7-5-7-9.500v-6ZM9 12l2.200 2.200L15.200 10"/></svg></button><button type="button" aria-label="L'expert" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5.500 5.500M10.800 6.800l-1.600 2.700 2.300 1.500-1.700 3"/></svg></button><button type="button" aria-label="argiQare" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></svg></button></div></div>
+  <div class="piste" style="--n:6"><article class="cas"><div class="cas-t"><h3>Vous</h3><p>Vous consta­tez les fis­sures, vous pré­ve­nez votre assu­reur et vous gardez vos docu­ments.</p></div></article><article class="cas"><div class="cas-t"><h3>Votre commune</h3><p>La mairie demande à l'État la recon­nais­sance de l'état de catas­trophe natu­relle.</p></div></article><article class="cas"><div class="cas-t"><h3>L'État</h3><p>Il recon­naît ou non la com­mune, par un arrêté publié au Journal offi­ciel.</p></div></article><article class="cas"><div class="cas-t"><h3>Votre assureur</h3><p>Il étudie votre décla­ra­tion. Il peut mis­sion­ner un expert, mais ce n'est pas sys­té­ma­tique.</p></div></article><article class="cas"><div class="cas-t"><h3>L'expert</h3><p>S'il est mis­sionné, il exa­mine les fis­sures. Il peut conclure que la séche­resse en est la cause déter­mi­nante, ou non.</p></div></article><article class="cas"><div class="cas-t"><h3><span class=brand>argi<b>Q</b>are</span></h3><p>L'appli­ca­tion vous aide à suivre ces étapes. Elle n'inter­vient dans aucune déci­sion.</p></div></article></div>
+  <div class="points points-p" role="group" aria-label="Les six rôles"><button type="button" class="fl" data-pas="-1" aria-label="Rôle précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><button type="button" aria-label="Rôle 1 sur 6"><i></i></button><button type="button" aria-label="Rôle 2 sur 6"><i></i></button><button type="button" aria-label="Rôle 3 sur 6"><i></i></button><button type="button" aria-label="Rôle 4 sur 6"><i></i></button><button type="button" aria-label="Rôle 5 sur 6"><i></i></button><button type="button" aria-label="Rôle 6 sur 6"><i></i></button><button type="button" class="fl" data-pas="1" aria-label="Rôle suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
 </div></section>
 
-<section class="reste" id="dossier"><div class="wrap">
-  <h2>Ce qui reste, c'est un dossier clair.</h2>
-  <p class="chapo">Vos infor­ma­tions, vos photos et vos papiers, au même endroit.</p>
-  <div class="grille">
-    <div class="g1 rv"><h3>Une synthèse PDF</h3><p>Prête à envoyer, à qui vous voulez.</p><img src="ecrans/scene-pdf.webp" width="1200" height="1416" loading="lazy" alt="L'onglet Mon Dossier sur un téléphone, devant deux pages de la synthèse PDF"></div>
-    <div class="g2 rv"><h3>Un «&nbsp;glossaire interactif&nbsp;»</h3><p>Touchez le mot sou­li­gné.</p>
-      <div class="demo-gl"><p>L'assu­reur peut envoyer un <button type="button" id="mot" aria-expanded="false" aria-controls="def">expert</button> voir votre maison.</p><p id="def" hidden>Pro­fes­sion­nel que l'assu­reur peut man­da­ter pour éva­luer les dom­mages. Il peut conclure que la séche­resse est en cause, ou non.</p></div></div>
-    <div class="g3 rv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Vos photos et vos papiers restent sur votre appareil</h3><p>argi­Qare ne les reçoit jamais. <a href="confidentialite.html">Vos don­nées</a></p></div>
-  </div>
-</div></section>
+
 
 
 <section class="qui" id="auteur"><div class="wrap">
   <img src="ecrans/adil-qsiyer.webp" width="480" height="480" alt="Portrait d'Adil Qsiyer, créateur d'argiQare">
   <h2>Qui suis-je&nbsp;?</h2>
-  <p>Je m'appelle <b>Adil Qsiyer</b>. Titu­laire d'un master 2 en droit des assu­rances, j'ai tra­vaillé dans l'assu­rance, notam­ment sur le régime des catas­trophes natu­relles (Cat Nat). J'ai créé argi­Qare à titre indé­pen­dant, pour aider chacun à com­prendre les démarches et à réunir son dos­sier.</p>
+  <p>Je m'appelle <b>Adil Qsiyer</b>. Titu­laire d'un master 2 en droit des assu­rances, j'ai acquis dans l'assu­rance une expé­rience de ter­rain, en entre­prise et au niveau ins­ti­tu­tion­nel, notam­ment sur le régime des catas­trophes natu­relles (Cat Nat).</p>
+  <p>Mon constat est simple&nbsp;: face aux délais sou­vent longs de la recon­nais­sance et d'un éven­tuel mis­sion­ne­ment d'expert, les assu­rés se sentent sou­vent perdus. La charge admi­nis­tra­tive d'un tel dos­sier peut aussi les décou­ra­ger.</p>
+  <p>J'ai iden­ti­fié ce besoin, notam­ment avec l'accé­lé­ra­tion, ces der­nières années, de la publi­ca­tion de textes sur le retrait-gon­fle­ment des argiles. J'ai donc créé argi­Qare, à titre indé­pen­dant, pour aider chacun à com­prendre les démarches et à réunir son dos­sier.</p>
   <p><a href="https://www.linkedin.com/in/adilqsiyer" target="_blank" rel="noopener me">Voir mon profil LinkedIn</a></p>
 </div></section>
 
@@ -419,12 +530,12 @@ footer .leg:last-child{hyphens:none}.g1 p,.g2 h3+p{text-align:left}
 
 <section class="sec gris" id="faq"><div class="wrap faq">
   <h2>Questions fréquentes</h2>
-  <div><details><summary>À qui s'adresse argiQare&nbsp;?</summary><p>Aux pro­prié­taires de mai­sons indi­vi­duelles qui découvrent des fis­sures, même sans en connaître la cause, qu'ils aient pré­venu leur assu­reur ou non. Les com­munes et les cour­tiers peuvent aussi orien­ter leurs habi­tants ou leurs clients vers l'appli­ca­tion.</p></details><details><summary>argiQare trouve-t-il l'origine des fissures&nbsp;?</summary><p>Non. C'est un outil admi­nis­tra­tif et péda­go­gique. Il ne réa­lise pas de diag­nos­tic tech­nique et ne rem­place pas l'inter­ven­tion d'un pro­fes­sion­nel.</p></details><details><summary>Un expert va-t-il forcément venir&nbsp;?</summary><p>Non, le mis­sion­ne­ment d'un expert reste éven­tuel. Et lorsqu'un expert vient, il peut conclure que les fis­sures ne sont pas liées au retrait-gon­fle­ment des argiles (RGA).</p></details><details><summary>Et si ma fissure n'est pas liée à la sécheresse&nbsp;?</summary><p>Les étapes liées à la catas­trophe natu­relle (Cat&nbsp;Nat) ne s'appliquent alors plus, mais votre contrat peut pré­voir d'autres garan­ties. Votre dos­sier reste utile&nbsp;: il garde la trace de vos photos, de vos dates et de vos docu­ments. De nou­velles fis­sures peuvent appa­raître plus tard, ou reve­nir après des répa­ra­tions&nbsp;: on parle par­fois de sinistre de seconde géné­ra­tion. Pour les dom­mages de séche­resse recon­nus Cat&nbsp;Nat, le délai pour agir envers son assu­reur est en prin­cipe de cinq&nbsp;ans, contre deux&nbsp;ans pour les autres sinistres (article L.&nbsp;114-1 du code des assu­rances).</p></details><details><summary>Mes réparations seront-elles prises en charge&nbsp;?</summary><p>argi­Qare ne peut pas le savoir et ne le garan­tit pas. Cela dépend de la recon­nais­sance de votre com­mune, puis des conclu­sions de l'exper­tise. <a href="#fin">Lire les deux condi­tions</a></p></details><details><summary>L'application remplace-t-elle mon assureur ou un expert&nbsp;?</summary><p>Non. Elle vous aide à orga­ni­ser vos infor­ma­tions et à pré­pa­rer vos démarches. Votre assu­reur gère le contrat. L'expert, s'il est mis­sionné, exa­mine les fis­sures.</p></details><details><summary>Puis-je conserver mes documents dans l'application&nbsp;?</summary><p>Oui. Vos photos et docu­ments res­tent sur votre appa­reil&nbsp;: ils ne vous suivent pas sur un autre télé­phone. Vos réponses, elles, vous suivent.</p></details><details id=donnees><summary>Où vont mes données&nbsp;?</summary><p>Vos photos et docu­ments ne quittent pas votre appa­reil. Vos réponses sont sau­ve­gar­dées dans l'Union euro­péenne. Personne ne reçoit votre dos­sier, sauf si vous l'envoyez vous-même. <a href="confidentialite.html">Lire la poli­tique de confi­den­tia­lité</a></p></details><details><summary>Puis-je partager mon dossier&nbsp;?</summary><p>Oui. L'appli­ca­tion crée une syn­thèse PDF. Vous choi­sis­sez quand et avec qui la par­ta­ger.</p></details><details><summary>Comment accéder à argiQare&nbsp;?</summary><p>La sortie est prévue à l'été&nbsp;2027 sur Android et iPhone. <a href="#prevenir">Laissez votre e-mail</a> pour être pré­venu ce jour-là.</p></details></div>
+  <details class="faq-menu"><summary>Choisissez une question</summary><div class="faq-liste"><details name="faq"><summary>À qui s'adresse argiQare&nbsp;?</summary><p>Aux pro­prié­taires de mai­sons indi­vi­duelles qui découvrent des fis­sures, même sans en connaître la cause, qu'ils aient pré­venu leur assu­reur ou non. Les com­munes et les cour­tiers peuvent aussi orien­ter leurs habi­tants ou leurs clients vers l'appli­ca­tion.</p></details><details name="faq"><summary>argiQare trouve-t-il l'origine des fissures&nbsp;?</summary><p>Non. C'est un outil admi­nis­tra­tif et péda­go­gique. Il ne réa­lise pas de diag­nos­tic tech­nique et ne rem­place pas l'inter­ven­tion d'un pro­fes­sion­nel.</p></details><details name="faq"><summary>Une fissure suffit-elle pour parler de sinistre sécheresse&nbsp;?</summary><p>Non. La séche­resse est une ori­gine pos­sible parmi d'autres. Seul un pro­fes­sion­nel peut éta­blir ce lien, ou l'écar­ter.</p></details><details name="faq"><summary>Un expert va-t-il forcément venir&nbsp;?</summary><p>Non, le mis­sion­ne­ment d'un expert reste éven­tuel. Et lorsqu'un expert vient, il peut conclure que les fis­sures ne sont pas liées au retrait-gon­fle­ment des argiles (RGA).</p></details><details name="faq"><summary>Et si ma fissure n'est pas liée à la sécheresse&nbsp;?</summary><p>Les étapes liées à la catas­trophe natu­relle (Cat&nbsp;Nat) ne s'appliquent alors plus, mais votre contrat peut pré­voir d'autres garan­ties. Votre dos­sier reste utile&nbsp;: il garde la trace de vos photos, de vos dates et de vos docu­ments. De nou­velles fis­sures peuvent appa­raître plus tard, ou reve­nir après des répa­ra­tions&nbsp;: on parle par­fois de sinistre de seconde géné­ra­tion. Pour les dom­mages de séche­resse recon­nus Cat&nbsp;Nat, le délai pour agir envers son assu­reur est en prin­cipe de cinq&nbsp;ans, contre deux&nbsp;ans pour les autres sinistres (article L.&nbsp;114-1 du code des assu­rances).</p></details><details name="faq"><summary>Mes réparations seront-elles prises en charge&nbsp;?</summary><p>Personne ne peut le pro­mettre. Pour la garan­tie catas­trophe natu­relle, un arrêté doit recon­naître votre com­mune pour la bonne période&nbsp;: il peut ne pas la rete­nir, ou ne jamais être publié. Sans lui, cette garan­tie ne s'applique pas. Et même avec lui, un expert, s'il est mis­sionné, peut écar­ter la séche­resse. argi­Qare n'influence pas ces déci­sions.</p></details><details name="faq"><summary>L'application remplace-t-elle mon assureur ou un expert&nbsp;?</summary><p>Non. Elle vous aide à orga­ni­ser vos infor­ma­tions et à pré­pa­rer vos démarches. Votre assu­reur gère le contrat. L'expert, s'il est mis­sionné, exa­mine les fis­sures.</p></details><details name="faq"><summary>Puis-je conserver mes documents dans l'application&nbsp;?</summary><p>Oui. Vos photos et docu­ments res­tent sur votre appa­reil&nbsp;: ils ne vous suivent pas sur un autre télé­phone. Vos réponses, elles, vous suivent.</p></details><details name="faq" id=donnees><summary>Où vont mes données&nbsp;?</summary><p>Vos photos et docu­ments ne quittent pas votre appa­reil. Vos réponses sont sau­ve­gar­dées dans l'Union euro­péenne. Personne ne reçoit votre dos­sier, sauf si vous l'envoyez vous-même. <a href="confidentialite.html">Lire la poli­tique de confi­den­tia­lité</a></p></details><details name="faq"><summary>Puis-je partager mon dossier&nbsp;?</summary><p>Oui. L'appli­ca­tion crée une syn­thèse PDF. Vous choi­sis­sez quand et avec qui la par­ta­ger.</p></details><details name="faq"><summary>Comment accéder à argiQare&nbsp;?</summary><p>La sortie est prévue au pre­mier tri­mestre&nbsp;2027 sur Android et iPhone. <a href="#prevenir">Laissez votre e-mail</a> pour être pré­venu ce jour-là.</p></details></div></details>
 </div></section>
 
 <section class="final" id="prevenir"><div class="wrap">
   <div><h2>Et si vous avanciez plus sereinement&nbsp;?</h2>
-  <p class="chapo">argi­Qare sort à l'été&nbsp;2027. Vous rece­vrez un mes­sage ce jour-là.</p></div>
+  <p class="chapo">Sortie prévue au pre­mier tri­mestre&nbsp;2027. Vous rece­vrez un mes­sage ce jour-là.</p></div>
   <div class="sortie" id="sortie">
     <form novalidate>
       <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="Votre e-mail" aria-label="Votre adresse e-mail" aria-describedby="info-bas">
@@ -542,7 +653,7 @@ footer .leg:last-child{hyphens:none}.g1 p,.g2 h3+p{text-align:left}
     document.documentElement.classList.add('anime');
     var $$=function(s,e){return [].slice.call((e||document).querySelectorAll(s))},phr=document.querySelector('.phrase'),mots=$$('.phrase span'),prevu=false;
     // Meme fondu, mot par mot, sur tous les titres de partie (ceux du carrousel glissent deja avec leur ecran).
-    var titres=$$('h2').filter(function(h){return !h.closest('.acte')&&!h.children.length;}).map(function(h){
+    var titres=$$('h2,.chapeau').filter(function(h){return !h.closest('.acte')&&!h.children.length;}).map(function(h){
       var l=h.textContent.split(' ');h.textContent='';
       return {h:h,m:l.map(function(t,i){if(i)h.appendChild(document.createTextNode(' '));var s=document.createElement('span');s.className='mot';s.textContent=t;h.appendChild(s);return s;})};
     });
@@ -579,8 +690,8 @@ footer .leg:last-child{hyphens:none}.g1 p,.g2 h3+p{text-align:left}
     var barre=document.createElement('div');barre.className='barre';barre.setAttribute('aria-hidden','true');barre.appendChild(document.createElement('i'));document.body.appendChild(barre);
     function rendre(){
       prevu=false;
-      var r=phr.getBoundingClientRect(),q=(innerHeight*.82-r.top)/(r.height*.72);
-      mots.forEach(function(m,i){m.classList.toggle('vu',q>i/mots.length);});
+      if(phr){var r=phr.getBoundingClientRect(),q=(innerHeight*.82-r.top)/(r.height*.72);
+      mots.forEach(function(m,i){m.classList.toggle('vu',q>i/mots.length);});}
       var fin=scrollY+innerHeight>document.documentElement.scrollHeight-40;
       titres.forEach(function(t){var q=fin?2:(innerHeight*.88-t.h.getBoundingClientRect().top)/(innerHeight*.36);t.m.forEach(function(m,i){m.classList.toggle('vu',q>(i+.5)/t.m.length);});});
 var H=document.documentElement.scrollHeight,B=barre.clientHeight,h=Math.max(36,B*innerHeight/H);barre.firstChild.style.height=h+'px';barre.firstChild.style.transform='translateY('+(B-h)*Math.min(1,scrollY/Math.max(1,H-innerHeight))+'px)';
@@ -590,6 +701,9 @@ var H=document.documentElement.scrollHeight,B=barre.clientHeight,h=Math.max(36,B
   })();
   // Glossaire : on touche le mot, la definition s'ouvre
   (function(){var m=document.getElementById('mot'),d=document.getElementById('def');m.addEventListener('click',function(){d.hidden=!d.hidden;m.setAttribute('aria-expanded',!d.hidden);});})();
+
+// un lien direct vers une question ouvre aussi la liste qui la contient
+(function(){var q=location.hash&&document.getElementById(location.hash.slice(1)),l=q&&q.closest('.faq-menu');if(l){l.open=true;q.scrollIntoView();}})();
 </script>
 </body>
 </html>
