@@ -315,6 +315,7 @@ function _retourInterne(){
   const fenetres = [
     ['choix-dossier', () => {}],
     ['choix-fichier', fermerChoixFichier],
+    ['synthese-prete', fermerSynthese],
     ['reinit-overlay', () => document.getElementById('reinit-overlay').remove()],
     ['gl-bubble', glClose],
     ['tuto-invite', () => document.querySelector('#tuto-invite button:not([data-t])').click()],
@@ -2019,6 +2020,16 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     .choix-fichier h2{margin:0 0 4px;font-size:17px;font-weight:800;color:#1a2a0e;text-align:center;}
     .choix-fichier button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 18px;background:#fff;border:1.5px solid #b5d9af;border-radius:14px;font:inherit;font-size:16px;font-weight:700;color:#2d5a27;text-align:left;cursor:pointer;}
     .choix-fichier button span{font-size:22px;line-height:1;}
+    .synthese-prete > div{max-height:88%;overflow-y:auto;overscroll-behavior:contain;}
+    .synthese-prete p{margin:0 0 4px;font-size:15px;line-height:1.45;color:#3a4a3a;text-align:center;}
+    .synthese-prete .alerte{background:#FEF0EC;border-left:4px solid #C04030;border-radius:10px;padding:10px 12px;color:#8A2A20;text-align:left;}
+    .synthese-prete button{justify-content:center;}
+    .synthese-prete .fort{background:#2d5a27;border-color:#2d5a27;color:#fff;}
+    .synthese-prete h3{margin:8px 0 0;font-size:15px;font-weight:800;color:#1a2a0e;}
+    .synthese-prete ul{list-style:none;margin:0;padding:0;}
+    .synthese-prete li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e6e0d4;}
+    .synthese-prete li span{font-size:13px;color:#6a5d4c;min-width:0;}.synthese-prete li b{display:block;font-size:14.5px;color:#2d3a1e;}
+    .synthese-prete li button{width:auto;min-height:44px;padding:0 14px;font-size:14px;flex-shrink:0;}
     .choix-fichier .annuler{justify-content:center;min-height:48px;background:none;border:none;color:#574a3a;font-weight:600;}
     .tuto-invite > div{width:100%;box-sizing:border-box;background:#FAF8F4;border-radius:28px 28px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;}
     .tuto-invite h2{margin:0 0 8px;font-size:23px;line-height:1.2;font-weight:800;color:#1a2a0e;text-wrap:balance;}
@@ -4414,6 +4425,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <!-- DOCUMENTS JOINTS AU PDF + SUGGESTIONS -->
       <div style="background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
         <div style="font-size:14.5px;font-weight:700;color:#2d5a27;margin-bottom:4px;display:flex;align-items:center;gap:6px;">📎 Documents joints au PDF</div>
+        <div style="font-size:12.5px;color:#6a5d4c;line-height:1.45;">Vos photos et vos documents sont ajoutés à la synthèse.</div>
         <div id="dossier-joints-list" style="margin-top:8px;"></div>
 
         <div id="dossier-suggestions-sep" style="display:none;height:1px;background:#eee7d8;margin:14px 0 12px;"></div>
@@ -7983,11 +7995,133 @@ function _savePdfBlob(blob, filename, standalone){
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 }
+// ── Documents PDF joints : leurs pages sont ajoutees a la fin de la synthese ──
+// Tout se passe sur le telephone, rien n'est envoye. Les photos sont deja dans la synthese.
+const SYNTHESE_LOURDE = 15 * 1048576; // au-dela, beaucoup de messageries refusent la piece jointe
+function estPdf(f){ return !!(f && f.data && (f.type === 'application/pdf' || /^data:application\/pdf/i.test(f.data) || /\.pdf$/i.test(f.name || ''))); }
+function documentsPdf(){
+  return [...Object.values(diagFiles), ...Object.values(diagUploads), attestationFile, planFile, planFile2].filter(estPdf);
+}
+function octetsDe(dataUrl){
+  const b = atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), t = new Uint8Array(b.length);
+  for(let i = 0; i < b.length; i++) t[i] = b.charCodeAt(i);
+  return t;
+}
+function tailleLisible(n){ return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + '\u00a0Ko' : (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + '\u00a0Mo'; }
+let _pdfLib = null;
+function chargerPdfLib(){
+  if(window.PDFLib) return Promise.resolve();
+  if(!_pdfLib) _pdfLib = new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = 'pdf-lib.min.js';
+    s.onload = ok; s.onerror = () => { _pdfLib = null; s.remove(); ko(new Error('pdf-lib')); };
+    document.head.appendChild(s);
+  });
+  return _pdfLib;
+}
+let _syntheseN = 0;
+async function preparerSynthese(){
+  const n = ++_syntheseN, vivant = () => n === _syntheseN;
+  fenetreSynthese('<h2 id="synthese-titre">Préparation de votre synthèse…</h2><p>Vos documents sont ajoutés à la fin. Gardez cet écran ouvert.</p>');
+  await new Promise(ok => setTimeout(ok, 60)); // laisse la fenetre s'afficher
+  try {
+    const prep = new Map();
+    let lib = true;
+    try { await chargerPdfLib(); } catch(e){ lib = false; }
+    for(const f of documentsPdf()){
+      if(!vivant()) return;
+      const p = { taille: Math.round((f.data.length - f.data.indexOf(',')) * .75) };
+      if(!lib) p.raison = 'connexion nécessaire';
+      else try {
+        p.doc = await PDFLib.PDFDocument.load(octetsDe(f.data), { updateMetadata: false });
+        p.pages = p.doc.getPageCount();
+      } catch(e){ p.raison = /encrypt/i.test(e && e.message || '') ? 'document protégé' : 'document illisible'; }
+      prep.set(f, p);
+    }
+    if(!vivant()) return;
+    const tout = await assemblerSynthese(prep);
+    if(vivant()) syntheseTerminee(prep, tout);
+  } catch(e){
+    console.warn('Synthese', e);
+    if(vivant()) fenetreSynthese('<h2 id="synthese-titre">La synthèse n\'a pas pu être créée</h2><p>Vos données sont intactes. Fermez cette fenêtre, puis réessayez.</p><button type="button" class="annuler" data-s="fermer">Fermer</button>');
+  }
+}
+async function assemblerSynthese(prep){
+  const s = generatePDF({ prep: prep }), dedans = s.renvois.filter(v => v.debut);
+  if(!dedans.length) return { blob: new Blob([s.octets], { type: 'application/pdf' }), renvois: s.renvois };
+  const d = await PDFLib.PDFDocument.load(s.octets, { updateMetadata: false });
+  for(const v of dedans){
+    try { (await d.copyPages(v.p.doc, v.p.doc.getPageIndices())).forEach(p => d.addPage(p)); }
+    catch(e){ // document abime : on recommence sans lui
+      v.p.pages = 0; v.p.raison = 'document illisible';
+      return assemblerSynthese(prep);
+    }
+  }
+  // La ligne de l'annexe mene au document quand on la touche
+  const mm = 72 / 25.4;
+  dedans.forEach(v => {
+    const p = d.getPage(v.page - 1);
+    p.node.addAnnot(d.context.register(d.context.obj({ Type: 'Annot', Subtype: 'Link', Border: [0, 0, 0],
+      Rect: [24 * mm, (297 - v.y - 6) * mm, 186 * mm, (297 - v.y + 5) * mm], Dest: [d.getPage(v.debut - 1).ref, 'Fit'] })));
+  });
+  return { blob: new Blob([await d.save()], { type: 'application/pdf' }), renvois: s.renvois, pages: s.pages };
+}
+function fenetreSynthese(html){
+  let o = document.getElementById('synthese-prete');
+  if(!o){
+    o = document.createElement('div'); o.id = 'synthese-prete'; o.className = 'choix-fichier synthese-prete';
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'synthese-titre');
+    ['touchstart','touchmove','touchend'].forEach(t => o.addEventListener(t, e => e.stopPropagation(), {passive:true}));
+    document.querySelector('.phone').appendChild(o);
+  }
+  o.innerHTML = '<div aria-live="polite">' + html + '</div>';
+  const b = o.querySelector('button'); if(b) b.focus({ preventScroll: true });
+  return o;
+}
+function fermerSynthese(){ _syntheseN++; const o = document.getElementById('synthese-prete'); if(o) o.remove(); }
+function syntheseTerminee(prep, tout){
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dedans = tout.renvois.filter(v => v.debut), dehors = tout.renvois.filter(v => !v.debut);
+  const lourd = tout.blob.size > SYNTHESE_LOURDE && dedans.length > 0;
+  const partage = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] })); } catch(e){ return false; } })();
+  const remettre = (blob, nom) => {
+    if(!partage){ _savePdfBlob(blob, nom, _isStandaloneMode()); return; }
+    navigator.share({ files: [new File([blob], nom, { type: 'application/pdf' })], title: nom })
+      .catch(e => { if(!e || e.name !== 'AbortError') _savePdfBlob(blob, nom, _isStandaloneMode()); });
+  };
+  const verbe = partage ? 'Envoyer' : 'Télécharger';
+  const lignes = l => '<ul>' + l.map((v, i) => '<li><span><b>' + esc(v.label) + '</b>' + (v.p.raison ? esc(v.p.raison) + ', ' : '') + tailleLisible(v.p.taille) + '</span><button type="button" data-d="' + tout.renvois.indexOf(v) + '" aria-label="' + verbe + ' : ' + esc(v.label) + '">' + verbe + '</button></li>').join('') + '</ul>';
+  let legere = null;
+  function ecran(apart){
+    const autres = apart ? tout.renvois : dehors, f = apart ? legere : tout.blob;
+    let h = '<h2 id="synthese-titre">Votre synthèse est prête</h2>';
+    if(apart) h += '<p>Synthèse seule : ' + tailleLisible(f.size) + '. Envoyez aussi les documents ci-dessous.</p>';
+    else h += '<p>' + (dedans.length ? (dedans.length > 1 ? dedans.length + ' documents ajoutés' : '1 document ajouté') + ' à la fin. ' + tout.pages + ' pages, ' : '') + tailleLisible(f.size) + '.</p>';
+    if(lourd && !apart) h += '<p class="alerte"><b>Ce fichier est lourd.</b> Une messagerie peut le refuser. Vous pouvez envoyer la synthèse et les documents séparément.</p>';
+    h += '<button type="button" class="fort" data-s="tout">' + (apart ? verbe + ' la synthèse seule' : verbe + ' la synthèse') + '</button>';
+    if(partage && !apart) h += '<button type="button" data-s="garder">Enregistrer sur mon téléphone</button>';
+    if(lourd && !apart) h += '<button type="button" data-s="apart">Envoyer séparément</button>';
+    if(autres.length) h += '<h3>À envoyer à part</h3>' + lignes(autres);
+    h += '<button type="button" class="annuler" data-s="fermer">Fermer</button>';
+    fenetreSynthese(h).onclick = e => {
+      const b = e.target.closest('button');
+      if(!b) return;
+      if(b.dataset.d !== undefined){ const v = tout.renvois[+b.dataset.d]; remettre(new Blob([octetsDe(v.f.data)], { type: 'application/pdf' }), v.f.name || 'document.pdf'); return; }
+      if(b.dataset.s === 'fermer') fermerSynthese();
+      else if(b.dataset.s === 'garder') _savePdfBlob(f, 'ArgiQare_Synthese.pdf', _isStandaloneMode());
+      else if(b.dataset.s === 'tout') remettre(f, 'ArgiQare_Synthese.pdf');
+      else if(b.dataset.s === 'apart'){ legere = new Blob([generatePDF({ prep: prep, apart: true }).octets], { type: 'application/pdf' }); ecran(true); }
+    };
+  }
+  ecran(false);
+}
 function generatePDF(opts){
   if(!window.jspdf || !window.jspdf.jsPDF){
     showToast("⚠️ Générateur PDF indisponible — reconnectez-vous une fois à Internet puis réessayez.");
     return;
   }
+  // Des documents PDF sont joints : on lit d'abord leurs pages, puis on les ajoute a la fin.
+  const prep = opts && opts.prep;
+  if(!prep && documentsPdf().length){ preparerSynthese(); return; }
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
   const photoDataUrl=localStorage.getItem('argicare-photo-maison')||null;
@@ -8160,6 +8294,7 @@ function generatePDF(opts){
   const afiles=[];
   if(typeof diagFiles!=='undefined')for(let i=1;i<=8;i++){if(diagFiles[i])afiles.push({cat:'Pièce',label:pL[i-1],f:diagFiles[i]});}
   if(typeof diagUploads!=='undefined')for(const k in diagUploads){if(diagUploads[k])afiles.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]});}
+  if(typeof attestationFile!=='undefined'&&attestationFile)afiles.push({cat:'Maison',label:"Attestation d'assurance",f:attestationFile});
   if(typeof planFile!=='undefined'&&planFile)afiles.push({cat:'Plan',label:'Plan de la maison',f:planFile});
   if(typeof planFile2!=='undefined'&&planFile2)afiles.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
   ['nord','sud','est','ouest'].forEach(face=>{const img=document.getElementById('img-'+face);if(img&&img.src&&String(img.src).indexOf('data:')===0)afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg',priseLe:img.dataset.prise}});});
@@ -8168,11 +8303,13 @@ function generatePDF(opts){
   let y4=newInner('3 — Annexes');pageOf.annexes=doc.internal.getNumberOfPages();y4=sectionHead('3','Annexes',"Pièces justificatives jointes au dossier.");
   doc.setFillColor(...VLt);doc.rect(ML,y4-5,CW,9,'F');doc.setFillColor(...OR);doc.rect(ML,y4-5,1.8,9,'F');doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text(afiles.length+" pièce"+(afiles.length>1?'s':'')+" jointe"+(afiles.length>1?'s':''),ML+6,y4+0.6);y4+=15;
   if(!afiles.length){doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(...GY);doc.text("Aucun fichier joint pour le moment.",ML,y4);doc.setFont('helvetica','normal');}
+  const renvois=[]; // documents PDF : ligne de l'annexe, completee en 2e passe
   afiles.forEach(it=>{
     if(y4>H-22){y4=newInner('3 — Annexes');y4=contHead('Annexes');}
     doc.setFillColor(...OR);doc.rect(ML,y4-3.6,3.6,3.6,'F');
     doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(...INK);doc.text(clean(it.label),ML+8,y4);
     doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text("["+it.cat+"]  "+clean(it.f.name||'fichier'),ML+8,y4+4.2);
+    if(prep&&prep.has(it.f))renvois.push({label:clean(it.label),f:it.f,p:prep.get(it.f),page:doc.internal.getNumberOfPages(),y:y4});
     doc.setDrawColor(...LN);doc.setLineWidth(0.1);doc.line(ML,y4+7,W-MR,y4+7);
     y4+=13;
   });
@@ -8191,10 +8328,18 @@ function generatePDF(opts){
   Object.keys(tocPos).forEach(k=>{if(tocMap[k]){doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(...SG);doc.text(String(tocMap[k]),tocPos[k].x,tocPos[k].y,{align:'right'});}});
   // ---- numéros de page (sauf couverture) ----
   const tp=doc.internal.getNumberOfPages();
-  for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text("p. "+pp+" / "+tp,W-MR,H-23.6,{align:'right'});}
+  let suite=tp+1;
+  renvois.forEach(v=>{
+    const dedans=v.p.pages&&!opts.apart;
+    if(dedans){v.debut=suite;suite+=v.p.pages;}
+    const t=dedans?(v.p.pages>1?'p. '+v.debut+' à '+(suite-1):'p. '+v.debut):'Document à part';
+    doc.setPage(v.page);doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(...(dedans?VD:GY));doc.text(t,W-MR,v.y,{align:'right'});
+  });
+  for(let pp=2;pp<=tp;pp++){doc.setPage(pp);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text("p. "+pp+" / "+(suite-1),W-MR,H-23.6,{align:'right'});}
 
-  _deliverPDF(doc, 'ArgiQare_Synthese.pdf', !!(opts && opts.share));
-  try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);localStorage.setItem('argicare-last-pdf-pages',String(tp));}catch(e){}
+  if(!prep) _deliverPDF(doc, 'ArgiQare_Synthese.pdf', !!(opts && opts.share));
+  try{localStorage.setItem('argicare-last-pdf-date',dateGen);localStorage.setItem('argicare-last-pdf-ref',dossierRef);localStorage.setItem('argicare-last-pdf-pages',String(suite-1));}catch(e){}
+  if(prep) return {octets:doc.output('arraybuffer'),renvois:renvois,pages:suite-1};
   if(typeof refreshDossierCard==='function') refreshDossierCard();
 }
 
@@ -8604,6 +8749,9 @@ function refreshCompletion(){
         icon:'🏠'
       });
     }
+    if(typeof attestationFile !== 'undefined' && attestationFile){
+      maisonPieces.push({ label:"📄 Attestation d'assurance", name: attestationFile.name || 'Attestation', source: 'maison', icon:'🏠' });
+    }
     if(typeof planFile !== 'undefined' && planFile){
       maisonPieces.push({
         label:'🗺️ Plan de ma maison',
@@ -8889,6 +9037,7 @@ function previewDossierContent(){
   const afiles = [];
   if(typeof diagFiles!=='undefined') for(let i=1;i<=8;i++){ if(diagFiles[i]) afiles.push({cat:'Pièce',label:pL[i-1],f:diagFiles[i]}); }
   if(typeof diagUploads!=='undefined') for(const k in diagUploads){ if(diagUploads[k]) afiles.push({cat:'Étape',label:UPLBL[k]||k,f:diagUploads[k]}); }
+  if(typeof attestationFile!=='undefined'&&attestationFile) afiles.push({cat:'Maison',label:"Attestation d'assurance",f:attestationFile});
   if(typeof planFile!=='undefined'&&planFile) afiles.push({cat:'Plan',label:'Plan de la maison',f:planFile});
   if(typeof planFile2!=='undefined'&&planFile2) afiles.push({cat:'Plan',label:'Plan complémentaire',f:planFile2});
   ['nord','sud','est','ouest'].forEach(face=>{ const img=document.getElementById('img-'+face); if(img&&img.src&&String(img.src).indexOf('data:')===0) afiles.push({cat:'Façade',label:'Façade '+face,f:{name:'facade_'+face+'.jpg',data:img.src,type:'image/jpeg',priseLe:img.dataset.prise}}); });
@@ -8898,7 +9047,7 @@ function previewDossierContent(){
   afiles.forEach(it=>{
     annexHtml += `<div style="display:flex;align-items:flex-start;gap:${P(2)};padding:${P(2)} ${P(5)};border-bottom:1px solid ${LN};">
       <span style="display:inline-flex;align-items:center;justify-content:center;width:${F(9)};height:${F(9)};background:${VD};color:#fff;border-radius:2px;font-size:${F(6)};flex-shrink:0;margin-top:1px;line-height:1;">\u2713</span>
-      <div style="min-width:0;"><div style="font-size:${F(9)};font-weight:700;color:${BK};word-break:break-word;">${esc(it.label)}</div><div style="font-size:${F(6.5)};color:${GY};word-break:break-all;">[${esc(it.cat)}] ${esc((it.f&&it.f.name)||'fichier')}</div></div>
+      <div style="min-width:0;"><div style="font-size:${F(9)};font-weight:700;color:${BK};word-break:break-word;">${esc(it.label)}</div><div style="font-size:${F(6.5)};color:${GY};word-break:break-all;">[${esc(it.cat)}] ${esc((it.f&&it.f.name)||'fichier')}${estPdf(it.f)?' — ajouté à la fin de la synthèse':''}</div></div>
     </div>`;
   });
   annexHtml += `<div style="margin:${P(3)} ${P(5)};background:${VL};border-left:3px solid ${VD};border-radius:3px;padding:${P(2)} ${P(3)};font-size:${F(8.5)};font-weight:800;color:${VD};">${afiles.length} fichier${afiles.length>1?'s':''} joint${afiles.length>1?'s':''} au dossier</div>`;

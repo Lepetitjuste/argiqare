@@ -9,7 +9,7 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.1.88'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.1.89'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
 // Ressources locales indispensables (doivent être mises en cache)
@@ -19,6 +19,7 @@ const CORE_URLS = [
   './ArgiQare_v101.html',
   './manifest.json',
   './app.webmanifest',
+  './pdf-lib.min.js',
   './icon-192.png',
   './icon-512.png'
 ];
