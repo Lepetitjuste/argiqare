@@ -1,7 +1,7 @@
 {
-  "name": "ArgiQare — votre dossier sinistre RGA",
+  "name": "ArgiQare — votre dossier fissures",
   "short_name": "ArgiQare",
-  "description": "Outil administratif qui vous accompagne pas à pas dans la gestion de votre dossier de sinistre lié aux fissures (RGA / Cat Nat). Sans valeur juridique.",
+  "description": "Outil administratif qui vous aide à organiser votre dossier quand une fissure apparaît, que la cause soit le retrait-gonflement des argiles (RGA) ou non. Sans valeur juridique.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",

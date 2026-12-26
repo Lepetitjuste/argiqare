@@ -71,9 +71,9 @@ if(window.matchMedia('(max-width:600px), (hover:none) and (pointer:coarse)').mat
 <link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-<meta name="description" content="Guide interactif RGA & Cat Nat — comprenez le régime et organisez votre dossier sinistre.">
-<meta property="og:title" content="ArgiQare — Guide sinistre RGA &amp; Cat Nat">
-<meta property="og:description" content="Outil indépendant d'information et d'organisation pour les propriétaires concernés par le RGA. Sans publicité, sans affiliation assureur.">
+<meta name="description" content="Une fissure chez vous ? Un outil pour comprendre les étapes, le régime Cat Nat et organiser votre dossier, que la cause soit le RGA ou non.">
+<meta property="og:title" content="ArgiQare — Votre dossier fissures, étape par étape">
+<meta property="og:description" content="Outil indépendant d'information et d'organisation pour les propriétaires qui constatent des fissures. Sans publicité, sans affiliation assureur.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://argiqare.fr">
 <!-- ══ /PWA ══ -->
@@ -971,7 +971,7 @@ const ETAPE_LABELS = [
   "Facteurs déclencheurs potentiels",
   "Entretien et historique de la maison",
   "Description des désordres constatés",
-  "Documents et informations pour l'expert",
+  "Documents utiles en cas d'expertise",
   "L'expertise",
   "La proposition d'indemnisation",
   "Les travaux de réparation",
@@ -2408,7 +2408,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="rgpd-consent-purpose-title">Données collectées et finalités</div>
         <div class="rgpd-consent-purpose-row"><span>👤 Profil</span><span>Adapter le parcours à votre situation</span></div>
         <div class="rgpd-consent-purpose-row"><span>🏘️ Commune</span><span>Affichage dans l'application, sur cet appareil seulement</span></div>
-        <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution et sauvegarde de votre dossier RGA</span></div>
+        <div class="rgpd-consent-purpose-row"><span>📋 Parcours</span><span>Constitution et sauvegarde de votre dossier</span></div>
         <div class="rgpd-consent-purpose-row"><span>📎 Photos, documents</span><span>Sur votre appareil seulement, pour le PDF</span></div>
         <div class="rgpd-consent-purpose-row"><span>✉️ E-mail</span><span>Connexion, et avertissement avant suppression du dossier</span></div>
         <div class="rgpd-consent-purpose-row"><span>📲 Installation</span><span>Compter les installations (type d'appareil et de navigateur)</span></div>
@@ -2442,7 +2442,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="checklist-sheet-title">🗒️ Checklist "Jour J"</div>
         <button class="quiz-close" onclick="closeChecklistJourJ()">✕</button>
       </div>
-      <div class="checklist-sheet-sub">À avoir sous la main le jour de la visite de l'expert. Cochez au fur et à mesure — ces cases ne sont pas liées à votre dossier officiel, juste un pense-bête personnel.</div>
+      <div class="checklist-sheet-sub">À avoir sous la main si un expert vient voir votre maison. Cochez au fur et à mesure — ces cases ne sont pas liées à votre dossier officiel, juste un pense-bête personnel.</div>
       <div id="checklist-jourj-items"></div>
     </div>
   </div>
@@ -2480,7 +2480,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div id="share-content-qr" style="display:none;flex:1;overflow-y:auto;padding:16px;">
         <div style="text-align:center;margin-bottom:12px;">
           <div style="font-size:13.5px;font-weight:700;color:#1a2a0e;margin-bottom:4px;">QR Code de votre dossier</div>
-          <div style="font-size:12.5px;color:#7a8a6a;line-height:1.5;margin-bottom:14px;">Faites scanner ce QR Code par votre expert ou assureur pour partager un récapitulatif de votre dossier.</div>
+          <div style="font-size:12.5px;color:#7a8a6a;line-height:1.5;margin-bottom:14px;">Faites scanner ce QR Code par votre assureur, ou par un expert s'il intervient, pour partager un récapitulatif de votre dossier.</div>
           <div id="share-qr-canvas" style="display:flex;justify-content:center;margin-bottom:14px;"></div>
           <div id="share-qr-ref" style="font-size:12.5px;color:#6a5d4c;margin-bottom:14px;"></div>
           <button onclick="downloadQRCode()" style="width:100%;padding:11px;background:#2d5a27;color:white;border:none;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:8px;">
@@ -2590,11 +2590,11 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     </section>
     <section class="story-slide" id="story-s2" aria-label="Écran 3 sur 4">
       <div class="story-filigrane" aria-hidden="true">🧭</div>
-      <div class="story-texte"><h2 class="story-title" tabindex="-1">Quelle que soit votre situation</h2><p class="story-body">Le parcours s'adapte à l'endroit où vous en êtes.</p><ul class="story-profils"><li><span class="story-profil-ic" aria-hidden="true">🔍</span><span><b>Je viens de constater une fissure</b>Je commence depuis le début.</span></li><li><span class="story-profil-ic" aria-hidden="true">📋</span><span><b>Mon sinistre est déclaré</b>Je prépare mon dossier en attendant.</span></li><li><span class="story-profil-ic" aria-hidden="true">🏗️</span><span><b>Un expert est missionné</b>Je me prépare aux prochaines étapes.</span></li></ul></div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Quelle que soit votre situation</h2><p class="story-body">Le parcours s'adapte à l'endroit où vous en êtes.</p><ul class="story-profils"><li><span class="story-profil-ic" aria-hidden="true">🔍</span><span><b>Je viens de constater une fissure</b>Sa cause n'est pas encore connue.</span></li><li><span class="story-profil-ic" aria-hidden="true">📋</span><span><b>Mon sinistre est déclaré</b>Je prépare mon dossier en attendant.</span></li><li><span class="story-profil-ic" aria-hidden="true">🏗️</span><span><b>Un expert est missionné</b>Je me prépare aux prochaines étapes.</span></li></ul></div>
     </section>
     <section class="story-slide" id="story-s3" aria-label="Écran 4 sur 4">
       <div class="story-filigrane" aria-hidden="true">📁</div>
-      <div class="story-texte"><h2 class="story-title" tabindex="-1">Un dossier clair, prêt à transmettre</h2><p class="story-body">Vos réponses et vos photos sont réunies dans une synthèse PDF, à remettre à votre expert ou à un professionnel. Vous pouvez vous arrêter et reprendre quand vous voulez.</p></div>
+      <div class="story-texte"><h2 class="story-title" tabindex="-1">Un dossier clair, prêt à transmettre</h2><p class="story-body">Vos réponses et vos photos sont réunies dans une synthèse PDF, à remettre à votre assureur ou à un professionnel. Vous pouvez vous arrêter et reprendre quand vous voulez.</p></div>
     </section>
     </div>
     <div class="story-chemin" id="story-chemin" aria-hidden="true">
@@ -2823,6 +2823,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
             <!-- 4. Conséquences possibles -->
             <div class="rga-section-title">🏚️ Conséquences possibles sur le bâti</div>
+          <div style="font-size:13px;color:#574a3a;line-height:1.5;margin-bottom:8px;">Ces signes peuvent aussi avoir d'autres causes que le RGA.</div>
             <div class="rga-consequence-item">
               <div class="rga-consequence-icon">🔴</div>
               <div>Fissures en façade, pignons et murs de refend, souvent en escalier ou en diagonale</div>
@@ -3044,7 +3045,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span style="font-size:13.5px;font-weight:700;color:#2d5a27;">Plan de ma maison</span>
             <span style="background:#e8f5e4;color:#2d5a27;font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:8px;">FACULTATIF</span>
           </div>
-          <div style="font-size:13px;color:#574a3a;margin-bottom:8px;line-height:1.5;">Joindre le plan de votre maison peut aider l'expert à mieux localiser les dommages structurels.</div>
+          <div style="font-size:13px;color:#574a3a;margin-bottom:8px;line-height:1.5;">Joindre le plan de votre maison peut aider un professionnel à mieux localiser les dommages structurels.</div>
           <button type="button" class="asbtn upload-zone visible" id="plan-upload" onclick="document.getElementById('plan-file').click()" style="display:block;">
             <div class="upload-inner">
               <div class="upload-icon">📤</div>
@@ -3143,9 +3144,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 
         <!-- Texte de présentation fusionné -->
         <div style="font-size:13px;color:#3a4a3a;line-height:1.75;text-align:left;">
-          <strong style="color:#2d5a27;">12 étapes</strong>, de la première fissure jusqu'aux travaux de réparation. Répondez à votre rythme — vous pouvez revenir à tout moment compléter ou modifier vos réponses.
+          <strong style="color:#2d5a27;">12 étapes</strong>, de la première fissure aux travaux éventuels. Toutes ne vous concerneront pas forcément. Répondez à votre rythme — vous pouvez revenir à tout moment compléter ou modifier vos réponses.
           <br><br>
-          Au fil de vos réponses, ArgiQare constitue un <strong>dossier de synthèse PDF</strong> 📄 (onglet <strong>Mon Dossier</strong>) : réponses, photos et pièces réunies, prêtes à remettre à votre <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span> ou votre assureur.
+          Au fil de vos réponses, ArgiQare constitue un <strong>dossier de synthèse PDF</strong> 📄 (onglet <strong>Mon Dossier</strong>) : réponses, photos et pièces réunies, prêtes à remettre à votre assureur, ou à un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert d'assurance</span> s'il est missionné.
         </div>
 
       </div>
@@ -3164,7 +3165,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Voir apparaître des fissures sur les murs de chez soi est toujours inquiétant — c'est une réaction normale. La première chose à faire est simplement d'observer et de décrire ce que vous constatez. Une description précise facilitera les échanges avec l'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>.</div>
+          <div class="diag-step-intro">Voir apparaître des fissures sur les murs de chez soi est toujours inquiétant — c'est une réaction normale. La première chose à faire est simplement d'observer et de décrire ce que vous constatez. Une fissure peut avoir bien des causes&nbsp;: une description précise facilitera les échanges avec un éventuel <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>.</div>
           <div class="tri-item" id="tri-step1-1">
             <div class="tri-item-header">
               <div class="tri-label">🔍 J'ai observé des fissures sur les murs, façades ou éléments de structure de ma maison</div>
@@ -3423,7 +3424,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <!-- BULLE DE TRANSITION — après "À qui m'adresser ?" -->
       <div id="transition-box" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:4px 0 8px;border-left:3px solid #a05030;">
         <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Étape importante</div>
-        <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:12px;">La suite du parcours est conditionnée à votre <span class="gl" onclick="glOpen('déclaration de sinistre',this)"><strong>déclaration de sinistre</strong></span> auprès de votre assureur ainsi qu'à la <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)"><strong>reconnaissance</strong></span> de votre commune au Journal Officiel en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)"><strong>catastrophe naturelle</strong></span>.<br><br>La suite du parcours vous accompagne dans la préparation de votre dossier et le suivi de la mission de l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span>.</div>
+        <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:12px;">La suite du parcours est conditionnée à votre <span class="gl" onclick="glOpen('déclaration de sinistre',this)"><strong>déclaration de sinistre</strong></span> auprès de votre assureur ainsi qu'à la <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)"><strong>reconnaissance</strong></span> de votre commune au Journal Officiel en état de <span class="gl" onclick="glOpen('cat nat — catastrophe naturelle',this)"><strong>catastrophe naturelle</strong></span>.<br><br>La suite du parcours vous accompagne dans la préparation de votre dossier et, si une expertise a lieu, dans le suivi de la mission de l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span>.</div>
         <div style="font-size:13px;font-weight:700;color:#7a3a1a;margin-bottom:8px;">Souhaitez-vous poursuivre le parcours ?</div>
         <div id="transition-buttons" style="display:flex;gap:8px;">
           <button onclick="activerSuiteParcours()" style="flex:1;padding:10px;background:linear-gradient(135deg,#2d5a27,#4a7c3f);color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">✅ Oui, je souhaite poursuivre</button>
@@ -3519,12 +3520,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
         <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Si votre commune est reconnue, un expert peut être désigné</div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
-          Votre assureur dispose d'<strong>1 mois</strong> à compter de la déclaration (ou de la publication de l'arrêté si elle est postérieure) pour ordonner une expertise lorsqu'il la juge nécessaire. Il mandate alors un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est bien la cause déterminante.
+          Votre assureur dispose d'<strong>1 mois</strong> à compter de la déclaration (ou de la publication de l'arrêté si elle est postérieure) pour ordonner une éventuelle expertise. Dans ce cas, il mandate un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est la cause déterminante, ou non.
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
-          Si l'attente vous pèse, c'est tout à fait compréhensible. Entre le constat des premières fissures, la reconnaissance officielle de votre commune et l'intervention de l'expert, <strong>les délais peuvent être longs</strong> — plusieurs mois, parfois plus d'un an.<br><br>
-          <strong style="color:#7a3a1a;">C'est précisément là qu'ArgiQare prend tout son sens.</strong> Préparez votre dossier dès maintenant, rassemblez les pièces justificatives et documentez vos désordres pour anticiper la visite de l'expert.
+          Si l'attente vous pèse, c'est tout à fait compréhensible. Entre le constat des premières fissures, l'éventuelle reconnaissance de votre commune et l'éventuelle intervention d'un expert, <strong>les délais peuvent être longs</strong> — plusieurs mois, parfois plus d'un an.<br><br>
+          <strong style="color:#7a3a1a;">C'est précisément là qu'ArgiQare prend tout son sens.</strong> Préparez votre dossier dès maintenant, rassemblez les pièces justificatives et documentez vos désordres : ils vous serviront, qu'un expert vienne ou non.
         </div>
       </div>
 
@@ -3537,7 +3538,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Vous attendez peut-être la visite de l'expert avec une certaine appréhension — c'est compréhensible. Autant arriver préparé : il analysera les caractéristiques de votre terrain pour identifier les <span class="gl" onclick="glOpen('facteur de prédisposition',this)">facteurs de prédisposition</span> au RGA. Renseignez ici les éléments liés à votre environnement immédiat.</div>
+          <div class="diag-step-intro">Un expert ne vient pas toujours. S'il est missionné, il analysera les caractéristiques de votre terrain pour identifier les éventuels <span class="gl" onclick="glOpen('facteur de prédisposition',this)">facteurs de prédisposition</span> au RGA. Renseignez ici les éléments liés à votre environnement immédiat.</div>
           <div class="tri-item" id="tri-step2-1">
             <div class="tri-item-header">
               <div class="tri-label">🌍 Mon terrain contient de l'argile (sol gonflant, craquelé en été)</div>
@@ -3633,7 +3634,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Se remémorer les mois qui ont précédé l'apparition des fissures demande un peu d'effort de mémoire, mais c'est précieux pour votre dossier. Certains événements peuvent déclencher ou aggraver les mouvements du sol — identifiez ceux qui se sont produits avant l'apparition de vos <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
+          <div class="diag-step-intro">Se remémorer les mois qui ont précédé l'apparition des fissures demande un peu d'effort de mémoire, mais c'est précieux pour votre dossier. Certains événements peuvent déclencher ou aggraver les mouvements du sol, sans prouver qu'ils sont la cause de vos fissures — identifiez ceux qui se sont produits avant l'apparition de vos <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
           <div class="tri-item" id="tri-step3-1">
             <div class="tri-item-header">
               <div class="tri-label">☀️ Une sécheresse prolongée ou des pluies intenses ont précédé les dommages</div>
@@ -3699,7 +3700,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
           </div>
           <div class="step-feedback" id="fb-step3">
-            <span>✅</span><span id="fb-step3-txt">Étape clé complétée — ces informations sont précieuses pour votre expert.</span>
+            <span>✅</span><span id="fb-step3-txt">Étape clé complétée — ces informations seront utiles à votre dossier.</span>
           </div>
         </div>
       </div>
@@ -3713,7 +3714,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Rassurez-vous, il ne s'agit pas de vous juger sur l'entretien de votre maison, mais de documenter objectivement la situation. L'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> vérifiera la présence de mesures habituelles de prévention. Indiquez ci-dessous le ou les entretiens réalisés avant l'apparition des <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
+          <div class="diag-step-intro">Rassurez-vous, il ne s'agit pas de vous juger sur l'entretien de votre maison, mais de documenter objectivement la situation. L'<span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>, s'il intervient, vérifiera la présence de mesures habituelles de prévention. Indiquez ci-dessous le ou les entretiens réalisés avant l'apparition des <span class="gl" onclick="glOpen('fissure (types de —)',this)">fissures</span>.</div>
           <div class="tri-item" id="tri-step5-1">
             <div class="tri-item-header">
               <div class="tri-label">🌧️ Mes gouttières, descentes d'eau pluviale et évacuations sont en bon état</div>
@@ -3792,14 +3793,14 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
           </div>
           <div class="step-feedback" id="fb-step5">
-            <span>✅</span><span id="fb-step5-txt">Étape clé complétée — l'expert examinera ces points lors de sa visite.</span>
+            <span>✅</span><span id="fb-step5-txt">Étape clé complétée — ces points pourront être examinés en cas d'expertise.</span>
           </div>
         </div>
       </div>
 
       <!-- FEEDBACK MI-PARCOURS -->
       <div class="step-feedback mid" id="fb-mid" style="margin:8px 0;">
-        <span>🎯</span><span>Vous êtes à mi-chemin ! Les étapes suivantes concernent la description des désordres et les documents à rassembler pour l'expert.</span>
+        <span>🎯</span><span>Vous êtes à mi-chemin ! Les étapes suivantes concernent la description des désordres et les documents à rassembler, utiles en cas d'expertise.</span>
       </div>
 
       <!-- ÉTAPE 9 — DESCRIPTION DES DÉSORDRES -->
@@ -3811,7 +3812,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Voir l'ampleur des dégâts une fois qu'on les recense tous peut être éprouvant. Prenez votre temps : recensez et documentez l'ensemble des dommages visibles sur votre habitation. L'expert s'appuiera sur ces éléments pour évaluer l'importance des désordres et leur lien avec le phénomène RGA.</div>
+          <div class="diag-step-intro">Voir l'ampleur des dégâts une fois qu'on les recense tous peut être éprouvant. Prenez votre temps : recensez et documentez l'ensemble des dommages visibles sur votre habitation. En cas d'expertise, ces éléments aideront à évaluer l'importance des désordres et leur lien éventuel avec le RGA.</div>
           <div class="tri-item" id="tri-step7-1">
             <div class="tri-item-header">
               <div class="tri-label">📊 J'ai recensé et photographié toutes les fissures, déformations et dégradations visibles</div>
@@ -3876,12 +3877,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="diag-step" id="step-10b">
         <button type="button" class="asbtn diag-step-header" onclick="toggleDiagStep('step-10b')" style="cursor:pointer;">
           <div class="diag-step-num">9</div>
-          <div class="diag-step-title">Documents et informations pour l'expert</div>
+          <div class="diag-step-title">Documents utiles en cas d'expertise</div>
           <div class="diag-step-emoji">📎</div>
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Vous touchez bientôt au moment décisif de votre dossier : la visite de l'expert. Pour aborder ce rendez-vous avec plus de sérénité, mieux vaut arriver préparé. Il vérifiera que les caractéristiques de votre maison correspondent à votre contrat — c'est la <strong>"visite de risque"</strong>. Préparez ces éléments avant son passage.</div>
+          <div class="diag-step-intro">Une expertise peut être organisée, mais ce n'est pas systématique. Si un expert vient, il vérifiera que les caractéristiques de votre maison correspondent à votre contrat — c'est la <strong>"visite de risque"</strong>. Ces éléments pourront alors vous être demandés.</div>
           <div class="tri-item" id="tri-step6-1">
             <div class="tri-item-header">
               <div class="tri-label">🏚️ Ma maison a moins de 10 ans — je connais l'assureur construction et les entreprises ayant construit</div>
@@ -3981,7 +3982,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="diag-transition-bubble">
         <div class="diag-transition-bubble-icon">📌</div>
         <div class="diag-transition-bubble-body">
-          <div class="diag-transition-bubble-title">Un expert est désigné pour votre dossier</div>
+          <div class="diag-transition-bubble-title">Si un expert est désigné pour votre dossier</div>
           <div class="diag-transition-bubble-text">À partir de cette étape, vous préparez les éléments que l'expert mandaté par votre assureur va examiner. Photos, factures et documents techniques peuvent être réunis ici pour les retrouver facilement le jour de la visite.</div>
         </div>
       </div>
@@ -4005,7 +4006,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <span class="accordion-arrow substep-arrow" id="substep-expertise-avant-arrow">›</span>
           </button>
           <div class="substep-body" id="substep-expertise-avant">
-          <div class="diag-step-intro">L'attente entre la déclaration et la visite de l'expert peut sembler longue — c'est normal de vouloir que les choses avancent. Sachez que votre assureur dispose d'<strong>1 mois</strong> pour ordonner cette expertise.</div>
+          <div class="diag-step-intro">Après la déclaration, l'attente peut sembler longue — c'est normal de vouloir que les choses avancent. Votre assureur dispose d'<strong>1 mois</strong> pour ordonner une éventuelle expertise.</div>
           <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
             <span style="font-size:14.5px;flex-shrink:0;">⚖️</span>
             <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Rôle de l'expert, droits de l'assuré et déroulement de la mission dans l'onglet <strong>Je m'informe</strong>.</span>
@@ -4224,7 +4225,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
         <div style="height:1px;background:rgba(160,80,48,.15);margin-bottom:10px;"></div>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
-          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>. Elles concernent les dossiers où la sécheresse est retenue comme cause déterminante.<br><br>
+          Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>. Elles concernent <strong>uniquement</strong> les dossiers où la sécheresse est retenue comme cause déterminante. L'expert peut aussi conclure que le RGA n'est pas en cause : la garantie Cat Nat ne s'applique alors pas.<br><br>
           <strong style="color:#7a3a1a;">Ces étapes n'ont pas d'impact sur la recevabilité de votre dossier</strong> — elles vous aident à garder une vue d'ensemble jusqu'à la clôture de votre sinistre.
         </div>
       </div>
@@ -4238,7 +4239,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">L'assureur dispose d'<strong>1 mois</strong> après réception du rapport d'expertise pour soumettre une proposition d'indemnisation. Le Code des assurances prévoit la possibilité, pour l'assuré, de demander une <span class="gl" onclick="glOpen('contre-expertise',this)">contre-expertise</span> en cas de désaccord avec les conclusions retenues. ArgiQare ne se prononce pas sur l'opportunité d'accepter ou de contester une proposition donnée — cette décision relève de l'assuré, le cas échéant accompagné d'un professionnel.</div>
+          <div class="diag-step-intro">Si le RGA est retenu comme cause déterminante, l'assureur dispose d'<strong>1 mois</strong> après réception du rapport d'expertise pour soumettre une proposition d'indemnisation. Le Code des assurances prévoit la possibilité, pour l'assuré, de demander une <span class="gl" onclick="glOpen('contre-expertise',this)">contre-expertise</span> en cas de désaccord avec les conclusions retenues. ArgiQare ne se prononce pas sur l'opportunité d'accepter ou de contester une proposition donnée — cette décision relève de l'assuré, le cas échéant accompagné d'un professionnel.</div>
           <div class="tri-item" id="tri-step13-1">
             <div class="tri-item-header">
               <div class="tri-label">📩 J'ai reçu une proposition d'indemnisation chiffrée de mon assureur</div>
@@ -4292,7 +4293,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-icon">📌</div>
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Étape importante — Après le rapport de l'expert</div>
-          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Il décrit les constats de l'expert, son analyse des causes et son évaluation des réparations. L'assureur s'appuie sur ce rapport pour formuler sa proposition. Le Code des assurances prévoit que l'assuré peut recourir à une contre-expertise. ArgiQare ne se prononce pas sur l'intérêt de cette démarche dans un dossier donné.</div>
+          <div class="diag-transition-bubble-text">Le rapport d'expertise est une pièce centrale de votre dossier. Il décrit les constats de l'expert, son analyse des causes et son évaluation des réparations. Il peut conclure que le RGA est la cause déterminante, ou non. L'assureur s'appuie sur ce rapport pour la suite donnée au dossier. Le Code des assurances prévoit que l'assuré peut recourir à une contre-expertise. ArgiQare ne se prononce pas sur l'intérêt de cette démarche dans un dossier donné.</div>
         </div>
       </div>
       <div class="diag-step" id="step-14b">
@@ -4303,7 +4304,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">Vous voici enfin à l'étape des travaux — après tout ce parcours, c'est une vraie étape de soulagement. Depuis l'ordonnance du 8 février 2023, vous avez l'<strong>obligation légale</strong> d'affecter votre indemnité à la réparation effective de votre bien. Vous disposez de <strong>24 mois</strong> pour engager les travaux à compter de votre accord sur la proposition.</div>
+          <div class="diag-step-intro">Cette étape vous concerne si votre dossier a donné lieu à une indemnisation. Depuis l'ordonnance du 8 février 2023, vous avez l'<strong>obligation légale</strong> d'affecter votre indemnité à la réparation effective de votre bien. Vous disposez de <strong>24 mois</strong> pour engager les travaux à compter de votre accord sur la proposition.</div>
 
         <div style="background:#F5F8F4;border-radius:12px;padding:10px 12px;border:1.5px dashed #b5d9af;margin-top:8px;">
           <div style="font-size:13px;font-weight:700;color:#2d5a27;margin-bottom:6px;">📎 Autres documents</div>
@@ -4333,7 +4334,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <!-- FEEDBACK FIN DE PARCOURS -->
       <div class="step-feedback end" id="fb-end" style="margin:8px 0;flex-direction:column;align-items:flex-start;gap:4px;">
         <div style="font-size:14.5px;">🏁 Parcours complet !</div>
-        <div style="font-size:13px;font-weight:500;opacity:.85;">Votre dossier est prêt. Rendez-vous dans l'onglet <strong>Mon Dossier</strong> pour générer votre PDF de synthèse à remettre à votre expert.</div>
+        <div style="font-size:13px;font-weight:500;opacity:.85;">Votre dossier est prêt. Rendez-vous dans l'onglet <strong>Mon Dossier</strong> pour générer votre PDF de synthèse.</div>
       </div>
 
       <button class="btn-next-tab" onclick="switchTab('dossier', document.querySelectorAll('.nav-item')[3])">
@@ -4487,6 +4488,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="dash-timeline-label">Travaux</div>
           </div>
         </div>
+        <p style="margin:8px 0 0;text-align:center;font-size:12px;line-height:1.35;color:#574a3a;">Toutes ne vous concerneront pas forcément.</p>
       </div>
 
       <!-- REPRISE DE SESSION — progression depuis la dernière visite -->
@@ -4505,7 +4507,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="profil-card-content">
               <span class="profil-card-pill">Étapes 1 à 12</span>
               <div class="profil-card-title">Je viens de constater une fissure</div>
-              <div class="profil-card-sub">Je ne sais pas encore si c'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.</div>
+              <div class="profil-card-sub">La cause n'est pas encore connue : RGA ou autre chose. Je démarre depuis le début pour constituer mon dossier.</div>
             </div>
           </button>
 
@@ -4514,7 +4516,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="profil-card-content">
               <span class="profil-card-pill">À partir de l'étape 4</span>
               <div class="profil-card-title">Je viens de déclarer mon sinistre et/ou j'attends l'arrêté Cat Nat</div>
-              <div class="profil-card-sub">Mon sinistre est déclaré mais ma commune n'est pas encore reconnue. Je prépare mon dossier en attendant.</div>
+              <div class="profil-card-sub">Ma commune n'est pas encore reconnue et la cause n'est pas établie. Je prépare mon dossier en attendant.</div>
             </div>
           </button>
 
@@ -4523,7 +4525,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="profil-card-content">
               <span class="profil-card-pill">À partir de l'étape 10</span>
               <div class="profil-card-title">Un expert est missionné pour mon dossier</div>
-              <div class="profil-card-sub">L'expertise est en cours ou terminée. Je suis en phase d'indemnisation et de réparation de mon bien.</div>
+              <div class="profil-card-sub">L'expertise est prévue, en cours ou terminée. Elle peut conclure que le RGA est en cause, ou non.</div>
             </div>
           </button>
 
@@ -4608,7 +4610,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <a id="dash-expert-tel-btn" href="#" style="flex:1;display:none;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#2D5A27,#3f7033);color:#fff;border-radius:10px;padding:10px;font-size:13px;font-weight:800;text-decoration:none;">📱 Appeler</a>
           <a id="dash-expert-mail-btn" href="#" style="flex:1;display:none;align-items:center;justify-content:center;gap:6px;background:#1a3a6e;color:#fff;border-radius:10px;padding:10px;font-size:13px;font-weight:800;text-decoration:none;">✉️ E-mail</a>
         </div>
-        <div id="dash-expert-hint" style="font-size:12px;color:#9a8a72;line-height:1.5;">Renseignez les coordonnées de votre expert pour les retrouver ici et le contacter en un geste.</div>
+        <div id="dash-expert-hint" style="font-size:12px;color:#9a8a72;line-height:1.5;">Si un expert est missionné, notez ses coordonnées pour les retrouver ici et le contacter en un geste.</div>
       </div>
 
       <!-- ACCÈS RAPIDE AU DERNIER PDF GÉNÉRÉ -->
@@ -5017,9 +5019,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="blob-card" style="background:#ead8f8;">
               <div class="blob-header">
                 <div class="blob-num" style="background:#7a3a8e;">6</div>
-                <div class="blob-title" style="color:#7a3a8e;">Expertise</div>
+                <div class="blob-title" style="color:#7a3a8e;">Expertise éventuelle</div>
               </div>
-              <div class="blob-text">L'assureur mandate si nécessaire un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> dans un délai d'un mois. L'expert évalue les dommages et détermine si le RGA en est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> selon une méthodologie établie. Un compte-rendu de visite vous est adressé.</div>
+              <div class="blob-text">L'assureur peut mandater un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span>, dans un délai d'un mois. L'expert évalue alors les dommages et détermine si le RGA en est, ou non, la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> selon une méthodologie établie. Un compte-rendu de visite vous est adressé.</div>
               <span class="blob-badge" style="background:#7a3a8e;">Expert</span>
               <div style="margin-top:10px;background:linear-gradient(135deg,#fff3e0,#ffe8c8);border:1.5px solid #f5a623;border-radius:10px;padding:10px 12px;">
                 <div style="font-size:13px;font-weight:700;color:#b06000;margin-bottom:6px;display:flex;align-items:center;gap:5px;">⚠️ Deux issues possibles</div>
@@ -5085,12 +5087,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="catnat-panel" id="cn-acteurs">
         <div class="cn-card" style="margin-bottom:14px;">
           <div class="cn-card-title">👥 Qui fait quoi dans votre dossier ?</div>
-          <div class="cn-card-text">Votre dossier RGA implique plusieurs acteurs, chacun avec son rôle et ses délais propres. Voici un récapitulatif pour mieux vous repérer dans cette collaboration entre vous, votre mairie, votre assureur et l'expert.</div>
+          <div class="cn-card-text">Plusieurs acteurs peuvent intervenir dans votre dossier, chacun avec son rôle et ses délais propres. Voici un récapitulatif pour mieux vous repérer entre vous, votre mairie, votre assureur et, s'il est missionné, l'expert.</div>
         </div>
         <div class="acteur-card"><div class="acteur-title">👤 Vous, l'assuré</div><div class="acteur-text">L'assuré déclare le sinistre à son assureur dès qu'il en a connaissance, et au plus tard <strong>30 jours</strong> après la publication de l'arrêté au Journal Officiel. Il peut aussi signaler ses dommages à la mairie, qui porte la demande de reconnaissance Cat Nat. Il transmet à l'expert les documents listés par l'arrêté du 24 janvier 2025. La règle générale est que l'indemnité sert à réparer le bien, selon les préconisations du rapport d'expertise.</div></div>
         <div class="acteur-card"><div class="acteur-title">🏛️ Le maire</div><div class="acteur-text">Le maire dépose un dossier de demande de reconnaissance de l'état de catastrophe naturelle auprès du préfet, dans les <strong>24 mois</strong> suivant l'événement. Il peut également vous renseigner sur l'état d'avancement de la procédure et l'éventuelle publication d'un arrêté concernant votre commune. En l'absence de publication d'un arrêté, la mairie peut renseigner sur l'état d'avancement.</div></div>
-        <div class="acteur-card"><div class="acteur-title">🏢 L'assureur</div><div class="acteur-text">Si votre commune a fait l'objet d'un <span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté</span> reconnaissant l'état de catastrophe naturelle pour le RGA, l'assureur missionne si nécessaire un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> qui déterminera si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> du <span class="gl" onclick="glOpen('sinistre',this)">sinistre</span>. En fonction des conclusions du <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>, il vous proposera une <span class="gl" onclick="glOpen('indemnisation',this)">indemnisation</span> dans le respect des dispositions de votre contrat. <strong>À noter :</strong> la <span class="gl" onclick="glOpen('franchise légale',this)">franchise légale</span> est fixée à <strong>1 520 €</strong> pour les biens à usage d'habitation et reste à votre charge.</div></div>
-        <div class="acteur-card" style="margin-bottom:0;"><div class="acteur-title">🔬 L'expert</div><div class="acteur-text">Missionné par l'assureur, il mène ses opérations selon une méthodologie établie et vous informe, ainsi que votre assureur, de l'état d'avancement de ses opérations. Un compte-rendu de la/des visites vous est adressé. Il détermine si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> des dommages, évalue le montant des réparations et vous remet un <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>. Si le RGA n'est pas la cause déterminante, il vous donnera des orientations sur les autres causes possibles.</div></div>
+        <div class="acteur-card"><div class="acteur-title">🏢 L'assureur</div><div class="acteur-text">Si votre commune a fait l'objet d'un <span class="gl" onclick="glOpen('arrêté interministériel',this)">arrêté</span> reconnaissant l'état de catastrophe naturelle pour le RGA, l'assureur peut missionner un <span class="gl" onclick="glOpen('expert d\'assurance',this)">expert</span> qui déterminera si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> du <span class="gl" onclick="glOpen('sinistre',this)">sinistre</span>. En fonction des conclusions du <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>, il peut vous proposer une <span class="gl" onclick="glOpen('indemnisation',this)">indemnisation</span> dans le respect des dispositions de votre contrat. <strong>À noter :</strong> la <span class="gl" onclick="glOpen('franchise légale',this)">franchise légale</span> est fixée à <strong>1 520 €</strong> pour les biens à usage d'habitation et reste à votre charge.</div></div>
+        <div class="acteur-card" style="margin-bottom:0;"><div class="acteur-title">🔬 L'expert</div><div class="acteur-text">Son intervention n'est pas systématique. S'il est missionné par l'assureur, il mène ses opérations selon une méthodologie établie et vous informe, ainsi que votre assureur, de l'état d'avancement de ses opérations. Un compte-rendu de la/des visites vous est adressé. Il détermine si le RGA est la <span class="gl" onclick="glOpen('cause déterminante',this)">cause déterminante</span> des dommages, évalue le montant des réparations et vous remet un <span class="gl" onclick="glOpen('expertise (rapport d\'—)',this)">rapport d'expertise</span>. Si le RGA n'est pas la cause déterminante, il vous donnera des orientations sur les autres causes possibles.</div></div>
       </div>
 
         <!-- Contenu fusionné depuis Franchise -->
@@ -5156,7 +5158,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <!-- Q7 -->
         <button type="button" class="asbtn cn-faq-item" onclick="toggleFaq(this)">
           <div class="cn-faq-q">🔄 Quels sont les délais de gestion prévus pour l'assureur après la déclaration ?<span class="faq-arrow">›</span></div>
-          <div class="cn-faq-a">Pour tout sinistre déclaré depuis le <strong>1er janvier 2023</strong>, le Code des assurances (art. L125-2) prévoit les délais suivants :<br><br>① Dans le <strong>mois suivant la déclaration</strong> (ou la publication de l'arrêté si elle est plus tardive), l'assureur informe l'assuré des modalités de mise en jeu de la garantie et ordonne une expertise lorsqu'il la juge nécessaire.<br><br>② Dans le <strong>mois suivant la remise du rapport d'expertise définitif ou de l'état estimatif</strong>, il fait une proposition d'indemnisation, ou de réparation en nature.<br><br>③ Après l'accord de l'assuré, il dispose de <strong>21 jours pour verser l'indemnité</strong> — ou un mois pour déclencher les travaux de réparation si la voie en nature est retenue.</div>
+          <div class="cn-faq-a">Pour tout sinistre déclaré depuis le <strong>1er janvier 2023</strong>, le Code des assurances (art. L125-2) prévoit les délais suivants :<br><br>① Dans le <strong>mois suivant la déclaration</strong> (ou la publication de l'arrêté si elle est plus tardive), l'assureur informe l'assuré des modalités de mise en jeu de la garantie et ordonne, le cas échéant, une expertise.<br><br>② Dans le <strong>mois suivant la remise du rapport d'expertise définitif ou de l'état estimatif</strong>, il fait une proposition d'indemnisation, ou de réparation en nature.<br><br>③ Après l'accord de l'assuré, il dispose de <strong>21 jours pour verser l'indemnité</strong> — ou un mois pour déclencher les travaux de réparation si la voie en nature est retenue.</div>
         </button>
 
         <!-- Q8 -->
@@ -5458,7 +5460,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="background:#f0e8fe;border-radius:12px;padding:12px 14px;">
             <div style="font-size:13.5px;font-weight:800;color:#6a2a8a;margin-bottom:6px;">④ Onglet Mon Dossier</div>
-            <div style="font-size:13px;color:#4a2a6a;line-height:1.6;">Visualisez le taux de complétion de votre dossier et générez votre PDF de synthèse à remettre à votre expert ou votre assureur.</div>
+            <div style="font-size:13px;color:#4a2a6a;line-height:1.6;">Visualisez le taux de complétion de votre dossier et générez votre PDF de synthèse à remettre à votre assureur ou à un professionnel.</div>
           </div>
           <div style="background:#fdf6e8;border-radius:12px;padding:12px 14px;">
             <div style="font-size:13.5px;font-weight:800;color:#c06000;margin-bottom:6px;">📚 Le Glossaire</div>
@@ -5701,7 +5703,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">🎯 Objectif</div>
-            <div style="color:#4a5a3a;">Permettre à tout assuré, même sans connaissance préalable du RGA, de comprendre le régime et d'organiser ses informations de façon claire avant l'intervention d'un expert.</div>
+            <div style="color:#4a5a3a;">Permettre à tout assuré, même sans connaissance préalable du RGA, de comprendre le régime et d'organiser ses informations de façon claire, qu'un expert intervienne ou non.</div>
           </div>
           <div style="padding:12px 14px;background:#F5F8F4;border-radius:10px;">
             <div style="font-weight:800;color:#2d5a27;margin-bottom:4px;">📚 Sources scientifiques</div>
@@ -6486,17 +6488,17 @@ const PROFIL_CONFIG = {
   1: { grises:[], infoSteps:[], actives:[1,2,3,5,6,7,8,9,10,11,13,14], startStep:1,
        icon:'🔍', label:'Profil 1 — Parcours complet', barClass:'p1',
        title:'Je viens de constater une fissure',
-       sub:'Je ne sais pas encore si c\'est le RGA. Je démarre depuis le début et veux constituer mon dossier complet.',
+       sub:'La cause n\'est pas encore connue : RGA ou autre chose. Je démarre depuis le début pour constituer mon dossier.',
        pill:'📍 Étapes 1 à 12 — parcours complet' },
   2: { grises:[], infoSteps:[1,2,3], actives:[5,6,7,8,9,10,11,13,14], startStep:4,
        icon:'📋', label:'Profil 2 — J\'attends l\'arrêté Cat Nat', barClass:'p2',
        title:'Je viens de déclarer mon sinistre à mon assureur et/ou j\'attends la publication de l\'arrêté Cat Nat',
-       sub:'Mon sinistre est déclaré mais ma commune n\'est pas encore reconnue. Je prépare mon dossier en attendant.',
+       sub:'Ma commune n\'est pas encore reconnue et la cause n\'est pas établie. Je prépare mon dossier en attendant.',
        pill:'📍 À partir de l\'étape 4' },
   3: { grises:[], infoSteps:[1,2,3,5,6,7,8,9,10], actives:[11,13,14], startStep:10,
        icon:'🏗️', label:'Profil 3 — Expert missionné', barClass:'p3',
        title:'Un expert est missionné pour mon dossier',
-       sub:'L\'expertise est en cours ou terminée. Je suis en phase d\'indemnisation et de réparation de mon bien.',
+       sub:'L\'expertise est prévue, en cours ou terminée. Elle peut conclure que le RGA est en cause, ou non.',
        pill:'📍 À partir de l\'étape 10' },
 };
 let _currentProfil = null;
@@ -6683,12 +6685,12 @@ function closeAllDashSearchAndGo(){
 
 const CHECKLIST_JOURJ_ITEMS = [
   {ic:'📋', label:"Votre attestation d'assurance habitation", sub:"Document prouvant que votre contrat était bien en vigueur"},
-  {ic:'📰', label:"Une copie de l'arrêté Cat Nat de votre commune", sub:"Disponible sur Géorisques ou auprès de votre mairie"},
+  {ic:'📰', label:"Une copie de l'arrêté Cat Nat de votre commune, s'il existe", sub:"Disponible sur Géorisques ou auprès de votre mairie"},
   {ic:'📸', label:"Vos photos des fissures, datées si possible", sub:"Idéalement avec une règle ou un objet pour l'échelle"},
   {ic:'📝', label:"Votre déclaration de sinistre et son accusé de réception", sub:"Preuve de la date de votre démarche"},
   {ic:'🏠', label:"Le permis de construire ou l'acte d'achat de votre bien", sub:"Pour situer l'époque de construction"},
   {ic:'🔑', label:"Un accès dégagé aux zones à inspecter", sub:"Sous-sol, façades, jardin si pertinent"},
-  {ic:'📐', label:"Le plan de votre maison, si vous en disposez", sub:"Facultatif mais utile à l'expert"},
+  {ic:'📐', label:"Le plan de votre maison, si vous en disposez", sub:"Facultatif, mais utile pour localiser les fissures"},
   {ic:'✍️', label:"De quoi noter ses observations et vos questions", sub:"Vous pouvez aussi utiliser directement ArgiQare"}
 ];
 function openChecklistJourJ(){
@@ -7796,14 +7798,14 @@ function updateCatnatThumb(){
 }
 
 const GL={
-  'RGA':{badge:'Phénomène naturel',def:'Le Retrait-Gonflement des Argiles désigne les mouvements de terrain causés par la variation de la teneur en eau des sols argileux : sécheresse → rétraction, pluie → gonflement. Ces cycles répétés fissurent les fondations et les murs.',src:'Source : BRGM / Art. L125-1 Code des assurances'},
+  'RGA':{badge:'Phénomène naturel',def:'Le Retrait-Gonflement des Argiles désigne les mouvements de terrain causés par la variation de la teneur en eau des sols argileux : sécheresse → rétraction, pluie → gonflement. Ces cycles répétés peuvent fissurer les fondations et les murs. Une fissure peut aussi avoir une autre cause.',src:'Source : BRGM / Art. L125-1 Code des assurances'},
   'Cat Nat':{badge:'Régime légal',def:'Régime légal des Catastrophes Naturelles institué par la loi du 13 juillet 1982. Tout contrat d\'assurance comportant une garantie incendie ou dommages aux biens doit obligatoirement couvrir les effets des catastrophes naturelles.',src:'Source : Loi n° 82-600 du 13 juillet 1982'},
   'catastrophe naturelle':{badge:'Notion légale',def:'Événement naturel d\'intensité anormale ayant causé des dommages matériels directs non assurables. La reconnaissance officielle nécessite un arrêté interministériel publié au Journal Officiel pour la commune et la période concernées.',src:'Source : Art. L125-1 Code des assurances'},
   'arrêté interministériel':{badge:'Acte administratif',def:'Décision signée par les ministres compétents et publiée au Journal Officiel, qui reconnaît l\'état de catastrophe naturelle pour une commune sur une période donnée. Sans cet arrêté, la garantie Cat Nat ne peut pas être mobilisée.',src:'Source : Art. L125-1 Code des assurances'},
   'franchise':{badge:'Terme assurantiel',def:'Part des dommages qui reste à la charge de l\'assuré après indemnisation. Pour les biens à usage d\'habitation en cas de RGA, elle est fixée par la loi à 1 520 €. La franchise légale n\'est pas rachetable.',src:'Source : Art. A125-1 Code des assurances'},
   'prescription':{badge:'Délai légal',def:'Durée au-delà de laquelle une action en justice n\'est plus recevable. Pour les sinistres RGA, ce délai a été porté à 5 ans par la Loi Baudu du 28 décembre 2021 (contre 2 ans pour les autres périls Cat Nat).',src:'Source : Art. L114-1 Code des assurances'},
-  'sinistre':{badge:'Terme assurantiel',def:'Réalisation du risque couvert par le contrat d\'assurance. Dans le cadre Cat Nat RGA, le sinistre est constitué par les dommages matériels directs causés au bâti dont la cause déterminante est le retrait-gonflement des argiles.',src:'Source : Art. L125-1 Code des assurances'},
-  'cause déterminante':{badge:'Critère d\'indemnisation',def:'Condition essentielle : le phénomène naturel reconnu par l\'arrêté doit être la cause principale des dommages subis. L\'expert d\'assurance détermine si le RGA est bien la cause déterminante des désordres constatés.',src:'Source : Art. L125-1 Code des assurances'},
+  'sinistre':{badge:'Terme assurantiel',def:'Réalisation du risque couvert par le contrat d\'assurance. Dans le cadre Cat Nat RGA, la garantie vise les dommages matériels directs dont la cause déterminante est le retrait-gonflement des argiles. Déclarer un sinistre ne veut pas dire que cette cause est établie.',src:'Source : Art. L125-1 Code des assurances'},
+  'cause déterminante':{badge:'Critère d\'indemnisation',def:'Condition essentielle : le phénomène naturel reconnu par l\'arrêté doit être la cause principale des dommages subis. S\'il est missionné, l\'expert d\'assurance détermine si le RGA est, ou non, la cause déterminante des désordres constatés.',src:'Source : Art. L125-1 Code des assurances'},
   'dommages matériels directs':{badge:'Notion légale',def:'Dommages portant atteinte directement à un bien assuré dont la cause déterminante est l\'événement Cat Nat. Incluent les frais géotechniques, d\'architecte, de démolition. N\'incluent pas les éléments annexes non indissociables du bâti.',src:'Source : Art. L125-1 al. 3 Code des assurances'},
   'déchéance de garantie':{badge:'Sanction contractuelle',def:'Perte du droit à indemnisation due au non-respect d\'une obligation par l\'assuré. En matière Cat Nat, une déclaration faite plus de 30 jours après la publication de l\'arrêté peut y exposer, sous les conditions prévues par le contrat et la loi.'},
   'MRH':{badge:'Type de contrat',def:'Multirisques Habitation : contrat couvrant le logement contre incendie, dégât des eaux, vol, responsabilité civile… La garantie Cat Nat est obligatoirement incluse dans tout contrat MRH comportant une garantie incendie.',src:'Source : Art. L125-1 Code des assurances'},
@@ -7812,15 +7814,15 @@ const GL={
   'cat nat — catastrophe naturelle':{badge:'Régime légal',def:'Régime de couverture des catastrophes naturelles institué par la loi du 13 juillet 1982. La garantie Cat Nat est obligatoire dans tout contrat MRH. Elle s\'active après publication d\'un arrêté interministériel au Journal Officiel.',src:'Source : Loi n° 82-600 du 13 juillet 1982'},
   'arrêté de reconnaissance':{badge:'Acte administratif',def:'Arrêté interministériel publié au Journal Officiel reconnaissant l\'état de catastrophe naturelle pour une commune et une période données. Condition sine qua non pour toute indemnisation Cat Nat.',src:'Source : Art. L125-1 Code des assurances'},
   'déclaration de sinistre':{badge:'Acte assurantiel',def:'Démarche par laquelle l\'assuré informe son assureur de la survenance d\'un sinistre. En matière Cat Nat, elle doit être effectuée dans les 30 jours suivant la publication de l\'arrêté au Journal Officiel.',src:'Source : Art. L125-1 Code des assurances'},
-  'expert d\'assurance':{badge:'Professionnel',def:'Professionnel mandaté par l\'assureur pour évaluer les dommages, en déterminer la cause et proposer une indemnisation. Distinct de l\'expert d\'assuré, mandaté et rémunéré par l\'assuré.',src:'Source : Art. L125-2 Code des assurances'},
+  'expert d\'assurance':{badge:'Professionnel',def:'Professionnel que l\'assureur peut mandater pour évaluer les dommages et en déterminer la cause. Il peut conclure que le RGA est en cause, ou non. Distinct de l\'expert d\'assuré, mandaté et rémunéré par l\'assuré.',src:'Source : Art. L125-2 Code des assurances'},
   'contre-expertise':{badge:'Procédure',def:'Expertise ordonnée à la demande de l\'assuré, réalisée par un expert indépendant qu\'il mandate. Elle donne un second avis technique sur les conclusions de l\'expert de l\'assureur. En cas de désaccord persistant, un troisième expert peut être désigné.',src:'Source : Art. L125-2 Code des assurances'},
   'franchise légale':{badge:'Terme assurantiel',def:'Montant restant à la charge de l\'assuré, fixé par la loi et non rachetable. Pour le RGA, elle s\'élève à 1 520 € pour les habitations non professionnelles. Pour les autres Cat Nat, le minimum est de 380 €.',src:'Source : Art. A125-1 Code des assurances'},
   'indemnisation':{badge:'Terme assurantiel',def:'Versement par l\'assureur d\'une somme compensant les dommages subis, après déduction de la franchise légale. L\'assuré a l\'obligation légale depuis 2023 d\'affecter cette somme à la réparation effective de son bien.',src:'Source : Ordonnance 2023-78'},
   'indemnité':{badge:'Terme assurantiel',def:'Somme versée par l\'assureur en réparation du préjudice subi. En Cat Nat RGA, son montant est déterminé par le rapport d\'expertise et déduit de la franchise légale de 1 520 €.',src:'Source : Art. L125-2 Code des assurances'},
-  'mrh — multirisques habitation':{badge:'Type de contrat',def:'Contrat d\'assurance global couvrant le logement et son contenu. La garantie Cat Nat est obligatoirement intégrée dès lors que le contrat couvre les dommages aux biens. C\'est ce contrat qui permet l\'indemnisation RGA.',src:'Source : Art. L125-1 Code des assurances'},
+  'mrh — multirisques habitation':{badge:'Type de contrat',def:'Contrat d\'assurance global couvrant le logement et son contenu. La garantie Cat Nat est obligatoirement intégrée dès lors que le contrat couvre les dommages aux biens. C\'est dans le cadre de ce contrat qu\'une indemnisation peut être étudiée.',src:'Source : Art. L125-1 Code des assurances'},
   'médiateur de l\'assurance':{badge:'Recours amiable',def:'Instance indépendante permettant de résoudre à l\'amiable un litige entre un assuré et son assureur. Gratuit pour l\'assuré. Il peut être saisi après une réclamation écrite auprès de l\'assureur. Délai de réponse : 90 jours.',src:'Source : Directive européenne 2013/11/UE'},
   'surprime cat nat':{badge:'Terme assurantiel',def:'Cotisation additionnelle obligatoire intégrée à votre prime d\'assurance, destinée à financer le régime Cat Nat. Son taux est fixé par l\'État et identique pour tous les assureurs. Il s\'élève à 20 % pour les contrats MRH depuis le 1er janvier 2025.',src:'Source : Art. L125-2 Code des assurances'},
-  'facteur de prédisposition':{badge:'Notion technique',def:'Caractéristique du terrain ou du bâti qui accroît la vulnérabilité au RGA : sol très argileux, fondations superficielles, arbres à proximité, remblai, terrain en pente. Évalué par l\'expert lors de sa visite.',src:'Source : BRGM'},
+  'facteur de prédisposition':{badge:'Notion technique',def:'Caractéristique du terrain ou du bâti qui accroît la vulnérabilité au RGA : sol très argileux, fondations superficielles, arbres à proximité, remblai, terrain en pente. Sa présence ne prouve pas que le RGA est la cause des fissures. Évalué par l\'expert, si une expertise a lieu.',src:'Source : BRGM'},
   'fissure (types de —)':{badge:'Classification technique',def:'Le modèle officiel de rapport d\'expertise classe les dommages en six niveaux, de 0 (négligeables : microfissures de moins de 0,2 mm) à 5 (très sérieux : structure instable). La largeur de la fissure n\'est qu\'un des critères : l\'état des portes, des planchers et de la structure compte aussi. Ce classement revient à l\'expert.',src:'Source : Arrêté du 24 janvier 2025'},
   'fondations superficielles':{badge:'Notion technique',def:'Fondations de faible profondeur (moins de 80 cm), non adaptées aux sols argileux. Particulièrement vulnérables au RGA car situées dans la zone de variation d\'humidité du sol. Fréquentes dans les constructions antérieures aux années 2000.',src:'Source : BRGM / Étude CSTB'},
   'drainage (système de —)':{badge:'Notion technique',def:'Dispositif destiné à évacuer les eaux de pluie ou de nappe loin des fondations. Un drainage défaillant favorise l\'accumulation d\'eau contre les fondations et amplifie les mouvements du sol argileux.'},
@@ -7828,7 +7830,7 @@ const GL={
   'ppr — plan de prévention des risques':{badge:'Document réglementaire',def:'Document établi par l\'État délimitant les zones exposées aux risques naturels et prescrivant des mesures de prévention. Le PPR RGA peut imposer des règles de construction dans les zones à risque identifiées.',src:'Source : Art. L562-1 Code de l\'environnement'},
   'prescription (délai de —)':{badge:'Délai légal',def:'Pour les sinistres RGA, le délai de prescription a été porté à 5 ans depuis la Loi Baudu du 28 décembre 2021. Il court en principe à compter de la publication de l\'arrêté Cat Nat au Journal Officiel ; ce point de départ peut être reporté dans certains cas.',src:'Source : Art. L114-1 Code des assurances'},
   'relogement d\'urgence':{badge:'Prestation légale',def:'Prise en charge des frais de relogement temporaire lorsque la résidence principale est rendue impropre à l\'habitation par les dommages. Applicable depuis le 1er novembre 2023, dans la limite de 6 mois.',src:'Source : Loi Baudu 28/12/2021'},
-  'expertise (rapport d\'—)':{badge:'Document clé',def:'Document rédigé par l\'expert mandaté par l\'assureur, récapitulant ses constats, l\'analyse des causes et la proposition d\'indemnisation. L\'assureur communique le rapport définitif à l\'assuré, qui peut recourir à une contre-expertise.',src:'Source : Art. L125-2 Code des assurances'},
+  'expertise (rapport d\'—)':{badge:'Document clé',def:'Document rédigé par l\'expert mandaté par l\'assureur, récapitulant ses constats, l\'analyse des causes et l\'évaluation des réparations. L\'assureur communique le rapport définitif à l\'assuré, qui peut recourir à une contre-expertise.',src:'Source : Art. L125-2 Code des assurances'},
   'brgm':{badge:'Institution',def:'Bureau de Recherches Géologiques et Minières. Établissement public qui cartographie les aléas naturels en France, notamment l\'aléa RGA (carte nationale disponible sur Géorisques). Ses données sont utilisées par les experts et les assureurs.',src:'Source : BRGM — georisques.gouv.fr'},
   'étude géotechnique g2':{badge:'Investigation technique',def:'Mission d\'étude de sol réalisée par un bureau géotechnique. La G2 (mission de base) comprend des sondages pour analyser la nature et le comportement du sol sous les fondations. Le régime Cat Nat inclut les études rendues nécessaires pour la remise en état.',src:'Source : Norme NF P94-500 / Art. L125-1 Code des assurances'},
   'attestation d\'assurance':{badge:'Document contractuel',def:'Document délivré par l\'assureur certifiant l\'existence et les caractéristiques du contrat en vigueur. Elle prouve que le bien était bien assuré à la date du sinistre reconnu par l\'arrêté Cat Nat.',src:'Source : Art. L112-2 Code des assurances'},
@@ -7964,7 +7966,7 @@ function _deliverPDF(doc, filename, wantShare){
       try {
         const file = new File([blob], filename, { type: 'application/pdf' });
         if(navigator.canShare({ files: [file] })){
-          navigator.share({ files: [file], title: 'Dossier ArgiQare — Synthèse RGA' })
+          navigator.share({ files: [file], title: 'Dossier ArgiQare — Synthèse' })
             .catch(() => _savePdfBlob(blob, filename, standalone));
           return;
         }
@@ -8179,7 +8181,7 @@ function generatePDF(opts){
   // ================= PAGE 1 : COUVERTURE (cadre doré) =================
   doc.setFillColor(...CR);doc.rect(0,0,W,H,'F');frame();
   const cx=W/2;let yc=66;serifLogo(cx,yc,42);doc.setDrawColor(...OR);doc.setLineWidth(0.5);doc.line(cx-34,yc+8,cx+34,yc+8);
-  yc+=28;doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text('DOSSIER DE SYNTHÈSE',cx,yc,{align:'center'});doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('RETRAIT-GONFLEMENT DES ARGILES (RGA)',cx,yc+8.5,{align:'center'});
+  yc+=28;doc.setFontSize(22);doc.setFont('helvetica','bold');doc.setTextColor(...VD);doc.text('DOSSIER DE SYNTHÈSE',cx,yc,{align:'center'});doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('FISSURES ET DÉSORDRES CONSTATÉS SUR LA MAISON',cx,yc+8.5,{align:'center'});
   yc+=32;doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('ASSURÉ',cx,yc,{align:'center'});doc.setFontSize(17);doc.setTextColor(...INK);doc.text(nomA,cx,yc+8,{align:'center'});doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(adresse||'—',cx,yc+15,{align:'center'});
   yc+=32;doc.setFontSize(7);doc.setFont('helvetica','bold');doc.setTextColor(...GY);doc.text('SITUATION',cx,yc,{align:'center'});doc.setFontSize(12);doc.setTextColor(...VD);const ptl=doc.splitTextToSize(profilTitle,CW-6);doc.text(ptl,cx,yc+8,{align:'center'});let sy=yc+8+(ptl.length-1)*5.5;doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(...GY);doc.text(departNote,cx,sy+6,{align:'center'});
   drawSommaire(cx,Math.min(sy+6+20,192));
@@ -8453,7 +8455,7 @@ function refreshCompletion(){
       if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     } else {
       bannerStatus.textContent = "Votre dossier est prêt à " + diagPct + "%";
-      if(bannerSub) bannerSub.textContent = "Votre dossier est complet. Téléchargez votre synthèse PDF et remettez-la à votre expert d'assurance, à votre assureur ou à tout professionnel du bâtiment qui vous accompagne.";
+      if(bannerSub) bannerSub.textContent = "Votre dossier est complet. Téléchargez votre synthèse PDF et remettez-la à votre assureur, à un expert s'il est missionné, ou à tout professionnel du bâtiment qui vous accompagne.";
       if(bannerBtn) bannerBtn.textContent = "Générer mon dossier PDF";
     }
   }
@@ -8591,7 +8593,7 @@ function refreshCompletion(){
     if(nIc && nTxt){
       if(hasDownloaded){
         nIc.textContent  = '🎉';
-        nTxt.innerHTML   = 'Votre dossier est complet. Pensez à le <strong>partager</strong> avec votre expert ou un proche.';
+        nTxt.innerHTML   = 'Votre dossier est complet. Pensez à le <strong>partager</strong> avec votre assureur ou un proche.';
       } else if(isReady){
         nIc.textContent  = '📄';
         nTxt.innerHTML   = 'Tout est prêt — <strong>générez votre PDF</strong> juste en dessous.';
@@ -8716,16 +8718,16 @@ function refreshCompletion(){
     { uid:'etude-g2',                  label:'🪨 Rapport géotechnique G2',                       stepId:'step-11b', stepNum:10, stepLabel:"L'expertise" },
     { uid:'proposition-indemnisation', label:'💶 Proposition d\'indemnisation de l\'assureur',    stepId:'step-13b', stepNum:11, stepLabel:'La proposition d\'indemnisation' },
     { uid:'autres-travaux',            label:'🏗️ Autres documents (travaux)',                    stepId:'step-14b', stepNum:12, stepLabel:'Les travaux de réparation' },
-    { uid:'rga-tiers', selonCas:true, label:"📎 Dégâts causés à des tiers", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-etude-sol', selonCas:true, label:"📎 Étude de sol avant construction", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-permis', selonCas:true, label:"📎 Permis de construire", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-attestation', selonCas:true, label:"📎 Attestation retrait-gonflement des argiles", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-achat', selonCas:true, label:"📎 Acte d'achat avec ses annexes", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-travaux', selonCas:true, label:"📎 Devis, factures, PV de réception", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-assainissement', selonCas:true, label:"📎 Contrôle de l'assainissement individuel", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-location', selonCas:true, label:"📎 États des lieux", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-sinistre', selonCas:true, label:"📎 Ancien sinistre sécheresse", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
-    { uid:'rga-honneur', selonCas:true, label:"📎 Déclaration sur l'honneur", stepId:'step-10b', stepNum:9, stepLabel:"Documents et informations pour l'expert" },
+    { uid:'rga-tiers', selonCas:true, label:"📎 Dégâts causés à des tiers", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-etude-sol', selonCas:true, label:"📎 Étude de sol avant construction", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-permis', selonCas:true, label:"📎 Permis de construire", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-attestation', selonCas:true, label:"📎 Attestation retrait-gonflement des argiles", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-achat', selonCas:true, label:"📎 Acte d'achat avec ses annexes", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-travaux', selonCas:true, label:"📎 Devis, factures, PV de réception", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-assainissement', selonCas:true, label:"📎 Contrôle de l'assainissement individuel", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-location', selonCas:true, label:"📎 États des lieux", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-sinistre', selonCas:true, label:"📎 Ancien sinistre sécheresse", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
+    { uid:'rga-honneur', selonCas:true, label:"📎 Déclaration sur l'honneur", stepId:'step-10b', stepNum:9, stepLabel:"Documents utiles en cas d'expertise" },
   ];
 
   (function renderDossierPieces(){
@@ -8936,7 +8938,7 @@ function previewDossierContent(){
       <div style="padding:${P(8)} ${P(6)} ${P(5)};margin-right:${bandW}px;">
         <div style="font-size:${F(30)};font-weight:400;color:${VD};line-height:1;">argi<span style="color:${OR2};font-weight:700;">Q</span>are</div>
         <div style="font-size:${F(18)};font-weight:800;color:${VD};margin-top:${P(4)};letter-spacing:.5px;">DOSSIER DE SYNTHÈSE</div>
-        <div style="font-size:${F(9)};color:${GY};margin-top:${P(1)};">Retrait-Gonflement des Argiles</div>
+        <div style="font-size:${F(9)};color:${GY};margin-top:${P(1)};">Fissures et désordres constatés sur la maison</div>
         <div style="margin-top:${P(6)};border-left:${Math.round(2.5*S)}px solid ${OR};padding-left:${P(4)};">
           <div style="font-size:${F(6.5)};font-weight:700;color:${GY};letter-spacing:1px;">ASSURÉ</div>
           <div style="font-size:${F(14)};font-weight:800;color:${BK};margin-top:${P(1)};">${esc(nomA)}</div>
@@ -9320,7 +9322,7 @@ const GLOSSAIRE = [
   {
     term: "Sinistre",
     tag: "Assurance", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Événement dommageable prévu par le contrat d'assurance et donnant lieu à une indemnisation. Dans le contexte RGA, il désigne les dommages matériels causés par le phénomène de retrait-gonflement des argiles, reconnu par arrêté interministériel Cat Nat."
+    def: "Événement dommageable prévu par le contrat d'assurance et donnant lieu à une indemnisation. Dans le contexte RGA, il désigne les dommages déclarés à l'assureur. Le lien avec le retrait-gonflement des argiles reste à établir."
   },
   {
     term: "Déclaration de sinistre",
@@ -9350,12 +9352,12 @@ const GLOSSAIRE = [
   {
     term: "Expertise (rapport d'—)",
     tag: "Procédure", tagColor: "#e8f0fe", tagText: "#1a5a8a",
-    def: "Évaluation technique réalisée par un expert mandaté par l'assureur pour constater les dommages, en déterminer la cause et estimer le coût de réparation. Depuis les arrêtés du 24 janvier 2025, le rapport d'expertise RGA suit un modèle normalisé et doit être transmis à l'assuré."
+    def: "Évaluation technique que l'assureur peut confier à un expert pour constater les dommages, en déterminer la cause et estimer le coût de réparation. Depuis les arrêtés du 24 janvier 2025, le rapport d'expertise RGA suit un modèle normalisé et doit être transmis à l'assuré."
   },
   {
     term: "Expert d'assurance",
     tag: "Acteur", tagColor: "#e8f5e4", tagText: "#2d5a27",
-    def: "Professionnel mandaté par l'assureur (ou l'assuré) pour évaluer les dommages et établir un rapport technique. Dans le cadre du RGA, il utilise un modèle de rapport normalisé. Une qualification professionnelle des sociétés d'expertise RGA a été créée par un arrêté du 9 août 2026."
+    def: "Professionnel que l'assureur (ou l'assuré) peut mandater pour évaluer les dommages et établir un rapport technique. Il peut conclure que le RGA est en cause, ou non. Dans le cadre du RGA, il utilise un modèle de rapport normalisé. Une qualification professionnelle des sociétés d'expertise RGA a été créée par un arrêté du 9 août 2026."
   },
   {
     term: "Indemnisation",
@@ -9380,7 +9382,7 @@ const GLOSSAIRE = [
   {
     term: "MRH — Multirisques Habitation",
     tag: "Contrat", tagColor: "#f0e8fe", tagText: "#6a2a8a",
-    def: "Contrat d'assurance couvrant l'ensemble des risques liés à un logement (incendie, dégâts des eaux, vol, responsabilité civile…). La garantie catastrophes naturelles y est obligatoirement adossée, ce qui déclenche automatiquement la couverture RGA en cas d'arrêté interministériel de reconnaissance."
+    def: "Contrat d'assurance couvrant l'ensemble des risques liés à un logement (incendie, dégâts des eaux, vol, responsabilité civile…). La garantie catastrophes naturelles y est obligatoirement adossée, mais elle ne joue pour le RGA que si un arrêté couvre la commune et la période, et si le RGA est la cause déterminante des dommages."
   },
   {
     term: "Surprime Cat Nat",
@@ -9451,12 +9453,12 @@ const GLOSSAIRE = [
   {
     term: "Tassement différentiel",
     tag: "Construction", tagColor: "#f0ece4", tagText: "#5a4a30",
-    def: "Mouvement inégal de différentes parties d'une même fondation, lié à une variation de volume non uniforme du sol support. Dans le contexte RGA, il survient lorsque certaines zones du sol sont plus argileuses ou plus humides que d'autres, provoquant des fissures obliques ou en escalier caractéristiques sur le bâti."
+    def: "Mouvement inégal de différentes parties d'une même fondation, lié à une variation de volume non uniforme du sol support. Dans le contexte RGA, il survient lorsque certaines zones du sol sont plus argileuses ou plus humides que d'autres, pouvant provoquer des fissures, souvent obliques ou en escalier. Des fissures de ce type peuvent aussi avoir une autre cause."
   },
   {
     term: "Fissure (types de —)",
     tag: "Pathologie du bâtiment", tagColor: "#f0ece4", tagText: "#5a4a30",
-    def: "Ouverture linéaire dans un matériau de construction. Dans le RGA, on distingue les fissures en façade (obliques ou en escalier), les lézardes (plus de 2 mm), les fissurations internes sur enduits ou carrelages, et les désaffleurements d'encadrements. Leur orientation et leur évolution saisonnière sont des éléments clés de diagnostic."
+    def: "Ouverture linéaire dans un matériau de construction. Ses causes possibles sont nombreuses : sécheresse, travaux, fuite d'eau, vieillissement. Dans le cas du RGA, on distingue les fissures en façade (obliques ou en escalier), les lézardes (plus de 2 mm), les fissurations internes sur enduits ou carrelages, et les désaffleurements d'encadrements. Leur aspect ne suffit pas à en établir la cause : cela revient à un professionnel."
   },
   {
     term: "Étude géotechnique G2",
@@ -9546,7 +9548,7 @@ const GLOSSAIRE = [
   {
     term: "Attestation d'assurance",
     tag: "Document", tagColor: "#e8f0fe", tagText: "#1a5a8a",
-    def: "Document officiel délivré par l'assureur certifiant qu'un contrat d'assurance est en vigueur pour un bien donné à une date précise. Dans le cadre d'un sinistre RGA, l'attestation d'assurance habitation est l'une des pièces justificatives essentielles à fournir à l'expert mandaté, conformément à l'arrêté du 24 janvier 2025."
+    def: "Document officiel délivré par l'assureur certifiant qu'un contrat d'assurance est en vigueur pour un bien donné à une date précise. Dans le cadre d'un sinistre RGA, l'attestation d'assurance habitation est l'une des pièces à fournir à l'expert, s'il est mandaté, conformément à l'arrêté du 24 janvier 2025."
   },
   /* ── 30 NOUVEAUX TERMES ── */
   {
@@ -9622,12 +9624,12 @@ const GLOSSAIRE = [
   {
     term: "Permis de construire",
     tag: "Urbanisme", tagColor: "#fff3d0", tagText: "#8a6000",
-    def: "Autorisation administrative délivrée par la mairie avant la construction d'une maison. Il mentionne la date de construction, les plans et les caractéristiques du bâtiment. Dans le cadre d'un sinistre RGA, l'expert vous demandera ce document pour vérifier l'époque de construction (avant ou après les normes de fondation en zone argileuse) et pour comparer l'état actuel au projet d'origine."
+    def: "Autorisation administrative délivrée par la mairie avant la construction d'une maison. Il mentionne la date de construction, les plans et les caractéristiques du bâtiment. En cas d'expertise, ce document peut être demandé pour vérifier l'époque de construction (avant ou après les normes de fondation en zone argileuse) et pour comparer l'état actuel au projet d'origine."
   },
   {
     term: "Remblai",
     tag: "Géotechnique", tagColor: "#e8f5e4", tagText: "#2d5a27",
-    def: "Apport de terre ou de matériaux effectué pour rehausser ou combler un terrain naturellement creux ou en pente. Un terrain comportant du remblai sous les fondations est plus sensible au RGA car ce sol rapporté est souvent hétérogène, mal compacté, et réagit différemment aux variations d'humidité que le sol naturel en place. L'expert cherchera à savoir si votre terrain a été remblayé."
+    def: "Apport de terre ou de matériaux effectué pour rehausser ou combler un terrain naturellement creux ou en pente. Un terrain comportant du remblai sous les fondations est plus sensible au RGA car ce sol rapporté est souvent hétérogène, mal compacté, et réagit différemment aux variations d'humidité que le sol naturel en place. En cas d'expertise, ce point peut être examiné."
   },
   {
     term: "Profondeur critique",
@@ -10056,7 +10058,7 @@ const TUTO_STEPS = [
     iconBg: 'linear-gradient(135deg,#8a6000,#c08000)',
     title: 'Onglet Mon Parcours',
     sub: '12 étapes pour documenter votre situation',
-    body: 'Définissez votre profil, puis suivez les étapes pour documenter votre sinistre : du constat de vos fissures à l\'information à la mairie, de la déclaration de sinistre auprès de votre assureur jusqu\'aux travaux de réparation. Pour chaque point, indiquez si vous êtes concerné — les sous-questions apparaissent automatiquement.'
+    body: 'Définissez votre profil, puis suivez les étapes pour documenter votre situation, du constat de vos fissures aux travaux éventuels. Une fissure peut avoir bien des causes : toutes les étapes ne vous concerneront pas forcément. Pour chaque point, indiquez si vous êtes concerné — les sous-questions apparaissent automatiquement.'
   },
   {
     tab: 'dossier',
@@ -10064,8 +10066,8 @@ const TUTO_STEPS = [
     icon: '📁',
     iconBg: 'linear-gradient(135deg,#6a2a8a,#9a4ab0)',
     title: 'Onglet Mon Dossier',
-    sub: 'Votre synthèse prête pour l\'expert',
-    body: 'Visualisez le taux de complétion de votre dossier et générez votre PDF de synthèse. Ce document peut être remis à votre expert lors de sa visite ou joint à votre déclaration de sinistre auprès de votre assureur.'
+    sub: 'Votre synthèse, prête à transmettre',
+    body: 'Visualisez le taux de complétion de votre dossier et générez votre PDF de synthèse. Ce document peut être joint à votre déclaration de sinistre, ou remis à un expert s\'il est missionné.'
   },
   {
     tab: 'catnat',
@@ -10690,7 +10692,7 @@ function refreshDashboard(){
     } else {
       window._cockpitTarget = 'dossier';
       t.textContent = 'Votre dossier est prêt 🎉';
-      s.textContent = 'Générez votre synthèse à remettre à l\'expert ou à l\'assureur.';
+      s.textContent = 'Générez votre synthèse à remettre à votre assureur ou à un professionnel.';
       c.textContent = 'Voir mon dossier →';
     }
   })();
@@ -11258,12 +11260,12 @@ function updateFeedback(stepId){
     step1:    '🔍 Fissures documentées — bonne base pour la suite !',
     step2:    '📋 Arrêté Cat Nat renseigné — étape suivante du parcours disponible.',
     step3:    '🏛️ Contacts renseignés — bien noté.',
-    step5:    "🌍 Environnement documenté — ces infos seront utiles à l'expert.",
+    step5:    "🌍 Environnement documenté — ces infos seront utiles à votre dossier.",
     step6:    '⚡ Facteurs déclencheurs renseignés — bon travail !',
     step7:    '🛡️ Historique complété — votre dossier prend forme.',
     step8:    '🔎 Désordres décrits — étape clé pour votre dossier.',
     step9:    "📎 Documents listés — bien noté.",
-    step10:   '🧑‍💼 Expertise documentée — la fin est proche !',
+    step10:   '🧑‍💼 Expertise documentée — bien noté.',
     step11:   '💶 Indemnisation renseignée — encore une étape.',
     step12:   '🏗️ Travaux renseignés — dossier complet !',
     step2new: '📋 Arrêté Cat Nat vérifié !',
@@ -11297,7 +11299,7 @@ function updateFeedback(stepId){
     }
     fb.className = 'step-feedback visible ' + (isKey ? 'key' : 'done');
     if(txt) txt.textContent = isKey
-      ? '✅ Étape clé complétée — ces informations seront précieuses pour votre expert.'
+      ? '✅ Étape clé complétée — ces informations seront utiles à votre dossier.'
       : '✅ Étape renseignée — bien noté !';
     checkMidFeedback();
     checkEndFeedback();

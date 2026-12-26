@@ -1,7 +1,7 @@
 {
-  "name": "ArgiQare — Guide RGA & Cat Nat",
+  "name": "ArgiQare — Votre dossier fissures",
   "short_name": "ArgiQare",
-  "description": "Guide interactif pour comprendre et gérer un sinistre lié au Retrait-Gonflement des Argiles (RGA) dans le cadre du régime Cat Nat.",
+  "description": "Un outil administratif pour comprendre les étapes et organiser votre dossier quand une fissure apparaît, que la cause soit le retrait-gonflement des argiles (RGA) ou non.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
