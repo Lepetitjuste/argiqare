@@ -9,7 +9,7 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.1.94'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.1.95'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
 // Ressources locales indispensables (doivent être mises en cache)
@@ -20,8 +20,8 @@ const CORE_URLS = [
   './manifest.json',
   './app.webmanifest',
   './pdf-lib.min.js',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-192-v2.png',
+  './icon-512-v2.png'
 ];
 
 // Ressources externes : mises en cache au mieux, sans bloquer l'installation
