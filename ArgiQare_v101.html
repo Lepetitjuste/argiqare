@@ -323,7 +323,6 @@ function _retourInterne(){
     ['story-overlay', closeStory],
     ['dossier-preview-overlay', closeDossierPreview],
     ['share-overlay', closeShareLink],
-    ['checklist-overlay', closeChecklistJourJ],
     ['satisfaction-overlay', closeSatisfaction],
     ['catnat-overlay', closeCatnatPopup],
     ['disclaimer-overlay', () => { document.getElementById('disclaimer-overlay').classList.add('hidden'); allerAccueil(); }]
@@ -548,6 +547,8 @@ select:focus-visible, textarea:focus-visible,
   position:absolute; top:12px; right:12px;
   font-size:15px; opacity:.6; pointer-events:none;
 }
+.expert-choix { min-height:44px; padding:9px 12px; border:1.5px solid #a05030; border-radius:10px; background:#fff; color:#7a3a1a; font:700 13px/1.3 inherit; font-family:inherit; cursor:pointer; }
+.expert-choix[aria-pressed="true"] { background:#a05030; color:#fff; }
 .diag-step.step-just-unlocked { animation: stepUnlockPop .6s cubic-bezier(.34,1.56,.64,1); }
 @keyframes stepUnlockPop {
   0%  { box-shadow:0 0 0 0 rgba(74,124,63,0); transform:scale(1); }
@@ -1849,16 +1850,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
 .dash-cockpit-sub { font-size:12.5px; color:rgba(255,255,255,.82); margin-bottom:11px; line-height:1.35; }
 .dash-cockpit-cta { display:inline-block; background:#C9A23A; color:#1a0a00; font-size:13px; font-weight:800; padding:8px 16px; border-radius:20px; }
 .dash-reassurance-icon { font-size:16px; margin-right:5px; }
-.checklist-jourj-trigger {
-  display:flex; align-items:center; gap:10px; width:100%; padding:11px 13px;
-  margin-top:8px; background:linear-gradient(135deg,#fdf6e8,#f7edd8);
-  border:1.5px solid #e8c94a; border-radius:12px; cursor:pointer; font-family:inherit;
-  text-align:left;
-}
-.checklist-jourj-ic { font-size:20px; flex-shrink:0; }
-.checklist-jourj-txt { flex:1; }
-.checklist-jourj-title { font-size:13px; font-weight:800; color:#8a6a00; }
-.checklist-jourj-sub { font-size:12px; color:#a08840; margin-top:1px; }
 .checklist-overlay { position:absolute; inset:0; z-index:715; background:rgba(20,20,15,.65); display:flex; align-items:flex-end; backdrop-filter:blur(2px); }
 .checklist-overlay.hidden { display:none; }
 .checklist-sheet { background:white; border-radius:20px 20px 0 0; width:100%; max-height:88%; overflow-y:auto; padding:18px 16px 26px; animation:slideUp .3s cubic-bezier(.4,0,.2,1); }
@@ -2433,18 +2424,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
   </div>
 
   <!-- QUIZ ORIENTATION PROFIL -->
-
-  <!-- CHECKLIST JOUR J -->
-  <div class="checklist-overlay hidden" id="checklist-overlay">
-    <div class="checklist-sheet">
-      <div class="checklist-sheet-header">
-        <div class="checklist-sheet-title">🗒️ Checklist "Jour J"</div>
-        <button class="quiz-close" onclick="closeChecklistJourJ()">✕</button>
-      </div>
-      <div class="checklist-sheet-sub">À avoir sous la main si un expert vient voir votre maison. Cochez au fur et à mesure — ces cases ne sont pas liées à votre dossier officiel, juste un pense-bête personnel.</div>
-      <div id="checklist-jourj-items"></div>
-    </div>
-  </div>
 
   <!-- PARTAGE LECTURE SEULE -->
   <div class="checklist-overlay hidden" id="share-overlay" style="align-items:flex-end;">
@@ -3882,6 +3861,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </button>
         <div class="diag-step-body">
           <div class="diag-step-intro">Une expertise peut être organisée, mais ce n'est pas systématique. Si un expert vient, il vérifiera que les caractéristiques de votre maison correspondent à votre contrat — c'est la <strong>"visite de risque"</strong>. Ces éléments pourront alors vous être demandés.</div>
+          <div style="background:#f0f7ec;border-left:3px solid #c9a23a;border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.55;color:#4a5a3a;">💡 L'assureur ou l'expert peut vous indiquer directement, avant le rendez-vous, les pièces à réunir. Toutes ne seront pas forcément demandées.</div>
           <div class="tri-item" id="tri-step6-1">
             <div class="tri-item-header">
               <div class="tri-label">🏚️ Ma maison a moins de 10 ans — je connais l'assureur construction et les entreprises ayant construit</div>
@@ -3983,6 +3963,13 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Si un expert est désigné pour votre dossier</div>
           <div class="diag-transition-bubble-text">L'étape 10 sert à suivre l'expertise : avant, pendant et après la visite. Les photos et les documents à réunir se trouvent aux étapes 8 et 9.</div>
+          <div role="group" aria-label="Où en est l'expertise ?" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            <button type="button" class="expert-choix" data-v="oui" aria-pressed="false" onclick="choisirExpert('oui')">Un expert est missionné</button>
+            <button type="button" class="expert-choix" data-v="non" aria-pressed="false" onclick="choisirExpert('non')">Un expert ne sera pas missionné</button>
+            <button type="button" class="expert-choix" data-v="attente" aria-pressed="false" onclick="choisirExpert('attente')">J'attends le missionnement d'un expert</button>
+          </div>
+          <div id="expert-note" role="status" style="display:none;font-size:12.5px;line-height:1.5;margin-top:8px;">Les étapes 10 à 12 sont grisées pour le moment. Vous pouvez changer votre réponse à tout moment.</div>
+          <input type="hidden" id="f-expert-statut" value="">
         </div>
       </div>
       <div class="diag-step" id="step-11b">
@@ -4009,11 +3996,6 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div style="background:#f0f7ec;border-left:3px solid #c9a23a;border-radius:10px;padding:11px 12px;margin-top:8px;">
             <div style="font-size:13px;color:#4a5a3a;line-height:1.5;margin-bottom:9px;">La visite n'a pas encore eu lieu ? Deux étapes vous aident à la préparer.</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" onclick="goToStep('step-9b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 8<br>Décrire les désordres</button><button type="button" onclick="goToStep('step-10b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 9<br>Réunir les documents</button></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:8px;padding:7px 10px;margin-top:8px;border-left:3px solid #a05030;">
-            <span style="font-size:14.5px;flex-shrink:0;">⚖️</span>
-            <span style="font-size:12.5px;color:#7a3a1a;flex:1;">Rôle de l'expert, droits de l'assuré et déroulement de la mission dans l'onglet <strong>Je m'informe</strong>.</span>
-            <button onclick="switchTab('catnat',document.querySelectorAll('.nav-item')[4])" style="background:#a05030;color:white;border:none;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;">Voir →</button>
           </div>
           <div class="tri-item" id="tri-step11-1">
             <div class="tri-item-header">
@@ -4042,7 +4024,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="tri-detail" id="tri-step11-3-detail">
               <div style="font-size:12.5px;color:#5a7a52;font-weight:700;margin-bottom:6px;">Ce qui a été fait, le cas échéant :</div>
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Échange écrit avec mon assureur à ce sujet (email ou courrier)</span></label>
-              <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Dossier transmis au médiateur de l'assurance</span></label>
+              <!-- Masquee, pas supprimee : les cases sont enregistrees par position -->
+              <label class="tri-sub-item" style="display:none"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Dossier transmis au médiateur de l'assurance</span></label>
             </div>
           </div>
           </div><!-- /substep-expertise-avant -->
@@ -4052,12 +4035,17 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             <div class="substep-toggle-ic">🔍</div>
             <div class="substep-toggle-txt">
               <div class="substep-toggle-title">Pendant la visite</div>
-              <div class="substep-toggle-sub">Ce qui se déroule généralement lors de la visite</div>
+              <div class="substep-toggle-sub">Un moment d'échange avec l'expert</div>
             </div>
             <span class="accordion-arrow substep-arrow" id="substep-expertise-pendant-arrow">›</span>
           </button>
           <div class="substep-body" id="substep-expertise-pendant">
-          <div class="diag-step-intro">L'assuré dispose du <strong>droit d'être présent</strong> lors de la visite. L'expert inspecte le bien, confronte ses constats au contrat (la "visite de risque") et examine si le RGA peut être la cause des dommages constatés. Les questions ci-dessous permettent simplement de documenter le déroulement de cette visite, à titre indicatif.</div>
+          <ol class="chemin-visite" style="list-style:none;margin:4px 0 14px;padding:0;">
+            <li style="position:relative;display:flex;gap:10px;padding-bottom:14px;"><span style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#cfe0c8;"></span><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#fff;color:#2d5a27;border:2px solid #4a7c3f;">1</span><div style="flex:1;padding:5px 0 0;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Avant</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">Avec ArgiQare, votre dossier est préparé : désordres décrits, photos et documents réunis.</div></div></li>
+            <li style="position:relative;display:flex;gap:10px;padding-bottom:14px;"><span style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#cfe0c8;"></span><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#2d5a27;color:#fff;border:2px solid #2d5a27;">2</span><div style="flex:1;background:#f0f7ec;border:1.5px solid #4a7c3f;border-radius:12px;padding:8px 12px 10px;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Pendant</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">C'est un <strong>moment d'échange</strong>. Vous accompagnez l'expert, vous faites le point sur vos documents et vous posez vos questions. Vous avez le <strong>droit d'être présent</strong>. L'expert examine si le <span class="gl" onclick="glOpen('RGA',this)">RGA</span> peut être la cause des dommages, ou non.</div></div></li>
+            <li style="position:relative;display:flex;gap:10px;padding-bottom:0px;"><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#fff;color:#2d5a27;border:2px solid #4a7c3f;">3</span><div style="flex:1;padding:5px 0 0;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Après</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">L'expert rédige ses conclusions. Vous ajoutez son compte-rendu ou son rapport à votre dossier.</div></div></li>
+          </ol>
+          <div style="font-size:12.5px;color:#6a6458;margin-bottom:10px;">Les questions ci-dessous servent à garder une trace de la visite.</div>
           <div class="tri-item" id="tri-step11exp-1">
             <div class="tri-item-header">
               <div class="tri-label">🏠 J'étais présent (ou représenté) lors de la visite de l'expert</div>
@@ -6679,46 +6667,6 @@ function closeAllDashSearchAndGo(){
   if(resultsBox){ resultsBox.classList.remove('visible'); resultsBox.innerHTML = ''; }
 }
 
-const CHECKLIST_JOURJ_ITEMS = [
-  {ic:'📋', label:"Votre attestation d'assurance habitation", sub:"Document prouvant que votre contrat était bien en vigueur"},
-  {ic:'📰', label:"Une copie de l'arrêté Cat Nat de votre commune, s'il existe", sub:"Disponible sur Géorisques ou auprès de votre mairie"},
-  {ic:'📸', label:"Vos photos des fissures, datées si possible", sub:"Idéalement avec une règle ou un objet pour l'échelle"},
-  {ic:'📝', label:"Votre déclaration de sinistre et son accusé de réception", sub:"Preuve de la date de votre démarche"},
-  {ic:'🏠', label:"Le permis de construire ou l'acte d'achat de votre bien", sub:"Pour situer l'époque de construction"},
-  {ic:'🔑', label:"Un accès dégagé aux zones à inspecter", sub:"Sous-sol, façades, jardin si pertinent"},
-  {ic:'📐', label:"Le plan de votre maison, si vous en disposez", sub:"Facultatif, mais utile pour localiser les fissures"},
-  {ic:'✍️', label:"De quoi noter ses observations et vos questions", sub:"Vous pouvez aussi utiliser directement ArgiQare"}
-];
-function openChecklistJourJ(){
-  const saved = JSON.parse(localStorage.getItem('argicare-checklist-jourj') || '{}');
-  const container = document.getElementById('checklist-jourj-items');
-  if(container){
-    container.innerHTML = CHECKLIST_JOURJ_ITEMS.map((it, i) => `
-      <div class="checklist-item">
-        <div class="checklist-item-cb${saved[i] ? ' checked' : ''}" onclick="toggleChecklistJourJ(${i})" id="cl-cb-${i}">${saved[i] ? '✓' : ''}</div>
-        <div>
-          <div class="checklist-item-label">${it.ic} ${it.label}</div>
-          <div class="checklist-item-sub">${it.sub}</div>
-        </div>
-      </div>
-    `).join('');
-  }
-  document.getElementById('checklist-overlay').classList.remove('hidden');
-}
-function closeChecklistJourJ(){
-  document.getElementById('checklist-overlay').classList.add('hidden');
-}
-function toggleChecklistJourJ(i){
-  const saved = JSON.parse(localStorage.getItem('argicare-checklist-jourj') || '{}');
-  saved[i] = !saved[i];
-  localStorage.setItem('argicare-checklist-jourj', JSON.stringify(saved));
-  const cb = document.getElementById('cl-cb-' + i);
-  if(cb){
-    cb.classList.toggle('checked', saved[i]);
-    cb.textContent = saved[i] ? '✓' : '';
-  }
-}
-
 function buildShareSnapshot(){
   const savedProfil = localStorage.getItem('argicare-profil');
   const cfg = savedProfil ? PROFIL_CONFIG[savedProfil] : null;
@@ -7027,6 +6975,7 @@ function toggleDiagStep(id){
     setTimeout(() => { clicked.style.animation = ''; }, 400);
     var _sp = localStorage.getItem('argicare-profil');
     var _hp = _sp && typeof PROFIL_CONFIG !== 'undefined' && PROFIL_CONFIG[_sp];
+    if(clicked.classList.contains('step-sans-expert')){ showToast('Étape grisée tant qu\'aucun expert n\'est missionné'); return; }
     showToast(_hp ? '⬆️ Complétez d\'abord l\'étape précédente à 50%' : "🧭 Choisissez d'abord votre profil dans l'Accueil");
     return;
   }
@@ -11081,6 +11030,30 @@ function refreshStepLocks(){
     }
     prevCompleted = prevCompleted && isStepFullyAnswered(id);
   });
+  appliquerExpert();
+}
+
+// Expertise : sans expert missionne, les etapes 10 a 12 restent grisees.
+function appliquerExpert(){
+  const champ = document.getElementById('f-expert-statut');
+  const v = champ ? champ.value : '';
+  const sans = v === 'non';  // en attente, les etapes restent ouvertes
+  document.querySelectorAll('.expert-choix').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  const note = document.getElementById('expert-note');
+  if(note) note.style.display = sans ? 'block' : 'none';
+  ['step-11b','step-13b','step-14b'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.toggle('step-sans-expert', sans);
+    if(sans){ el.classList.add('step-locked'); el.classList.remove('open','step-just-unlocked'); el.style.borderColor = ''; el.style.boxShadow = ''; }
+  });
+}
+function choisirExpert(v){
+  const champ = document.getElementById('f-expert-statut');
+  if(!champ) return;
+  champ.value = v;
+  refreshStepLocks();
+  saveDiag();
 }
 
 function dashChangerProfil(){
@@ -11617,7 +11590,7 @@ function storyRefresh(focus){
 /* ── Accessibilite (RGAA) : ameliorations transverses, non destructives ── */
 (function(){
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  var MODAL_SEL = '#rgpd-consent-overlay, #story-overlay, #tuto-invite, #disclaimer-overlay, #catnat-overlay, #satisfaction-overlay, #checklist-overlay, #share-overlay, #dossier-preview-overlay, .quiz-overlay, .search-overlay, .param-panel';
+  var MODAL_SEL = '#rgpd-consent-overlay, #story-overlay, #tuto-invite, #disclaimer-overlay, #catnat-overlay, #satisfaction-overlay, #share-overlay, #dossier-preview-overlay, .quiz-overlay, .search-overlay, .param-panel';
   var activeModal = null, lastFocus = null;
 
   function enhanceTristate(){
