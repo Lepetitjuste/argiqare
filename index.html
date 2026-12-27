@@ -566,7 +566,7 @@ html:not(.anime) .profils.acteurs .cas{padding-bottom:28px}
       if(n&&n.type!=='navigate')return; // rechargement ou retour en arriere : pas une nouvelle visite
       var h='';try{h=document.referrer?new URL(document.referrer).hostname:'';}catch(e){}
       if(h==='argiqare.fr'||/[?&](confirmer|retirer)=/.test(location.search))return;
-      var s=/(^|\.)google\./.test(h)||/googlequicksearchbox/.test(document.referrer)?'Google':/bing|duckduckgo|qwant|ecosia|yahoo|lilo/.test(h)?'Autre moteur':/facebook|fb\.|messenger/.test(h)?'Facebook':/instagram/.test(h)?'Instagram':/whatsapp/.test(h)?'WhatsApp':/tiktok/.test(h)?'TikTok':/linkedin|lnkd/.test(h)?'LinkedIn':h?'Autre site':'Direct';
+      var s=/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search)?'Google Ads':/(^|\.)google\./.test(h)||/googlequicksearchbox/.test(document.referrer)?'Google':/bing|duckduckgo|qwant|ecosia|yahoo|lilo/.test(h)?'Autre moteur':/facebook|fb\.|messenger/.test(h)?'Facebook':/instagram/.test(h)?'Instagram':/whatsapp/.test(h)?'WhatsApp':/tiktok/.test(h)?'TikTok':/linkedin|lnkd/.test(h)?'LinkedIn':h?'Autre site':'Direct';
       var C='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
       fetch('https://kkwxxthagvvwmopdotls.supabase.co/rest/v1/rpc/compter_visite',{method:'POST',keepalive:true,headers:{apikey:C,Authorization:'Bearer '+C,'Content-Type':'application/json'},body:JSON.stringify({p_source:s})}).catch(function(){});
     }catch(e){}
