@@ -547,6 +547,21 @@ select:focus-visible, textarea:focus-visible,
   position:absolute; top:12px; right:12px;
   font-size:15px; opacity:.6; pointer-events:none;
 }
+.frise-visite { margin-top:10px; border:1.5px solid #cfe0c8; border-radius:14px; overflow:hidden; background:#fff; }
+.frise-onglets { display:grid; grid-template-columns:repeat(3,1fr); position:relative; background:#f0f7ec; }
+.frise-onglets::before { content:''; position:absolute; left:16.66%; right:16.66%; top:22px; height:2px; background:#cfe0c8; }
+.frise-onglet { position:relative; min-height:66px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:9px 2px 8px; border:0; border-bottom:3px solid transparent; background:none; font-family:inherit; font-size:13px; font-weight:700; color:#5a6e50; cursor:pointer; }
+.frise-onglet[aria-selected="true"] { background:#fff; color:#2d5a27; border-bottom-color:#2d5a27; }
+.frise-num { width:28px; height:28px; box-sizing:border-box; border-radius:50%; border:2px solid #4a7c3f; background:#fff; color:#2d5a27; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.frise-onglet[aria-selected="true"] .frise-num { background:#2d5a27; border-color:#2d5a27; color:#fff; }
+.frise-pan { padding:12px 10px 4px; }
+.frise-txt, .frise-liste { font-size:13px; line-height:1.55; color:#4a5a3a; margin-bottom:8px; }
+.frise-liste { padding-left:18px; }
+.frise-note { font-size:12.5px; line-height:1.5; color:#6a6458; background:#f5f8f4; border-radius:8px; padding:8px 10px; margin-bottom:8px; }
+.phone.dark .frise-txt, .phone.dark .frise-liste, .phone.dark .frise-note, .phone.dark .frise-onglet { color:#c4d8c0; }
+.phone.dark .frise-visite, .phone.dark .frise-onglets, .phone.dark .frise-onglet[aria-selected="true"] { background:#252e25; border-color:#3a4e3a; }
+.phone.dark .frise-note { background:#252e25; }
+.expert-lien { display:none; background:none; border:0; padding:8px 0 0; min-height:36px; font-family:inherit; font-size:12.5px; color:#7a3a1a; text-decoration:underline; cursor:pointer; }
 .expert-choix { min-height:44px; padding:9px 12px; border:1.5px solid #a05030; border-radius:10px; background:#fff; color:#7a3a1a; font:700 13px/1.3 inherit; font-family:inherit; cursor:pointer; }
 .expert-choix[aria-pressed="true"] { background:#a05030; color:#fff; }
 .diag-step.step-just-unlocked { animation: stepUnlockPop .6s cubic-bezier(.34,1.56,.64,1); }
@@ -962,7 +977,9 @@ button, .nav-item, .diag-step-header, .section-header,
 }
 </style>
 <script>
-const TOTAL_CHECKS = 106;
+const TOTAL_CHECKS = 96;
+// Cases affichees : celles des blocs [data-retire] restent enregistrees mais ne comptent plus
+function casesActives(racine){ return [...(racine || document).querySelectorAll(racine ? '.diag-cb' : '#screen-diag .diag-cb')].filter(c => !c.closest('[data-retire]')); }
 const ETAPE_LABELS = [
   "Observation d'une fissure",
   "Vérification de l'arrêté Cat Nat",
@@ -1055,7 +1072,7 @@ function showSuccessToast(label){
 }
 
 function updateProgress(){
-  const all = document.querySelectorAll('#screen-diag .diag-cb');
+  const all = casesActives();
   const checked = [...all].filter(c=>c.checked).length;
   const pct = Math.round((checked/TOTAL_CHECKS)*100);
 
@@ -1082,7 +1099,7 @@ function updateProgress(){
     let completedCount = 0;
     let nextLabel = null;
     steps.forEach((s, i) => {
-      const cbs = s.querySelectorAll('.diag-cb');
+      const cbs = casesActives(s);
       let allChecked;
       if(cbs.length === 0){
         allChecked = false;
@@ -3963,10 +3980,12 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div class="diag-transition-bubble-body">
           <div class="diag-transition-bubble-title">Si un expert est désigné pour votre dossier</div>
           <div class="diag-transition-bubble-text">L'étape 10 sert à suivre l'expertise : avant, pendant et après la visite. Les photos et les documents à réunir se trouvent aux étapes 8 et 9.</div>
-          <div role="group" aria-label="Où en est l'expertise ?" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <div id="expert-connu" style="display:none;font-size:13px;line-height:1.5;margin-top:8px;font-weight:700;">Profil 3 : un expert est missionné pour votre dossier.</div>
+          <button type="button" class="expert-lien" id="expert-lien" onclick="montrerChoixExpert()">Ce n'est plus le cas ?</button>
+          <div id="expert-groupe" role="group" aria-label="Où en est l'expertise ?" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <button type="button" class="expert-choix" data-v="attente" style="grid-column:1/-1;" aria-pressed="false" onclick="choisirExpert('attente')">J'attends le missionnement d'un expert</button>
             <button type="button" class="expert-choix" data-v="oui" aria-pressed="false" onclick="choisirExpert('oui')">Un expert est missionné</button>
             <button type="button" class="expert-choix" data-v="non" aria-pressed="false" onclick="choisirExpert('non')">Un expert ne sera pas missionné</button>
-            <button type="button" class="expert-choix" data-v="attente" aria-pressed="false" onclick="choisirExpert('attente')">J'attends le missionnement d'un expert</button>
           </div>
           <div id="expert-note" role="status" style="display:none;font-size:12.5px;line-height:1.5;margin-top:8px;">Les étapes 10 à 12 sont grisées pour le moment. Vous pouvez changer votre réponse à tout moment.</div>
           <input type="hidden" id="f-expert-statut" value="">
@@ -3980,24 +3999,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <span class="accordion-arrow" style="margin-left:4px;font-size:15px;color:#7a9a72;transition:transform 0.25s;">›</span>
         </button>
         <div class="diag-step-body">
-          <div class="diag-step-intro">La visite d'expertise est souvent le moment le plus attendu — et le plus impressionnant — de votre parcours. Pour mieux vous y retrouver, cette étape est organisée en trois temps : avant, pendant et après le passage de l'expert. Choisissez la phase que vous souhaitez consulter.</div>
-
-          <!-- SOUS-BULLE 1 : AVANT LA VISITE -->
-          <button type="button" class="asbtn substep-toggle" id="substep-expertise-avant-toggle" onclick="toggleSubstep('substep-expertise-avant')">
-            <div class="substep-toggle-ic">📬</div>
-            <div class="substep-toggle-txt">
-              <div class="substep-toggle-title">Avant la visite</div>
-              <div class="substep-toggle-sub">Notification de mission, préparation, délais de l'assureur</div>
-            </div>
-            <span class="accordion-arrow substep-arrow" id="substep-expertise-avant-arrow">›</span>
-          </button>
-          <div class="substep-body" id="substep-expertise-avant">
-          <div class="diag-step-intro">Après la déclaration, l'attente peut sembler longue — c'est normal de vouloir que les choses avancent. Votre assureur dispose d'<strong>1 mois</strong> pour ordonner une éventuelle expertise.</div>
-          <div style="background:#f0f7ec;border-left:3px solid #c9a23a;border-radius:10px;padding:11px 12px;margin-top:8px;">
-            <div style="font-size:13px;color:#4a5a3a;line-height:1.5;margin-bottom:9px;">La visite n'a pas encore eu lieu ? Deux étapes vous aident à la préparer.</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" onclick="goToStep('step-9b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 8<br>Décrire les désordres</button><button type="button" onclick="goToStep('step-10b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 9<br>Réunir les documents</button></div>
-          </div>
-          <div class="tri-item" id="tri-step11-1">
+          <div class="diag-step-intro">Touchez un temps de la visite pour l'afficher.</div>
+          <!-- Questions retirees de l'affichage, pas supprimees : les cases sont enregistrees par position -->
+          <div data-retire="1" style="display:none">
+          <div class="tri-item" data-facultatif="1" id="tri-step11-1">
             <div class="tri-item-header">
               <div class="tri-label">📬 J'ai reçu la notification de mission d'un expert mandaté par mon assureur</div>
               <div class="tri-btns">
@@ -4012,7 +4017,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">J'ai préparé l'accès à la maison et rassemblé tous mes documents</span></label>
             </div>
           </div>
-          <div class="tri-item" id="tri-step11-3">
+          <div class="tri-item" data-facultatif="1" id="tri-step11-3">
             <div class="tri-item-header">
               <div class="tri-label">⏱️ Plus d'1 mois s'est écoulé sans nouvelle d'une expertise</div>
               <div class="tri-btns">
@@ -4028,25 +4033,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <label class="tri-sub-item" style="display:none"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Dossier transmis au médiateur de l'assurance</span></label>
             </div>
           </div>
-          </div><!-- /substep-expertise-avant -->
-
-          <!-- SOUS-BULLE 2 : PENDANT LA VISITE -->
-          <button type="button" class="asbtn substep-toggle" id="substep-expertise-pendant-toggle" onclick="toggleSubstep('substep-expertise-pendant')">
-            <div class="substep-toggle-ic">🔍</div>
-            <div class="substep-toggle-txt">
-              <div class="substep-toggle-title">Pendant la visite</div>
-              <div class="substep-toggle-sub">Un moment d'échange avec l'expert</div>
-            </div>
-            <span class="accordion-arrow substep-arrow" id="substep-expertise-pendant-arrow">›</span>
-          </button>
-          <div class="substep-body" id="substep-expertise-pendant">
-          <ol class="chemin-visite" style="list-style:none;margin:4px 0 14px;padding:0;">
-            <li style="position:relative;display:flex;gap:10px;padding-bottom:14px;"><span style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#cfe0c8;"></span><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#fff;color:#2d5a27;border:2px solid #4a7c3f;">1</span><div style="flex:1;padding:5px 0 0;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Avant</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">Avec ArgiQare, votre dossier est préparé : désordres décrits, photos et documents réunis.</div></div></li>
-            <li style="position:relative;display:flex;gap:10px;padding-bottom:14px;"><span style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#cfe0c8;"></span><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#2d5a27;color:#fff;border:2px solid #2d5a27;">2</span><div style="flex:1;background:#f0f7ec;border:1.5px solid #4a7c3f;border-radius:12px;padding:8px 12px 10px;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Pendant</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">C'est un <strong>moment d'échange</strong>. Vous accompagnez l'expert, vous faites le point sur vos documents et vous posez vos questions. Vous avez le <strong>droit d'être présent</strong>. L'expert examine si le <span class="gl" onclick="glOpen('RGA',this)">RGA</span> peut être la cause des dommages, ou non.</div></div></li>
-            <li style="position:relative;display:flex;gap:10px;padding-bottom:0px;"><span aria-hidden="true" style="flex-shrink:0;width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#fff;color:#2d5a27;border:2px solid #4a7c3f;">3</span><div style="flex:1;padding:5px 0 0;"><div style="font-size:14px;font-weight:800;color:#2d5a27;margin-bottom:3px;">Après</div><div style="font-size:13px;line-height:1.55;color:#4a5a3a;">L'expert rédige ses conclusions. Vous ajoutez son compte-rendu ou son rapport à votre dossier.</div></div></li>
-          </ol>
-          <div style="font-size:12.5px;color:#6a6458;margin-bottom:10px;">Les questions ci-dessous servent à garder une trace de la visite.</div>
-          <div class="tri-item" id="tri-step11exp-1">
+          <div class="tri-item" data-facultatif="1" id="tri-step11exp-1">
             <div class="tri-item-header">
               <div class="tri-label">🏠 J'étais présent (ou représenté) lors de la visite de l'expert</div>
               <div class="tri-btns">
@@ -4062,7 +4049,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
               <label class="tri-sub-item"><input type="checkbox" class="tri-sub-cb diag-cb" onchange="updateProgress()"><span class="tri-sub-label">Les documents préparés à l'avance ont été remis à l'expert</span></label>
             </div>
           </div>
-          <div class="tri-item" id="tri-step11exp-2">
+          <div class="tri-item" data-facultatif="1" id="tri-step11exp-2">
             <div class="tri-item-header">
               <div class="tri-label">📝 Des notes ont été prises ou des précisions ont été demandées sur les points évoqués</div>
               <div class="tri-btns">
@@ -4079,24 +4066,34 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
             </div>
           </div>
 
-          <div class="important-box" style="margin-top:8px;">💡 Pour rappel, les conclusions de l'expert ne sont définitives qu'une fois consignées dans le rapport écrit qui fait foi. ArgiQare ne fournit aucune indication sur la conduite à tenir face à ces conclusions — pour toute question sur ce point, l'assuré est invité à se rapprocher de son assureur ou d'un professionnel du droit.</div>
-
           <div class="step-feedback" id="fb-step11exp">
             <span>✅</span><span id="fb-step11exp-txt">Informations sur la visite enregistrées.</span>
           </div>
-          </div><!-- /substep-expertise-pendant -->
-
-          <!-- SOUS-BULLE 3 : APRÈS LA VISITE -->
-          <button type="button" class="asbtn substep-toggle" id="substep-expertise-apres-toggle" onclick="toggleSubstep('substep-expertise-apres')">
-            <div class="substep-toggle-ic">📄</div>
-            <div class="substep-toggle-txt">
-              <div class="substep-toggle-title">Après la visite</div>
-              <div class="substep-toggle-sub">Rapport, observations, investigations complémentaires</div>
+          </div>
+          <div class="frise-visite">
+            <div class="frise-onglets" role="tablist" aria-label="Avant, pendant et après la visite"><button type="button" role="tab" class="frise-onglet" id="frise-tab-1" aria-controls="frise-pan-1" aria-selected="true" onclick="ongletVisite(1)"><span class="frise-num" aria-hidden="true">1</span>Avant</button><button type="button" role="tab" class="frise-onglet" id="frise-tab-2" aria-controls="frise-pan-2" aria-selected="false" onclick="ongletVisite(2)"><span class="frise-num" aria-hidden="true">2</span>Pendant</button><button type="button" role="tab" class="frise-onglet" id="frise-tab-3" aria-controls="frise-pan-3" aria-selected="false" onclick="ongletVisite(3)"><span class="frise-num" aria-hidden="true">3</span>Après</button></div>
+            <div role="tabpanel" class="frise-pan" id="frise-pan-1" aria-labelledby="frise-tab-1">
+          <div class="frise-txt">On prépare le dossier : désordres décrits, photos et documents réunis.</div>
+          <div data-si="vide" class="frise-note">Indiquez d'abord où en est l'expertise, avec les boutons au-dessus de cette étape.</div>
+          <div data-si="attente" class="frise-txt">Votre assureur dispose d'<strong>1 mois</strong> pour ordonner une éventuelle expertise. Ce mois part de la réception de votre déclaration, ou de la publication de l'arrêté Cat Nat si elle vient après. Passé ce délai, un échange écrit avec l'assureur permet d'en garder la trace.</div>
+          <div data-si="oui" class="frise-txt">La notification de mission vous indique le cabinet d'expertise. Notez ses coordonnées et préparez l'accès à la maison.</div>
+          <div data-si="oui"><div style="background:#f0f7ec;border-left:3px solid #c9a23a;border-radius:10px;padding:11px 12px;margin-top:8px;">
+            <div style="font-size:13px;color:#4a5a3a;line-height:1.5;margin-bottom:9px;">La visite n'a pas encore eu lieu ? Deux étapes vous aident à la préparer.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button type="button" onclick="goToStep('step-9b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 8<br>Décrire les désordres</button><button type="button" onclick="goToStep('step-10b')" style="flex:1 1 130px;min-height:44px;background:#fff;color:#2d5a27;border:1.5px solid #4a7c3f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;font-family:inherit;">Étape 9<br>Réunir les documents</button></div>
+          </div></div>
             </div>
-            <span class="accordion-arrow substep-arrow" id="substep-expertise-apres-arrow">›</span>
-          </button>
-          <div class="substep-body" id="substep-expertise-apres">
-          <div class="diag-step-intro">Une fois la visite terminée, l'expert rédige ses conclusions. Selon les cas, des analyses complémentaires peuvent être nécessaires avant que le rapport définitif ne soit établi — cela fait partie du déroulement possible d'une expertise et ne préjuge pas de ses conclusions.</div>
+            <div role="tabpanel" class="frise-pan" id="frise-pan-2" aria-labelledby="frise-tab-2" hidden>
+          <div class="frise-txt">C'est un <strong>moment d'échange</strong> avec l'expert. Rien à cocher : vous l'accompagnez, faites le point sur les documents et posez vos questions.</div>
+          <ul class="frise-liste">
+            <li>Vous avez le droit d'être présent ou représenté.</li>
+            <li>L'expert examine si le RGA peut être la cause des désordres, ou non.</li>
+          </ul>
+            </div>
+            <div role="tabpanel" class="frise-pan" id="frise-pan-3" aria-labelledby="frise-tab-3" hidden>
+          <div class="frise-txt">L'expert rédige ses conclusions. Des analyses complémentaires sont parfois nécessaires avant le rapport définitif, sans préjuger du résultat.</div>
+          <div class="important-box" style="margin-top:8px;">💡 Pour rappel, les conclusions de l'expert ne sont définitives qu'une fois consignées dans le rapport écrit qui fait foi. ArgiQare ne fournit aucune indication sur la conduite à tenir face à ces conclusions — pour toute question sur ce point, l'assuré est invité à se rapprocher de son assureur ou d'un professionnel du droit.</div>
+          <div data-si="vide attente" class="frise-note">Les questions sur les suites de la visite s'affichent lorsqu'un expert est missionné.</div>
+          <div data-si="oui">
           <div class="tri-item" id="tri-step11-2">
             <div class="tri-item-header">
               <div class="tri-label">📄 J'ai reçu le compte-rendu de visite et/ou le rapport d'expertise</div>
@@ -4203,7 +4200,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <div class="step-feedback" id="fb-step11">
             <span>✅</span><span id="fb-step11-txt">Étape clé complétée — expertise et investigations documentées.</span>
           </div>
-          </div><!-- /substep-expertise-apres -->
+          </div>
+            </div>
+          </div>
 
         </div>
       </div>
@@ -6670,7 +6669,7 @@ function closeAllDashSearchAndGo(){
 function buildShareSnapshot(){
   const savedProfil = localStorage.getItem('argicare-profil');
   const cfg = savedProfil ? PROFIL_CONFIG[savedProfil] : null;
-  const allCb = document.querySelectorAll('#screen-diag .diag-cb');
+  const allCb = casesActives();
   const checked = [...allCb].filter(c => c.checked).length;
   const pct = Math.round((checked / TOTAL_CHECKS) * 100);
   return {
@@ -8384,7 +8383,7 @@ function downloadAttestation(){
   showToast('⬇️ Téléchargement en cours…');
 }
 function refreshCompletion(){
-  const allDiagCb = document.querySelectorAll('#screen-diag .diag-cb');
+  const allDiagCb = casesActives();
   const checkedDiag = [...allDiagCb].filter(c=>c.checked).length;
   const diagPct = Math.round((checkedDiag/TOTAL_CHECKS)*100);
   const bannerStatus = document.getElementById('pdf-banner-status');
@@ -9154,7 +9153,7 @@ function generateQRCode(){
   const nom     = (document.getElementById('m_nom')?.value||'').trim() || '—';
   const prenom  = (document.getElementById('m_prenom')?.value||'').trim() || '';
   const nJoints = Object.keys(diagFiles).length;
-  const diagCbs = document.querySelectorAll('#screen-diag .diag-cb');
+  const diagCbs = casesActives();
   const diagPct = Math.round([...diagCbs].filter(c=>c.checked).length / Math.max(diagCbs.length,1) * 100);
 
   const qrText = [
@@ -10587,7 +10586,7 @@ function refreshDashboard(){
     if(_mt){ _mt.style.display = ''; _mt.textContent = 'Mon profil de situation'; }
   }
 
-  const allCb = document.querySelectorAll('#screen-diag .diag-cb');
+  const allCb = casesActives();
   const checked = [...allCb].filter(c=>c.checked).length;
   const pct = Math.round((checked / TOTAL_CHECKS) * 100);
   const pctEl = document.getElementById('dash-progress-pct');
@@ -11036,7 +11035,15 @@ function refreshStepLocks(){
 // Expertise : sans expert missionne, les etapes 10 a 12 restent grisees.
 function appliquerExpert(){
   const champ = document.getElementById('f-expert-statut');
-  const v = champ ? champ.value : '';
+  const choisi = champ ? champ.value : '';
+  const p3 = localStorage.getItem('argicare-profil') === '3';
+  const v = choisi || (p3 ? 'oui' : '');  // profil 3 : l'expert est deja missionne
+  // Contenu de la frise selon la situation
+  document.querySelectorAll('#step-11b [data-si]').forEach(el => { el.style.display = el.dataset.si.split(' ').includes(v || 'vide') ? '' : 'none'; });
+  const replie = p3 && v === 'oui' && !window._choixExpertOuvert;
+  const groupe = document.getElementById('expert-groupe');
+  if(groupe) groupe.style.display = replie ? 'none' : 'grid';
+  ['expert-connu','expert-lien'].forEach(i => { const el = document.getElementById(i); if(el) el.style.display = replie ? 'block' : 'none'; });
   const sans = v === 'non';  // en attente, les etapes restent ouvertes
   document.querySelectorAll('.expert-choix').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   const note = document.getElementById('expert-note');
@@ -11048,6 +11055,14 @@ function appliquerExpert(){
     if(sans){ el.classList.add('step-locked'); el.classList.remove('open','step-just-unlocked'); el.style.borderColor = ''; el.style.boxShadow = ''; }
   });
 }
+function ongletVisite(n){
+  [1,2,3].forEach(i => {
+    const t = document.getElementById('frise-tab-' + i), pan = document.getElementById('frise-pan-' + i);
+    if(t) t.setAttribute('aria-selected', String(i === n));
+    if(pan) pan.hidden = i !== n;
+  });
+}
+function montrerChoixExpert(){ window._choixExpertOuvert = true; appliquerExpert(); }
 function choisirExpert(v){
   const champ = document.getElementById('f-expert-statut');
   if(!champ) return;
@@ -11215,8 +11230,8 @@ function countTriItems(stepId){
 function updateFeedback(stepId){
   const fb = document.getElementById('fb-' + stepId);
   if(!fb) return;
-  const items = document.querySelectorAll('[id^="tri-' + stepId + '-"][id$="-detail"]');
-  const answered = items.length > 0 ? [...items].filter((_,i) => triState[stepId + '-' + (i+1)]).length : 0;
+  const items = [...document.querySelectorAll('[id^="tri-' + stepId + '-"][id$="-detail"]')].filter(el => !el.closest('[data-retire]'));
+  const answered = items.filter(el => triState[el.id.slice(4, -7)]).length;
   const total = items.length;
   if(answered === 0){ fb.classList.remove('visible','done','key','mid','end'); return; }
 
