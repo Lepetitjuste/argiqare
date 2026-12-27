@@ -562,6 +562,13 @@ select:focus-visible, textarea:focus-visible,
 .phone.dark .frise-visite, .phone.dark .frise-onglets, .phone.dark .frise-onglet[aria-selected="true"] { background:#252e25; border-color:#3a4e3a; }
 .phone.dark .frise-note { background:#252e25; }
 .expert-lien { display:none; background:none; border:0; padding:8px 0 0; min-height:36px; font-family:inherit; font-size:12.5px; color:#7a3a1a; text-decoration:underline; cursor:pointer; }
+.bulle-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:0; border:0; background:none; font-family:inherit; font-size:13.5px; font-weight:800; line-height:1.4; color:#7a3a1a; text-align:left; cursor:pointer; }
+.bulle-fleche { flex-shrink:0; font-size:18px; transition:transform .2s; }
+.bulle-tete[aria-expanded="true"] { margin-bottom:8px; }
+.bulle-tete[aria-expanded="true"] .bulle-fleche { transform:rotate(180deg); }
+.bulle-corps[hidden] { display:none; }
+.diag-step.step-attend-bulle > .diag-step-header .accordion-arrow { visibility:hidden; }
+.diag-step.step-attend-bulle > .diag-step-header { padding-right:38px; }
 .expert-choix { min-height:44px; padding:9px 12px; border:1.5px solid #a05030; border-radius:10px; background:#fff; color:#7a3a1a; font:700 13px/1.3 inherit; font-family:inherit; cursor:pointer; }
 .expert-choix[aria-pressed="true"] { background:#a05030; color:#fff; }
 .diag-step.step-just-unlocked { animation: stepUnlockPop .6s cubic-bezier(.34,1.56,.64,1); }
@@ -3417,8 +3424,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
 
       <!-- BULLE DE TRANSITION — après "À qui m'adresser ?" -->
-      <div id="transition-box" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:4px 0 8px;border-left:3px solid #a05030;">
-        <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Étape importante</div>
+      <div class="bulle-deroulante" data-bulle="1" id="transition-box" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:4px 0 8px;border-left:3px solid #a05030;">
+        <button type="button" class="bulle-tete" aria-expanded="false" aria-controls="bulle-1-corps" onclick="ouvrirBulle(1)"><span>📌 Étape importante — la déclaration de sinistre</span><span class="bulle-fleche" aria-hidden="true">▾</span></button>
+        <div class="bulle-corps" id="bulle-1-corps" hidden>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:12px;">L'<strong>étape 4</strong> concerne votre <span class="gl" onclick="glOpen('déclaration de sinistre',this)"><strong>déclaration de sinistre</strong></span>.<br>Les <strong>étapes 5 à 9</strong> vous aident à préparer votre dossier, même si votre commune n'est pas encore <span class="gl" onclick="glOpen('arrêté de reconnaissance',this)"><strong>reconnue</strong></span>.<br>Les <strong>étapes 10 à 12</strong> servent uniquement si une expertise a lieu.</div>
         <div style="font-size:13px;font-weight:700;color:#7a3a1a;margin-bottom:8px;">Souhaitez-vous poursuivre le parcours ?</div>
         <div id="transition-buttons" style="display:flex;gap:8px;">
@@ -3426,6 +3434,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           <button onclick="grisserSuiteParcours()" style="flex:1;padding:10px;background:#f0ece4;color:#574a3a;border:1.5px solid #d4c9b5;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">❌ Non, pas pour l'instant</button>
         </div>
         <div id="transition-msg" style="display:none;margin-top:10px;font-size:13px;color:#574a3a;line-height:1.6;padding:8px 10px;background:rgba(255,255,255,.6);border-radius:8px;">Les étapes suivantes sont en pause. Vous pouvez les reprendre quand vous voulez.</div>
+        </div>
       </div>
 
       <!-- ÉTAPE 5 — DÉCLARATION DE SINISTRE -->
@@ -3512,8 +3521,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
 
       <!-- BULLE ÉDITORIALE — entre étape 5 et étape 6 -->
-      <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
-        <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Si votre commune est reconnue, un expert peut être désigné</div>
+      <div class="bulle-deroulante" data-bulle="2" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
+        <button type="button" class="bulle-tete" aria-expanded="false" aria-controls="bulle-2-corps" onclick="ouvrirBulle(2)"><span>📌 Si votre commune est reconnue, un expert peut être désigné</span><span class="bulle-fleche" aria-hidden="true">▾</span></button>
+        <div class="bulle-corps" id="bulle-2-corps" hidden>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
           Votre assureur dispose d'<strong>1 mois</strong> à compter de la déclaration (ou de la publication de l'arrêté si elle est postérieure) pour ordonner une éventuelle expertise. Dans ce cas, il mandate un <span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert d'assurance</strong></span> chargé d'évaluer vos dommages et de déterminer si le <span class="gl" onclick="glOpen('rga — retrait-gonflement des argiles',this)"><strong>RGA</strong></span> en est la cause déterminante, ou non.
         </div>
@@ -3521,6 +3531,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
           Si l'attente vous pèse, c'est tout à fait compréhensible. Entre le constat des premières fissures, l'éventuelle reconnaissance de votre commune et l'éventuelle intervention d'un expert, <strong>les délais peuvent être longs</strong> — plusieurs mois, parfois plus d'un an.<br><br>
           <strong style="color:#7a3a1a;">C'est précisément là qu'ArgiQare prend tout son sens.</strong> Préparez votre dossier dès maintenant, rassemblez les pièces justificatives et documentez vos désordres : ils vous serviront, qu'un expert vienne ou non.
+        </div>
         </div>
       </div>
 
@@ -3975,10 +3986,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
 
       <!-- ÉTAPE 10 — L'EXPERTISE (fusion Suivi de la mission + Investigations complémentaires) -->
-      <div class="diag-transition-bubble">
-        <div class="diag-transition-bubble-icon">📌</div>
+      <div class="diag-transition-bubble bulle-deroulante" data-bulle="3">
         <div class="diag-transition-bubble-body">
-          <div class="diag-transition-bubble-title">Si un expert est désigné pour votre dossier</div>
+          <button type="button" class="bulle-tete" aria-expanded="false" aria-controls="bulle-3-corps" onclick="ouvrirBulle(3)"><span>📌 Si un expert est désigné pour votre dossier</span><span class="bulle-fleche" aria-hidden="true">▾</span></button>
+        <div class="bulle-corps" id="bulle-3-corps" hidden>
           <div class="diag-transition-bubble-text">L'étape 10 sert à suivre l'expertise : avant, pendant et après la visite. Les photos et les documents à réunir se trouvent aux étapes 8 et 9.</div>
           <div id="expert-connu" style="display:none;font-size:13px;line-height:1.5;margin-top:8px;font-weight:700;">Profil 3 : un expert est missionné pour votre dossier.</div>
           <button type="button" class="expert-lien" id="expert-lien" onclick="montrerChoixExpert()">Ce n'est plus le cas ?</button>
@@ -3989,6 +4000,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div id="expert-note" role="status" style="display:none;font-size:12.5px;line-height:1.5;margin-top:8px;">Les étapes 10 à 12 sont grisées pour le moment. Vous pouvez changer votre réponse à tout moment.</div>
           <input type="hidden" id="f-expert-statut" value="">
+          </div>
         </div>
       </div>
       <div class="diag-step" id="step-11b">
@@ -4208,8 +4220,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       </div>
 
       <!-- BULLE DE TRANSITION — entre étape 10 (expertise) et étapes 11-12 (suivi personnel) -->
-      <div style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
-        <div style="font-size:13.5px;font-weight:800;color:#7a3a1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📌 Étape importante — Après le rapport de l'expert</div>
+      <div class="bulle-deroulante" data-bulle="4" style="background:linear-gradient(135deg,#f5e0cc,#e8c8a8);border-radius:14px;padding:14px 16px;margin:6px 0 10px;border-left:3px solid #a05030;">
+        <button type="button" class="bulle-tete" aria-expanded="false" aria-controls="bulle-4-corps" onclick="ouvrirBulle(4)"><span>📌 Étape importante — Après le rapport de l'expert</span><span class="bulle-fleche" aria-hidden="true">▾</span></button>
+        <div class="bulle-corps" id="bulle-4-corps" hidden>
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;margin-bottom:10px;">
           Les étapes suivantes interviennent <strong>après la fin des opérations d'expertise</strong> et le <strong>dépôt du rapport final</strong> par l'<span class="gl" onclick="glOpen('expert d\'assurance',this)"><strong>expert</strong></span> mandaté par votre assureur. Ce rapport décrit ses constats, son analyse des causes et son évaluation des réparations.
         </div>
@@ -4217,6 +4230,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         <div style="font-size:13px;color:#7a3a2a;line-height:1.7;">
           Les <strong>étapes 11 et 12</strong> sont à destination de l'assuré pour son <strong>suivi personnel</strong> de dossier. Elles vous permettent de suivre et comprendre les dernières étapes de la gestion de votre sinistre : la <span class="gl" onclick="glOpen('indemnisation',this)"><strong>proposition d'indemnisation</strong></span> reçue de votre assureur, et le démarrage de vos <strong>travaux de réparation</strong>. Elles concernent <strong>uniquement</strong> les dossiers où la sécheresse est retenue comme cause déterminante. L'expert peut aussi conclure que le RGA n'est pas en cause : la garantie Cat Nat ne s'applique alors pas.<br><br>
           <strong style="color:#7a3a1a;">Ces étapes n'ont pas d'impact sur la recevabilité de votre dossier</strong> — elles vous aident à garder une vue d'ensemble jusqu'à la clôture de votre sinistre.
+        </div>
         </div>
       </div>
 
@@ -6974,8 +6988,9 @@ function toggleDiagStep(id){
     setTimeout(() => { clicked.style.animation = ''; }, 400);
     var _sp = localStorage.getItem('argicare-profil');
     var _hp = _sp && typeof PROFIL_CONFIG !== 'undefined' && PROFIL_CONFIG[_sp];
+    if(clicked.classList.contains('step-attend-bulle') && !clicked.classList.contains('step-sans-expert')){ showToast("Ouvrez d'abord l'encadré orange au-dessus"); return; }
     if(clicked.classList.contains('step-sans-expert')){ showToast('Étape grisée tant qu\'aucun expert n\'est missionné'); return; }
-    showToast(_hp ? '⬆️ Complétez d\'abord l\'étape précédente à 50%' : "🧭 Choisissez d'abord votre profil dans l'Accueil");
+    showToast(_hp ? '⬆️ Répondez d\'abord aux questions de l\'étape précédente' : "🧭 Choisissez d'abord votre profil dans l'Accueil");
     return;
   }
 
@@ -10956,6 +10971,17 @@ function isStepFullyAnswered(stepId){
   return [...items].every((_,i) => triState[stepId + '-' + (i+1)]);
 }
 
+// Une etape laisse passer a la suivante quand toutes ses questions ont une reponse
+function etapePassee(id){
+  if(id === 'step-11b'){
+    // Sans expert missionne, les questions de la visite sont masquees : on ne bloque pas la suite
+    const champ = document.getElementById('f-expert-statut');
+    const v = (champ && champ.value) || (localStorage.getItem('argicare-profil') === '3' ? 'oui' : '');
+    if(v !== 'oui') return true;
+  }
+  return isStepDone(document.getElementById(id));
+}
+
 function refreshStepLocks(){
   // Sans profil choisi : les 12 etapes restent verrouillees (il faut d'abord
   // selectionner sa situation dans l'Accueil).
@@ -11007,12 +11033,12 @@ function refreshStepLocks(){
       } else {
         el.classList.remove('step-locked');
       }
-      prevCompleted = isStepFullyAnswered(id);
+      prevCompleted = etapePassee(id);
       return;
     }
 
-    // Étapes suivantes : déverrouillées seulement si la précédente est complétée
-    if(prevCompleted){
+    // Étapes suivantes : déverrouillées si la précédente est complétée, ou si une réponse y figure déjà
+    if(prevCompleted || el.querySelector('.tri-btn.active, .diag-cb:checked')){
       if(wasLocked){
         el.classList.remove('step-locked');
         el.classList.add('step-just-unlocked');
@@ -11027,8 +11053,9 @@ function refreshStepLocks(){
         if(el.classList.contains('open')) el.classList.remove('open');
       }
     }
-    prevCompleted = prevCompleted && isStepFullyAnswered(id);
+    prevCompleted = prevCompleted && etapePassee(id);
   });
+  appliquerBulles(effectiveStart);
   appliquerExpert();
 }
 
@@ -11060,6 +11087,33 @@ function ongletVisite(n){
     const t = document.getElementById('frise-tab-' + i), pan = document.getElementById('frise-pan-' + i);
     if(t) t.setAttribute('aria-selected', String(i === n));
     if(pan) pan.hidden = i !== n;
+  });
+}
+// Bulles orange : l'etape qui suit reste verrouillee tant que la bulle n'a pas ete ouverte
+const BULLES_AVANT = { 'step-5b':1, 'step-6b':2, 'step-11b':3, 'step-13b':4 };
+function bullesLues(){ try { return JSON.parse(localStorage.getItem('argicare-bulles-lues')) || []; } catch(e){ return []; } }
+function ouvrirBulle(n){
+  const corps = document.getElementById('bulle-' + n + '-corps');
+  const tete = document.querySelector('[data-bulle="' + n + '"] .bulle-tete');
+  if(!corps || !tete) return;
+  corps.hidden = !corps.hidden;
+  tete.setAttribute('aria-expanded', String(!corps.hidden));
+  const lues = bullesLues();
+  if(!lues.includes(n)){
+    lues.push(n);
+    try { localStorage.setItem('argicare-bulles-lues', JSON.stringify(lues)); } catch(e){}
+    refreshStepLocks();
+  }
+}
+function appliquerBulles(depart){
+  const lues = bullesLues();
+  Object.keys(BULLES_AVANT).forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    // Jamais sur une etape libre (avant le depart du profil) ou deja faite
+    const attend = STEP_ORDER.indexOf(id) >= depart && !lues.includes(BULLES_AVANT[id]) && !isStepDone(el);
+    el.classList.toggle('step-attend-bulle', attend);
+    if(attend){ el.classList.add('step-locked'); el.classList.remove('open','step-just-unlocked'); }
   });
 }
 function montrerChoixExpert(){ window._choixExpertOuvert = true; appliquerExpert(); }
