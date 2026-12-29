@@ -5993,6 +5993,8 @@ function _authErreur(error){
   const t = ((error && (error.code || '')) + ' ' + (error && error.message || '')).toLowerCase();
   if(t.includes('expired') || t.includes('invalid')) return 'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
   if(t.includes('rate') || t.includes('security purposes')) return 'Trop de demandes. Patientez quelques minutes avant de réessayer.';
+  // Beta sur invitation : la base refuse de creer un compte pour une adresse non invitee.
+  if(t.includes('non invitee') || t.includes('saving new user')) return 'L\'application est en version bêta, accessible sur invitation. Cette adresse e-mail n\'est pas encore invitée.';
   if(t.includes('fetch') || t.includes('network')) return 'Pas de connexion internet. Vérifiez votre réseau puis réessayez.';
   return 'L\'envoi n\'a pas fonctionné. Réessayez dans quelques minutes.';
 }
