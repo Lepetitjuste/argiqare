@@ -103,7 +103,9 @@ document.addEventListener('DOMContentLoaded', function(){
 const SUPABASE_URL  = 'https://kkwxxthagvvwmopdotls.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrd3h4dGhhZ3Z2d21vcGRvdGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDEzODAsImV4cCI6MjEwMjYxNzM4MH0.AjKBUBfaMjOSezIOoKqqCqol2unftHf-k5mKNN9A6Qo';
 // Version du texte de consentement. L'augmenter fait redemander l'accord a tout le monde.
-const RGPD_VERSION = '1.4';
+const RGPD_VERSION = '1.5';
+// Phase test : acces reserve aux adresses invitees. Au lancement : mettre false ici ET app_config.beta_sur_invitation = 'non' dans la base.
+const PHASE_TEST = true;
 function consentementLu(){
   try { return JSON.parse(localStorage.getItem('argicare-rgpd-consent') || 'null'); } catch(e){ return null; }
 }
@@ -2331,8 +2333,9 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
         </div>
         <div class="auth-carte">
           <label class="auth-carte-titre" for="auth-email"><span class="auth-num auth-accord" aria-hidden="true">3</span><span>Je saisis mon adresse mail</span></label>
+          <p class="auth-aide" id="auth-test" style="display:none;"><b>Phase test, sur invitation.</b> Saisissez l'adresse mail que vous avez communiquée pour être invité.</p>
           <p class="auth-aide auth-accord" id="auth-mail-aide">Pour accéder à l'application, saisissez votre adresse mail. Elle ne vous sera demandée qu'une seule fois sur cet appareil.</p>
-          <input class="auth-input" id="auth-email" type="email" inputmode="email" placeholder="nom@exemple.fr" autocomplete="email" aria-describedby="auth-mail-aide auth-msg">
+          <input class="auth-input" id="auth-email" type="email" inputmode="email" placeholder="nom@exemple.fr" autocomplete="email" aria-describedby="auth-test auth-mail-aide auth-msg">
           <button class="auth-btn" id="auth-send-btn" onclick="authEnvoyerCode()"><span id="auth-btn-txt">Recevoir le code</span></button>
         </div>
       </div>
@@ -2358,6 +2361,10 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
     var u = null;
     try { u = (JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token')) || {}).user; } catch(e){}
     if(!u || u.is_anonymous) document.getElementById('screen-auth').style.display = 'flex';
+    if(PHASE_TEST){
+      document.getElementById('auth-test').style.display = '';
+      document.getElementById('auth-mail-aide').textContent = 'Elle ne vous sera demandée qu\'une seule fois sur cet appareil.';
+    }
   })();
   </script>
   <!-- ══ FIN AUTH ══ -->
@@ -2407,8 +2414,8 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
       <div class="rgpd-consent-logo">🔒</div>
       <div class="rgpd-consent-title">Vos données personnelles</div>
       <div class="rgpd-consent-text">
-        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> Si l'application rencontre une panne, un message technique nous est maintenant envoyé, sans le contenu de votre dossier.<span id="rgpd-maj-12"> Votre adresse e-mail est aussi nécessaire pour ouvrir votre dossier.</span><span id="rgpd-maj-11"> L'ancien texte indiquait aussi que rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs.</span> Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
-        ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs</strong>, hébergés par Supabase dans l'Union européenne. Votre <strong>adresse e-mail</strong> sert à vous connecter et à retrouver votre dossier sur un autre appareil.<br><br>
+        <div id="rgpd-maj" style="display:none;background:#fdf6e8;border-left:3px solid #c9a23a;border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#6a4a00;"><strong>Ce texte a changé.</strong> Il précise ce que devient l'adresse e-mail d'une personne qui n'est pas invitée à la version bêta.<span id="rgpd-maj-13"> Si l'application rencontre une panne, un message technique nous est aussi envoyé, sans le contenu de votre dossier.</span><span id="rgpd-maj-12"> Votre adresse e-mail est aussi nécessaire pour ouvrir votre dossier.</span><span id="rgpd-maj-11"> L'ancien texte indiquait aussi que rien ne quittait votre appareil. C'était inexact&nbsp;: une copie de votre dossier était envoyée sur nos serveurs.</span> Votre dossier est conservé, mais nous avons besoin de votre nouvel accord.</div>
+        ArgiQare enregistre votre dossier <strong>sur votre appareil</strong> et en garde <strong>une copie sur nos serveurs</strong>, hébergés par Supabase dans l'Union européenne. Votre <strong>adresse e-mail</strong> sert à vous connecter et à retrouver votre dossier sur un autre appareil. Pendant la version bêta, si votre adresse e-mail n'est pas invitée, elle est conservée 30 jours avec la date de votre demande, afin de contrôler les accès, puis effacée.<br><br>
         <strong>Ce qui est copié :</strong> vos réponses, vos dates et tout ce que vous écrivez dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, numéro de contrat).<br>
         <strong>Ce qui reste sur cet appareil :</strong> vos photos, vos documents et les coordonnées saisies dans Paramètres. Ils ne vous suivent pas sur un autre appareil.<br><br>
         Conformément au RGPD et aux recommandations de la CNIL (délibération n° 2024-061), vous pouvez à tout moment :
@@ -5513,7 +5520,7 @@ html.pwa-standalone .bottom-nav { margin-bottom:calc(10px + env(safe-area-inset-
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">💾 Copie sur nos serveurs</div>
-            Vos réponses, vos dates et les textes saisis dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, e-mail, numéro de contrat) sont copiés automatiquement sur nos serveurs, hébergés par <strong>Supabase</strong> dans l'Union européenne.<br><br>Votre <strong>adresse e-mail</strong> est conservée avec votre dossier. Elle sert à vous connecter par un code à usage unique, à retrouver votre dossier sur un autre appareil et à vous prévenir avant sa suppression. Elle ne sert pas à vous envoyer de publicité.<br><br><strong>Durée :</strong> la copie et l'adresse sont gardées jusqu'à ce que vous les effaciez, et au plus 5 ans après votre dernière utilisation. Vous êtes prévenu par e-mail 30 jours avant. Cette durée correspond au délai de prescription des sinistres sécheresse (article L114-1 du Code des assurances).
+            Vos réponses, vos dates et les textes saisis dans Ma Maison et Mon Parcours (par exemple nom, adresse, téléphone, e-mail, numéro de contrat) sont copiés automatiquement sur nos serveurs, hébergés par <strong>Supabase</strong> dans l'Union européenne.<br><br>Votre <strong>adresse e-mail</strong> est conservée avec votre dossier. Elle sert à vous connecter par un code à usage unique, à retrouver votre dossier sur un autre appareil et à vous prévenir avant sa suppression. Elle ne sert pas à vous envoyer de publicité.<br><br>Pendant la version bêta, si votre adresse e-mail n'est pas invitée, elle est conservée 30 jours avec la date de votre demande, afin de contrôler les accès, puis effacée.<br><br><strong>Durée :</strong> la copie et l'adresse sont gardées jusqu'à ce que vous les effaciez, et au plus 5 ans après votre dernière utilisation. Vous êtes prévenu par e-mail 30 jours avant. Cette durée correspond au délai de prescription des sinistres sécheresse (article L114-1 du Code des assurances).
           </div>
           <div style="background:#eaf0ff;border-radius:10px;padding:12px 14px;">
             <div style="font-weight:800;color:#1a3a6e;margin-bottom:4px;">🔒 Aucune transmission commerciale</div>
@@ -5917,8 +5924,9 @@ window.addEventListener('load', () => {
     const anc = consentementLu();
     if(majEl && anc){
       majEl.style.display = 'block';
-      if(anc.version === '1.2' || anc.version === '1.3') document.getElementById('rgpd-maj-11').style.display = 'none';
-      if(anc.version === '1.3') document.getElementById('rgpd-maj-12').style.display = 'none';
+      if(['1.2','1.3','1.4'].includes(anc.version)) document.getElementById('rgpd-maj-11').style.display = 'none';
+      if(['1.3','1.4'].includes(anc.version)) document.getElementById('rgpd-maj-12').style.display = 'none';
+      if(anc.version === '1.4') document.getElementById('rgpd-maj-13').style.display = 'none';
     }
     // Deja connecte, mais le texte a change : accord redemande. Sinon, bienvenue.
     if(compteConnecte()) document.getElementById('rgpd-consent-overlay').classList.remove('hidden');
