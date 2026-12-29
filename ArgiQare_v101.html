@@ -5998,6 +5998,15 @@ function _authErreur(error){
   if(t.includes('fetch') || t.includes('network')) return 'Pas de connexion internet. Vérifiez votre réseau puis réessayez.';
   return 'L\'envoi n\'a pas fonctionné. Réessayez dans quelques minutes.';
 }
+// Beta : signale l'adresse refusee pour le controle des acces (effacee sous 30 jours).
+function _noterRefus(error, email){
+  if(!String(error && error.message || '').includes('non invitee')) return;
+  fetch(SUPABASE_URL + '/rest/v1/rpc/noter_refus', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_email: email })
+  }).catch(() => {});
+}
 let _authMinuteur = null;
 async function authEnvoyerCode() {
   const champ = document.getElementById('auth-email');
@@ -6031,7 +6040,7 @@ async function authEnvoyerCode() {
     ({ error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
   } catch(e){ error = e; }
   btn.disabled = false; txt.textContent = 'Recevoir le code';
-  if (error) { authMessage('error', _authErreur(error)); return; }
+  if (error) { authMessage('error', _authErreur(error)); _noterRefus(error, email); return; }
   document.getElementById('auth-code-mail').textContent = email;
   _authEtape('code');
   document.getElementById('auth-code').value = '';
