@@ -9,7 +9,7 @@
 //  si le fichier a changé sur le serveur.
 // ═══════════════════════════════════════════════════════
 
-const APP_VERSION = '1.2.3'; // ← à incrémenter à CHAQUE déploiement
+const APP_VERSION = '1.2.4'; // ← à incrémenter à CHAQUE déploiement
 const CACHE_NAME = 'argicare-' + APP_VERSION;
 
 // Ressources locales indispensables (doivent être mises en cache)
@@ -20,15 +20,14 @@ const CORE_URLS = [
   './manifest.json',
   './app.webmanifest',
   './pdf-lib.min.js',
+  './libs/supabase.js',
+  './libs/jspdf.umd.min.js',
+  './libs/qrious.min.js',
+  './libs/fuse.min.js',
+  './libs/leaflet.js',
+  './libs/leaflet.css',
   './icon-192-v2.png',
   './icon-512-v2.png'
-];
-
-// Ressources externes : mises en cache au mieux, sans bloquer l'installation
-const EXTERNAL_URLS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js'
 ];
 
 // ── INSTALLATION : mise en cache des ressources de base ──
@@ -36,8 +35,6 @@ self.addEventListener('install', event => {
   console.log('[ArgiQare SW] Installation v' + APP_VERSION);
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      // Externes : au mieux, un échec n'empêche pas l'installation
-      EXTERNAL_URLS.forEach(u => cache.add(u).catch(() => {}));
       // Locales : indispensables
       return cache.addAll(CORE_URLS);
     })

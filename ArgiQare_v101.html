@@ -78,18 +78,15 @@ if(window.matchMedia('(max-width:600px), (hover:none) and (pointer:coarse)').mat
 <meta property="og:url" content="https://argiqare.fr">
 <!-- ══ /PWA ══ -->
 <!-- Connexions anticipées vers les hôtes externes (libs différées + API) -->
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://api-adresse.data.gouv.fr">
 <link rel="dns-prefetch" href="https://georisques.gouv.fr">
 <link rel="dns-prefetch" href="https://data.geopf.fr">
-<link rel="dns-prefetch" href="https://unpkg.com">
 <!-- Libs chargées à la demande (PDF, QR, recherche) : differees pour ne pas bloquer le premier rendu -->
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
+<script defer src="libs/jspdf.umd.min.js"></script>
+<script defer src="libs/qrious.min.js"></script>
+<script defer src="libs/fuse.min.js"></script>
 <!-- ══ SUPABASE ══ -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="libs/supabase.js"></script>
 <script>
 // ── Configuration Supabase ──
 // Remplace ces deux valeurs par celles de ton projet Supabase
@@ -7501,11 +7498,11 @@ function loadLeaflet(){
 
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    link.href = 'libs/leaflet.css';
     document.head.appendChild(link);
 
     const script = document.createElement('script');
-    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.src = 'libs/leaflet.js';
 
     let done = false;
     const finish = (ok) => {
@@ -9180,7 +9177,7 @@ function generateQRCode(){
 
   if(typeof QRious === 'undefined'){
     const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
+    script.src = 'libs/qrious.min.js';
     script.onload = () => _drawQR(cvs, qrText);
     script.onerror = () => _drawQRFallback(ctx, size, qrText, ref);
     document.head.appendChild(script);
