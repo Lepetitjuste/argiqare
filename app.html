@@ -5903,7 +5903,6 @@ const TAB_ORDER = ['accueil','maison','diag','dossier','catnat','partager'];
 let currentTabIndex = 0;
 
 window.addEventListener('load', () => {
-  if(typeof checkSharedViewOnLoad === 'function') checkSharedViewOnLoad();
 
   const wrapper = document.getElementById('screens-wrapper');
   TAB_ORDER.forEach(id => {
@@ -6770,41 +6769,6 @@ function updateExpertButtons(nom, tel, mail){
   if(actions) actions.style.display = hasAny ? 'flex' : 'none';
   if(hint)    hint.style.display    = hasAny ? 'none' : 'block';
 }
-function copyShareLink(url){
-  navigator.clipboard?.writeText(url).then(() => {
-    showToast('🔗 Lien copié — vous pouvez le transmettre');
-  }).catch(() => {
-    showToast('Sélectionnez et copiez le lien manuellement');
-  });
-}
-function checkSharedViewOnLoad(){
-  const params = new URLSearchParams(location.search);
-  const encoded = params.get('partage');
-  if(!encoded) return;
-  try {
-    const json = decodeURIComponent(escape(atob(encoded)));
-    const data = JSON.parse(json);
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#faf8f4;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit;';
-    overlay.innerHTML = `
-      <div style="background:white;border-radius:18px;padding:24px 20px;max-width:340px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.15);text-align:center;">
-        <div style="font-size:14.5px;font-weight:800;color:#7a8a6a;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;">📄 Dossier partagé — lecture seule</div>
-        <div style="font-size:16px;font-weight:800;color:#1a2a0e;margin-bottom:4px;">${data.prenom || ''} ${data.nom || ''}</div>
-        <div style="font-size:13px;color:#6a5d4c;margin-bottom:18px;">${data.ville || 'Ville non renseignée'}</div>
-        <div style="background:#F5F8F4;border-radius:12px;padding:14px;margin-bottom:14px;">
-          <div style="font-size:12.5px;color:#7a8a6a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Profil</div>
-          <div style="font-size:13.5px;font-weight:700;color:#2d5a27;">${data.profilLabel || 'Non défini'}</div>
-        </div>
-        <div style="background:#F5F8F4;border-radius:12px;padding:14px;margin-bottom:18px;">
-          <div style="font-size:12.5px;color:#7a8a6a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Avancement du dossier</div>
-          <div style="font-size:22px;font-weight:900;color:#1a3a6e;">${data.pct ?? 0}%</div>
-        </div>
-        <div style="font-size:12px;color:#b0a090;line-height:1.5;">Instantané généré le ${data.date || '—'}<br>ArgiQare — document administratif, sans valeur juridique, non opposable aux tiers</div>
-      </div>`;
-    document.body.appendChild(overlay);
-  } catch(e){ /* lien invalide, on ignore silencieusement */ }
-}
-
 function shouldOfferSatisfaction(){
   return localStorage.getItem('argicare-satisfaction-given') !== '1';
 }
